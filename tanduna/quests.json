@@ -6,7 +6,7 @@
   "pitch": "Turn documents into connected notes whose citations always reopen the exact source.",
   "quests": [
     {
-      "id": "LC-01",
+      "id": "LQ-01",
       "milestone": "W1",
       "title": "Bootstrap Rust workspace and Tauri 2 / React / TypeScript build skeleton",
       "objective": "Establish the buildable repository layout for the Tauri 2 desktop workbench with Rust crates (`crates/lore-core`, `crates/lore-store`) and a React/TypeScript/Vite frontend (`apps/desktop`) verified by automated CI.",
@@ -37,7 +37,7 @@
       "status": "open"
     },
     {
-      "id": "LC-02",
+      "id": "LQ-02",
       "milestone": "W1",
       "title": "Implement durable local workspace storage, SQLite migrations, and immutable blob store",
       "objective": "Persist each local workspace in a user-selected directory backed by transactional SQLite migrations and SHA-256 content-addressed immutable source blobs that survive close/reopen and recover from interrupted writes.",
@@ -56,7 +56,7 @@
       "expected_deliverable": "Merged PR implementing `WorkspaceStore`, versioned migrations, immutable blob storage, and recovery tests.",
       "difficulty": "medium",
       "depends_on": [
-        "LC-01"
+        "LQ-01"
       ],
       "labels": [
         "quest"
@@ -64,7 +64,7 @@
       "status": "open"
     },
     {
-      "id": "LC-03",
+      "id": "LQ-03",
       "milestone": "W1",
       "title": "Implement bounded Markdown source importer with structural heading and byte/line spans",
       "objective": "Import local Markdown documents into a workspace with distinct logical `source_id` and immutable `source_version_id`, deduplicating unchanged re-imports while preserving heading hierarchy and exact byte/line spans.",
@@ -83,7 +83,7 @@
       "expected_deliverable": "Merged PR with bounded Markdown parser, immutable version import pipeline, and fixture-backed tests.",
       "difficulty": "medium",
       "depends_on": [
-        "LC-02"
+        "LQ-02"
       ],
       "labels": [
         "quest"
@@ -91,7 +91,7 @@
       "status": "open"
     },
     {
-      "id": "LC-04",
+      "id": "LQ-04",
       "milestone": "W1",
       "title": "Implement bounded PDF source importer and explicit partial-readability reporting",
       "objective": "Import local PDF files into the immutable blob store with page-level text extraction metadata and explicit limitation states for encrypted, malformed, oversized, or scanned-only PDFs.",
@@ -110,7 +110,7 @@
       "expected_deliverable": "Merged PR with bounded PDF ingestion, explicit limitation states, and lawful test fixtures.",
       "difficulty": "medium",
       "depends_on": [
-        "LC-02"
+        "LQ-02"
       ],
       "labels": [
         "quest"
@@ -118,7 +118,7 @@
       "status": "open"
     },
     {
-      "id": "LC-05",
+      "id": "LQ-05",
       "milestone": "W2",
       "title": "Define typed citation anchors and exact-context resolver",
       "objective": "Model typed citation anchors bound strictly to one immutable `source_version_id` and resolve cited passages with bounded surrounding context while surfacing broken or changed targets as visibly unresolved.",
@@ -137,8 +137,8 @@
       "expected_deliverable": "Merged PR with typed citation anchor domain model, exact-context resolver, and invariant tests.",
       "difficulty": "medium",
       "depends_on": [
-        "LC-03",
-        "LC-04"
+        "LQ-03",
+        "LQ-04"
       ],
       "labels": [
         "quest"
@@ -146,7 +146,7 @@
       "status": "open"
     },
     {
-      "id": "LC-06",
+      "id": "LQ-06",
       "milestone": "W2",
       "title": "Build source-linked Markdown notes, stable IDs, and derived backlinks",
       "objective": "Persist user-authored Markdown notes with stable IDs across renames, explicit citation tokens and note-to-note links, and a disposable backlink projection derived solely from saved links.",
@@ -165,7 +165,7 @@
       "expected_deliverable": "Merged PR implementing authoritative note storage, explicit link extraction, and rebuildable backlinks.",
       "difficulty": "medium",
       "depends_on": [
-        "LC-05"
+        "LQ-05"
       ],
       "labels": [
         "quest"
@@ -173,7 +173,7 @@
       "status": "open"
     },
     {
-      "id": "LC-07",
+      "id": "LQ-07",
       "milestone": "W2",
       "title": "Add local SQLite FTS5 search across sources and notes",
       "objective": "Index extracted source passages and saved notes locally with SQLite FTS5, labeling result origins clearly and guaranteeing stale-index safety plus deterministic rebuilds with zero network or AI dependencies.",
@@ -191,8 +191,8 @@
       "expected_deliverable": "Merged PR adding transactional SQLite FTS5 indexing, query API, and rebuild-equivalence tests.",
       "difficulty": "medium",
       "depends_on": [
-        "LC-03",
-        "LC-06"
+        "LQ-03",
+        "LQ-06"
       ],
       "labels": [
         "quest"
@@ -200,7 +200,7 @@
       "status": "open"
     },
     {
-      "id": "LC-08",
+      "id": "LQ-08",
       "milestone": "W3",
       "title": "Implement versioned portable workspace bundle export and safe reopen",
       "objective": "Export a workspace into a documented, versioned portable archive distinguishing embedded-source vs metadata-only records, and reopen it safely on another installation with automatic index rebuild.",
@@ -219,8 +219,8 @@
       "expected_deliverable": "Merged PR with versioned bundle exporter/importer, safety checks, and round-trip tests.",
       "difficulty": "medium",
       "depends_on": [
-        "LC-06",
-        "LC-07"
+        "LQ-06",
+        "LQ-07"
       ],
       "labels": [
         "quest"
@@ -228,7 +228,7 @@
       "status": "open"
     },
     {
-      "id": "LC-09",
+      "id": "LQ-09",
       "milestone": "W3",
       "title": "Build citation-health inspector and lawful sample research packet",
       "objective": "Implement read-only citation-health reporting across a workspace and package a small redistributable CC0/public-domain sample research packet (Markdown + PDF) that demonstrates the full workflow offline.",
@@ -247,8 +247,8 @@
       "expected_deliverable": "Merged PR adding citation-health API, attributed sample research packet, and offline walkthrough test.",
       "difficulty": "easy",
       "depends_on": [
-        "LC-05",
-        "LC-08"
+        "LQ-05",
+        "LQ-08"
       ],
       "labels": [
         "quest",
@@ -257,7 +257,7 @@
       "status": "open"
     },
     {
-      "id": "LC-10",
+      "id": "LQ-10",
       "milestone": "W3",
       "title": "Wire Tauri 2 desktop workbench UI for the end-to-end v0.1 workflow",
       "objective": "Connect the React/TypeScript/Vite frontend and pinned PDF.js viewer to the Rust workspace store over Tauri 2 commands so a researcher can complete the full v0.1 workflow with keyboard-accessible controls.",
@@ -276,9 +276,9 @@
       "expected_deliverable": "Merged PR delivering the complete keyboard-accessible v0.1 desktop workbench connected to Rust backend commands.",
       "difficulty": "hard",
       "depends_on": [
-        "LC-07",
-        "LC-08",
-        "LC-09"
+        "LQ-07",
+        "LQ-08",
+        "LQ-09"
       ],
       "labels": [
         "quest",
