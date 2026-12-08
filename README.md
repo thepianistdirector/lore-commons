@@ -53,7 +53,7 @@ python3 -m unittest discover -s tests
 
 ## How to contribute
 
-Pick a quest from the first-quarter plan on **[Tanduna](https://tanduna.com/projects/lore-commons)** (`Q1-01` to `Q1-57`, published as two plans that follow the six-wave calendar in [`tanduna/quarter-plan.json`](tanduna/quarter-plan.json)) or from the catalog in [`tanduna/quests.json`](tanduna/quests.json). Each quest says why it matters, what to build, how to check it, which files it may touch and which quests must be merged first. The earlier roadmap quests `LQ-02`..`LQ-12` remain as overviews; claim the smaller `Q1-` quests instead.
+Pick a quest from the first-quarter plan on **[Tanduna](https://tanduna.com/projects/lore-commons)** (`Q1-01` to `Q1-57`, published there as two plans: `Q1-01`..`Q1-40` in eight shorter waves and `Q1-41`..`Q1-57` in six; [`tanduna/quarter-plan.json`](tanduna/quarter-plan.json) gives the intended six-wave order for all 57 and the pending corrections to published quests) or from the catalog in [`tanduna/quests.json`](tanduna/quests.json). Each quest says why it matters, what to build, how to check it, which files it may touch and which quests must be merged first. The earlier roadmap quests `LQ-02`..`LQ-12` remain as overviews; claim the smaller `Q1-` quests instead.
 
 1. Start with a quest whose dependencies are merged. `Q1-01`, `Q1-05`, `Q1-06`, `Q1-08`, `Q1-16` and `Q1-22` have no open prerequisites; `Q1-05` and `Q1-22` are good first quests.
 2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the public contribution skill [skills/lore-commons-contribution/SKILL.md](skills/lore-commons-contribution/SKILL.md).
