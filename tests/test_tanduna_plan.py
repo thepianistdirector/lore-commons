@@ -119,17 +119,27 @@ class QuarterPlanTest(unittest.TestCase):
 
     def test_dependencies_point_backwards_in_time(self) -> None:
         order = {q["quest"]: n for n, w in enumerate(self.plan["waves"]) for q in w["quests"]}
-        by_id = {q["id"]: q for q in self.catalog["quests"]}
+        deps = {q["id"]: q["depends_on"] for q in self.catalog["quests"]}
+        # Pending edits replace a published quest's dependencies once applied, so check those too.
+        for edit in self.plan["pending_edits"]:
+            if "depends_on" in edit["changes"]:
+                deps[edit["quest"]] = edit["changes"]["depends_on"]
         for qid, wave_index in order.items():
-            for dep in by_id[qid]["depends_on"]:
+            for dep in deps[qid]:
+                self.assertIn(dep, deps, f"{qid} depends on unknown {dep}")
                 if dep in order:
                     self.assertLessEqual(order[dep], wave_index, f"{qid} depends on later {dep}")
 
     def test_pending_edits_name_known_quests(self) -> None:
         known = set(self.quarter_ids)
+        by_task = {q["quest"]: q["task_id"] for w in self.plan["waves"] for q in w["quests"]}
         for edit in self.plan["pending_edits"]:
             self.assertIn(edit["quest"], known)
+            self.assertEqual(edit["task_id"], by_task[edit["quest"]])
             self.assertTrue(edit["changes"])
+            paths = edit["changes"].get("scope_paths", [])
+            if any(p.endswith("Cargo.toml") for p in paths):
+                self.assertIn("Cargo.lock", paths, f"{edit['quest']}: a Cargo.toml edit must also allow Cargo.lock")
 
 
 class ImagesJsonTest(unittest.TestCase):

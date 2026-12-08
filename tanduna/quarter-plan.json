@@ -738,7 +738,8 @@
           "apps/desktop/src-tauri/tests/**",
           "docs/v0.1-checklist.md",
           "README.md",
-          "apps/desktop/src-tauri/Cargo.toml"
+          "apps/desktop/src-tauri/Cargo.toml",
+          "Cargo.lock"
         ],
         "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run test && cargo test -p lore-desktop && python3 scripts/check_docs.py",
         "depends_on": [
