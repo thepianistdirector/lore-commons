@@ -15,8 +15,10 @@ Verified repository state for `lore-commons`. Only merged, observed outcomes are
 Published quests cannot be edited, so these clarifications from the plan review apply to them:
 
 - `LQ-01` is already merged on `main`; quests that list it as a prerequisite can start now.
-- `Q1-02` should discover `crates/lore-store/migrations/*.sql` automatically (for example with `include_dir` or a build script), so later quests can add migrations without editing `migrations.rs`.
+- `Q1-02` registers migrations in an ordered list in `crates/lore-store/src/migrations.rs` (one `include_str!` per file). Any later quest that adds a file under `crates/lore-store/migrations/` may also edit `migrations.rs` to append its entry, and nothing else in that file.
 - `Q1-12` should pick a PDF library (or add a dev-dependency) that can also write PDFs, because `Q1-13` and `Q1-33` build PDF fixtures and cannot edit `Cargo.toml`.
+- `Q1-04` must not delete another writer's staged file. Take an exclusive lock on the workspace when opening it (`std::fs::File::try_lock` on a lock file in the workspace folder) and clean `staging/` only while holding that lock; a second opener gets `WorkspaceInUse` and deletes nothing. Add a test where a second open, made while the first holder has a staged file, leaves that file in place.
+- `Q1-35` should also wait for `Q1-10` and `Q1-15`, which produce the Markdown and PDF limitation reasons its library screen shows.
 - `Q1-16` and `Q1-29` need no manifest change: `serde` and `serde_json` are already `lore-core` dependencies.
 - `Q1-26` should reuse the `Q1-25` search table for notes; if it needs a new table, say so in the pull request and ask a maintainer to widen the scope.
 - `Q1-05` is documentation-only: its test-first step is the docs check, not a new unit test.

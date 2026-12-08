@@ -4,15 +4,15 @@
 
 > Prove where every claim in your notes came from.
 
-**Lore Commons lets you prove where every claim in your notes came from.** You keep your documents and notes in a folder on your own computer. When you quote or cite a document, the citation stays tied to the exact words, in the exact copy of the file you read, forever. One click reopens that passage with the text around it, even years later and with no internet connection. If a document later changes or disappears, Lore Commons tells you plainly instead of quietly pointing somewhere else.
+**Lore Commons is being built so you can prove where every claim in your notes came from.** You will keep your documents and notes in a folder on your own computer. When you quote or cite a document, the citation stays tied to the exact words, in the exact copy of the file you read. One click reopens that passage with the text around it, even years later and with no internet connection. If a document later changes or disappears, Lore Commons tells you plainly instead of quietly pointing somewhere else. None of this works yet: see Status below.
 
-Lore Commons is free, open-source software (`AGPL-3.0-only`) for journalists, researchers, lawyers, analysts and students whose work has to survive fact-checking. It runs on your own computer and never needs an account, a cloud service or an AI model.
+Lore Commons is free, open-source software (`AGPL-3.0-only`) for journalists, researchers, lawyers, analysts and students whose work has to survive fact-checking. It is designed to run on your own computer and never need an account, a cloud service or an AI model.
 
 [Project on Tanduna](https://tanduna.com/projects/lore-commons) · [Roadmap](ROADMAP.md) · [Progress](PROGRESS.md) · [Contributing](CONTRIBUTING.md)
 
 ## Status
 
-**Today:** the foundation only. There is a tested engine skeleton (`crates/lore-core`, `crates/lore-store`) and an empty desktop window (`apps/desktop`, React + TypeScript + Vite with Tauri 2 configuration). You cannot yet import a document, cite it or write a note. There are no releases. See [PROGRESS.md](PROGRESS.md) for verified status and [BLOCKERS.md](BLOCKERS.md) for open owner-level items.
+**Today:** the foundation only. There is a tested engine skeleton (`crates/lore-core`, `crates/lore-store`) and a desktop frontend skeleton (`apps/desktop`, React + TypeScript + Vite with Tauri 2 configuration; the native app host arrives with quest `Q1-34`). You cannot yet import a document, cite it or write a note. There are no releases. See [PROGRESS.md](PROGRESS.md) for verified status and [BLOCKERS.md](BLOCKERS.md) for open owner-level items.
 
 **Next 3 months:** the first release, planned as 40 small quests in 8 waves:
 
