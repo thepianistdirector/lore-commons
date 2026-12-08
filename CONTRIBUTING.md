@@ -4,7 +4,7 @@ Welcome! Lore Commons is an open-source, local-first research workbench built un
 
 ## Finding a task
 
-1. Browse open GitHub issues labeled **`quest`** (published alongside `tanduna/quests.json`; start with **`good first issue`** if you are new to the codebase).
+1. Browse open GitHub issues labeled **`quest`** (start with **`good first issue`** if you are new to the codebase) or review the planned quests in [ROADMAP.md](ROADMAP.md).
 2. Read [ROADMAP.md](ROADMAP.md) for the milestone context, [PROGRESS.md](PROGRESS.md) for what is already merged, and [skills/lore-commons-contribution/SKILL.md](skills/lore-commons-contribution/SKILL.md) for core evidence invariants.
 3. Check the task's dependencies before starting: do not build on unmerged prerequisites unless you explicitly coordinate in the issue.
 
@@ -20,7 +20,7 @@ Welcome! Lore Commons is an open-source, local-first research workbench built un
 
 Coding agents are welcome for design, implementation, tests, documentation, and review. Follow [AGENTS.md](AGENTS.md) and [AGENT-WORK.md](AGENT-WORK.md):
 
-- Agent-built pull requests must include a `Built-by: <model-id>` line in the PR body (matching `.github/review-models.json`) and pass cross-family `review-bound` verification. Human contributor PRs without a `Built-by:` line require explicit maintainer approval before `review-bound` turns green.
+- Agent-built pull requests must include a `Built-by: <model-id>` line in the PR body (matching `.github/review-models.json`) and pass cross-family `review-bound` verification. Human contributor PRs without a `Built-by:` line require the maintainer to confirm the head commit with a `<!-- human-pr-ok <head_sha> -->` comment (editing or deleting it immediately revokes the status).
 - Distinguish what was generated from what was verified in CI or runtime.
 - Report exact commands run and outcomes observed; never claim checks that did not execute.
 - Never commit secrets, credentials, local machine paths, private prompts, or unlicensed third-party material.

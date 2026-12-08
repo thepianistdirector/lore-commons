@@ -12,7 +12,7 @@ These instructions apply to the whole `lore-commons` repository.
 ## Engineering and evidence rules
 
 - Keep status honest: do not claim that an unmerged feature, desktop app, or release already exists. Distinguish `planned`, `implemented`, `checked locally`, `reviewed`, `merged`, and `released`.
-- Work from a scoped GitHub issue or Tanduna quest (`LQ-01`..`LQ-12` in `tanduna/quests.json`) that ladders up to the 12-month roadmap in [ROADMAP.md](ROADMAP.md), with explicit acceptance criteria, scope paths, and validation commands.
+- Work from a scoped GitHub issue or Tanduna quest (`LQ-01`..`LQ-12` in [ROADMAP.md](ROADMAP.md)) with explicit acceptance criteria, scope paths, and validation commands.
 - Preserve roadmap task lineage (`LC-01`..`LC-06` historical outline and `LQ-01`..`LQ-12` launch quests) and dependency order; record explicit rationale before changing task structure.
 - Protect core product invariants defined in [skills/lore-commons-contribution/SKILL.md](skills/lore-commons-contribution/SKILL.md):
   - Separate logical `source_id` from immutable `source_version_id`; never overwrite cited source bytes.

@@ -2,7 +2,7 @@
 
 > Turn documents into connected notes whose citations verify like code and always reopen the exact source.
 
-Lore Commons is building the open-source, local-first research workbench (`AGPL-3.0-only`, Tauri 2 + Rust/SQLite + React/TypeScript) designed to end epistemic rot for independent researchers, investigative journalists, legal/technical analysts, and developers: every imported PDF or Markdown document is planned to keep an immutable SHA-256 version identity, every citation binds to an exact source passage that reopens in one click without silently retargeting when files change, and every workspace travels as a portable `.lorebundle` dossier auditable offline via `lore verify` with zero mandatory cloud accounts, telemetry, or AI services.
+Lore Commons is building an open-source, local-first research workbench (`AGPL-3.0-only`, Tauri 2 + Rust/SQLite + React/TypeScript) designed to end epistemic rot for independent researchers, investigative journalists, legal/technical analysts, and developers. In the planned `v0.1` and 12-month workflow, every imported PDF or Markdown document will keep an immutable SHA-256 version identity, every citation will bind to an exact source passage and reopen in one click without silently retargeting when files change, and every workspace will export as a portable `.lorebundle` dossier auditable offline via `lore verify` with zero mandatory cloud accounts, telemetry, or AI services.
 
 [Project on Tanduna](https://tanduna.com/projects/lore-commons) · [12-Month Roadmap](ROADMAP.md) · [Progress](PROGRESS.md) · [Contributing](CONTRIBUTING.md)
 
@@ -29,7 +29,7 @@ Once `LQ-01` merges, this section will be updated with exact `cargo` and desktop
 
 You can contribute either through **[Tanduna](https://tanduna.com/projects/lore-commons)** or directly via a **GitHub pull request**:
 
-1. Pick an open task labeled `quest` (or `good first issue`) from the GitHub issue tracker (published alongside `tanduna/quests.json`) or the [12-Month Roadmap](ROADMAP.md).
+1. Pick an open task labeled `quest` (or `good first issue`) from the GitHub issue tracker or the [12-Month Roadmap](ROADMAP.md).
 2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the public contribution skill [skills/lore-commons-contribution/SKILL.md](skills/lore-commons-contribution/SKILL.md).
 3. Work on a focused branch with failing-first tests for the task's acceptance criteria.
 4. Run the task's validation commands, record exact observed outputs, and open a pull request linking the issue or Tanduna quest.

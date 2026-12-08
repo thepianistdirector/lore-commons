@@ -62,31 +62,29 @@ jobs:
 
             const builtByMatch = body.match(/^Built-by:\s*(\S+)\s*$/m);
             if (!builtByMatch) {
-              const reviews = await github.paginate(
-                github.rest.pulls.listReviews,
-                { owner, repo, pull_number: prNumber, per_page: 100 }
+              const comments = await github.paginate(
+                github.rest.issues.listComments,
+                { owner, repo, issue_number: prNumber, per_page: 100 }
               );
-              let latestOwnerState = null;
-              for (const r of reviews) {
-                if (!r.user || r.user.login !== owner) continue;
-                if (r.commit_id !== headSha) continue;
-                if (
-                  r.state === "APPROVED" ||
-                  r.state === "CHANGES_REQUESTED" ||
-                  r.state === "DISMISSED"
-                ) {
-                  latestOwnerState = r.state;
-                }
-              }
-              if (latestOwnerState === "APPROVED") {
+              const humanOkPattern = new RegExp(
+                `^<!--\\s*human-pr-ok\\s+${headSha}\\s*-->$`,
+                "m"
+              );
+              const approvedByOwner = comments.some(
+                (c) =>
+                  c.user &&
+                  c.user.login === owner &&
+                  humanOkPattern.test((c.body || "").trim())
+              );
+              if (approvedByOwner) {
                 await postStatus(
                   "success",
-                  "Human contributor PR approved by maintainer"
+                  `Human contributor PR confirmed by maintainer for ${headSha.slice(0, 7)}`
                 );
               } else {
                 await postStatus(
                   "failure",
-                  "Missing Built-by header; human PRs need maintainer approval (comment on PR to refresh)"
+                  `Missing Built-by header; maintainer must post <!-- human-pr-ok ${headSha} -->`
                 );
               }
               return;
