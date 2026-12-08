@@ -1,0 +1,19 @@
+[
+  {
+    "file": "cover.png",
+    "altText": "A note card tied by a thin amber thread to one highlighted line in a sealed stack of documents on a desk",
+    "cover": true
+  },
+  {
+    "file": "workbench.png",
+    "altText": "Illustration of the planned desktop app: a document library, a page with one highlighted passage, and a note with a citation"
+  },
+  {
+    "file": "citation-trace.png",
+    "altText": "Illustration of a note card tied to one exact line in one of three versions of a document"
+  },
+  {
+    "file": "portable-bundle.png",
+    "altText": "Illustration of a sealed workspace folder passed offline between two closed laptops"
+  }
+]
