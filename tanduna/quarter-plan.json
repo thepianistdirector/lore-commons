@@ -1,0 +1,752 @@
+{
+  "schema_version": 1,
+  "project": "lore-commons",
+  "quarter": "Q1 · Dec 2026–Feb 2027",
+  "start": "2026-12-08",
+  "end": "2027-03-01",
+  "status": "Intended calendar. Tanduna shows the 57 quests as two published plans until re-plan ships; then this grouping is applied in one step.",
+  "published_plans": [
+    {
+      "id": "tpub_62edac1a4b73716f49bac414bbfd9a15",
+      "proposal": "prp_dfb6f9c8a145243f05fbc6504779e32f",
+      "quests": "Q1-01..Q1-40",
+      "note": "Published first, in eight shorter waves."
+    },
+    {
+      "id": "tpub_885b3453aa1e6dc3e6650956a56a0cb1",
+      "proposal": "prp_4c40794332ae4925a1abb79b2f29a963",
+      "quests": "Q1-41..Q1-57",
+      "note": "New quests only, already in the six waves below."
+    }
+  ],
+  "waves": [
+    {
+      "id": "W1",
+      "name": "Wave 1 · Dec 8–21: Your workspace survives a crash",
+      "start": "2026-12-08",
+      "end": "2026-12-21",
+      "outcome": "A researcher's workspace folder can be created, closed and reopened, stays intact if the app is killed mid-write, and every pull request is checked for licences.",
+      "quests": [
+        {
+          "quest": "Q1-01",
+          "task_id": "tsk_1b4e5544576c38b23835e60a09c07218",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-02",
+          "task_id": "tsk_c21e873a34f83f8d417dc444fb40acb7",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-03",
+          "task_id": "tsk_6a46537be5e81b6c2d782fc696e83fbc",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-04",
+          "task_id": "tsk_67be68bf118e4f5cb78ac48c8a4b33cd",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-05",
+          "task_id": "tsk_1f41ce19b255f8e67001a69651aab2cd",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-06",
+          "task_id": "tsk_7b037d4c0fff918edc79898469c4b6d6",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-08",
+          "task_id": "tsk_32625d4242a9a71b164465a88ad9ec5a",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-11",
+          "task_id": "tsk_5c0bf92c59c44dce42293b4ec93c3dd4",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-41",
+          "task_id": "tsk_d4dfbb0cf7e15bd645a27ccf946c49f0",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-42",
+          "task_id": "tsk_e49d52b96d831db7376816d113ff0f25",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        }
+      ]
+    },
+    {
+      "id": "W2",
+      "name": "Wave 2 · Dec 22–Jan 4: Markdown and PDF text come in exactly as written",
+      "start": "2026-12-22",
+      "end": "2027-01-04",
+      "outcome": "Markdown files are imported byte for byte as fingerprinted versions, PDF page text can be extracted, and crash and property tests guard the stored files.",
+      "quests": [
+        {
+          "quest": "Q1-07",
+          "task_id": "tsk_8d5f9b016eb978556a80c4a5ef6b91de",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-09",
+          "task_id": "tsk_36100734eae4c61072c3f9c7efbb3773",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-10",
+          "task_id": "tsk_5e1dd136d2f1b4ddaaa087be72bec823",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-12",
+          "task_id": "tsk_7aa38556eb3f7eb2080a076827144875",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-13",
+          "task_id": "tsk_48af9c239e5e00f38b3794d41c16f6c4",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-43",
+          "task_id": "tsk_4110f0301b196aef5d999cbff97d7563",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-44",
+          "task_id": "tsk_bc7fd09bc1377cfe5d12573f994f5ac7",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-45",
+          "task_id": "tsk_74d6932bc172f656299297d8e9632ad5",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-46",
+          "task_id": "tsk_379cea016ab05bd602370fe9752bc0e0",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        }
+      ]
+    },
+    {
+      "id": "W3",
+      "name": "Wave 3 · Jan 5–18: PDFs warn honestly; citations get a saved form",
+      "start": "2027-01-05",
+      "end": "2027-01-18",
+      "outcome": "PDFs are imported with honest warnings for what could not be read, citations have a stable saved form bound to one version, and notes keep their identity.",
+      "quests": [
+        {
+          "quest": "Q1-14",
+          "task_id": "tsk_6be279d8377c7044f4a375309e3db8aa",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-15",
+          "task_id": "tsk_bd594d0438151b7b221c950238131446",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-16",
+          "task_id": "tsk_d94eab4ba0d39c3915c367872b65dfa1",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-17",
+          "task_id": "tsk_ab714f596f6d46cab6f7cfa78cb48ea1",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-21",
+          "task_id": "tsk_f33277f1255444ef74095be32889780c",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-22",
+          "task_id": "tsk_98c2a55248f4d33603cb384d2b221527",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-47",
+          "task_id": "tsk_22a3b2b0d8165e4405e123b6742a4ac2",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-48",
+          "task_id": "tsk_24f174c306f70315048dbbbb27609f38",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-49",
+          "task_id": "tsk_49ba25c6d4404ff2bd7f07f11c33ae6d",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        }
+      ]
+    },
+    {
+      "id": "W4",
+      "name": "Wave 4 · Jan 19–Feb 1: A citation reopens its passage, or says why",
+      "start": "2027-01-19",
+      "end": "2027-02-01",
+      "outcome": "A citation reopens its exact passage with neighbouring text or names the reason it cannot, backlinks rebuild from notes, and the bundle format is written down.",
+      "quests": [
+        {
+          "quest": "Q1-18",
+          "task_id": "tsk_58d457712894f5d89eabe4401a7f717b",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-19",
+          "task_id": "tsk_0c80970dcf228781ef39a27a8a455a9c",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-20",
+          "task_id": "tsk_a4e1119751217a29ba2f18ef08f3c5fa",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-23",
+          "task_id": "tsk_871e684938478978caa1715bb65045ba",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-24",
+          "task_id": "tsk_cfde9a7e63decdd99bb2230c1c157d37",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-25",
+          "task_id": "tsk_bf63666b1aae3a45e2f724aed08737bf",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-29",
+          "task_id": "tsk_f9a49e48c2ba0d149ce4f0a4ceaacf20",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-50",
+          "task_id": "tsk_17ea11a0d6de18d3e5c79326859b9035",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-51",
+          "task_id": "tsk_85897611b89a589163171d9fcda8635c",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        }
+      ]
+    },
+    {
+      "id": "W5",
+      "name": "Wave 5 · Feb 2–15: Find anything offline; hand your work to someone",
+      "start": "2027-02-02",
+      "end": "2027-02-15",
+      "outcome": "One local search box finds sources and notes, a workspace exports to one checkable file that reopens safely, and the desktop window talks to the engine.",
+      "quests": [
+        {
+          "quest": "Q1-26",
+          "task_id": "tsk_2d3db24c2309d1c2a86a0a6576b2dd73",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-27",
+          "task_id": "tsk_1ff1c11bcd2cf0877bce5689ed538811",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-28",
+          "task_id": "tsk_d3bde7138fe074f46aaad3862553bf90",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-30",
+          "task_id": "tsk_a1beab8af7b6121882889f9fa7644158",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-31",
+          "task_id": "tsk_2a377c52ac6dd84cc89a1ce0ee497513",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-32",
+          "task_id": "tsk_706759992a78e5b8603db2aaaa34338a",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-34",
+          "task_id": "tsk_a44a600344b87990731a51b6867070a5",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-52",
+          "task_id": "tsk_7130c717e5619995e4a06027c4b0b44f",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-53",
+          "task_id": "tsk_469dfef5c867e21f3aa76bd63844cf18",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-54",
+          "task_id": "tsk_58912f4dfc9d523418bb57c4cfa4b3b8",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        }
+      ]
+    },
+    {
+      "id": "W6",
+      "name": "Wave 6 · Feb 16–Mar 1: The desktop app does the whole loop",
+      "start": "2027-02-16",
+      "end": "2027-03-01",
+      "outcome": "A researcher can open, import, read, cite, write, search, check and export in the desktop app with the keyboard alone, guided by a first-workspace walkthrough.",
+      "quests": [
+        {
+          "quest": "Q1-33",
+          "task_id": "tsk_e2ca7c2c02f60263f3f0e048f66ad541",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-35",
+          "task_id": "tsk_cda2933aee264187112fea7bf9f37f14",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-36",
+          "task_id": "tsk_0e06262cbd8256cc44bda5065ddff055",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-37",
+          "task_id": "tsk_95a988e7e670f88a1a2a507a7e328b76",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-38",
+          "task_id": "tsk_93aa76ffb0e49265a60b26dd39dbe9f3",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-39",
+          "task_id": "tsk_094c8edc7a2d74072be06ed11af5b5d3",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-40",
+          "task_id": "tsk_c2af45ef9df3d196515d18e28d95d9e6",
+          "published_plan": "tpub_62edac1a4b73716f49bac414bbfd9a15"
+        },
+        {
+          "quest": "Q1-57",
+          "task_id": "tsk_9e1782e489bdd96db963edf9de305654",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-55",
+          "task_id": "tsk_b3193074700a4eb9d761d96a2cfa581d",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        },
+        {
+          "quest": "Q1-56",
+          "task_id": "tsk_46c5d9181897a6f7887292ddde121147",
+          "published_plan": "tpub_885b3453aa1e6dc3e6650956a56a0cb1"
+        }
+      ]
+    }
+  ],
+  "pending_edits": [
+    {
+      "quest": "Q1-01",
+      "task_id": "tsk_1b4e5544576c38b23835e60a09c07218",
+      "changes": {
+        "depends_on": []
+      }
+    },
+    {
+      "quest": "Q1-02",
+      "task_id": "tsk_c21e873a34f83f8d417dc444fb40acb7",
+      "changes": {
+        "work": [
+          "Add `crates/lore-store/migrations/0001_init.sql` creating a `workspace_meta` table (schema version, created_at, app version).",
+          "Add `crates/lore-store/src/migrations.rs` with an ordered list of migrations, one `include_str!` per SQL file, and apply each pending one inside a single transaction, recording the new version. Later quests add a migration by adding a SQL file and appending one entry to this list.",
+          "Opening a workspace whose schema version is newer than the app supports returns `SchemaTooNew { found, supported }` and leaves the files byte-for-byte unchanged."
+        ]
+      }
+    },
+    {
+      "quest": "Q1-04",
+      "task_id": "tsk_67be68bf118e4f5cb78ac48c8a4b33cd",
+      "changes": {
+        "work": [
+          "When opening a workspace, take an exclusive lock on a lock file in the workspace folder (`std::fs::File::try_lock`); a second opener gets `WorkspaceInUse` and changes nothing. Only while holding the lock, delete files left in `staging/` and log how many were removed.",
+          "Run `PRAGMA quick_check` on open and return `DatabaseDamaged` with SQLite's message when it does not report `ok`.",
+          "Treat a truncated or non-SQLite `lore.db` as `DatabaseDamaged`, not as a missing workspace."
+        ],
+        "acceptance_criteria": [
+          "Files placed in `staging/` before open are gone after open, and blobs are untouched.",
+          "A second `Workspace::open` while the first holder has a file in `staging/` returns `WorkspaceInUse` and leaves that file in place.",
+          "A `lore.db` truncated to half its size opens with `DatabaseDamaged`.",
+          "A `lore.db` replaced by random bytes opens with `DatabaseDamaged`.",
+          "Tests whose names contain `recovery` cover all four cases."
+        ]
+      }
+    },
+    {
+      "quest": "Q1-05",
+      "task_id": "tsk_1f41ce19b255f8e67001a69651aab2cd",
+      "changes": {
+        "acceptance_criteria": [
+          "`docs/workspace-format.md` explains all four identifiers and all three workspace entries, each with a one-line example.",
+          "Every identifier rule stated in the guide matches the constructors in `crates/lore-core/src/lib.rs`; the PR body quotes each constructor next to the guide's rule.",
+          "`python3 scripts/check_docs.py` passes, including the new relative links."
+        ],
+        "depends_on": []
+      }
+    },
+    {
+      "quest": "Q1-06",
+      "task_id": "tsk_7b037d4c0fff918edc79898469c4b6d6",
+      "changes": {
+        "depends_on": []
+      }
+    },
+    {
+      "quest": "Q1-07",
+      "task_id": "tsk_8d5f9b016eb978556a80c4a5ef6b91de",
+      "changes": {
+        "work": [
+          "Add a migration creating `sources` (source_id, display name, media type, created_at) and `source_versions` (source_version_id, source_id, digest, byte length, original filename, imported_at, extraction status, limitation reason).",
+          "Add `crates/lore-store/src/sources.rs` with `register_version(source_id, filename, media_type, bytes)` that stores the blob and returns the existing version when the same source already has those bytes.",
+          "Version rows are insert-only: add no API that updates digest, bytes or source of an existing version.",
+          "If this quest adds a migration, add the SQL file under `crates/lore-store/migrations/` and append one entry to the ordered list in `crates/lore-store/src/migrations.rs`; change nothing else in that file."
+        ],
+        "scope_paths": [
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/src/sources.rs",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/src/lib.rs",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-08",
+      "task_id": "tsk_32625d4242a9a71b164465a88ad9ec5a",
+      "changes": {
+        "depends_on": []
+      }
+    },
+    {
+      "quest": "Q1-09",
+      "task_id": "tsk_36100734eae4c61072c3f9c7efbb3773",
+      "changes": {
+        "work": [
+          "Add `crates/lore-store/src/import/markdown.rs` with `import_markdown(workspace, path, source_id: Option)` that reads the file, registers a version and stores the parsed sections in a new `markdown_sections` table.",
+          "Without a `source_id`, create a new source named after the file; with one, add a version to that source.",
+          "Record media type `text/markdown`, the original filename, import time and extraction status `complete`.",
+          "If this quest adds a migration, add the SQL file under `crates/lore-store/migrations/` and append one entry to the ordered list in `crates/lore-store/src/migrations.rs`; change nothing else in that file."
+        ],
+        "scope_paths": [
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/src/import/**",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/src/lib.rs",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-10",
+      "task_id": "tsk_5e1dd136d2f1b4ddaaa087be72bec823",
+      "changes": {
+        "work": [
+          "Add a configurable size limit (default 20 MiB) for Markdown imports.",
+          "For oversized, non-UTF-8 or unreadable files, record a version with extraction status `limited` (or no version when the bytes cannot be read), plus a `limitation_reason` code and message.",
+          "Return the limitation to the caller as a value, not only a log line.",
+          "If this quest adds a migration, add the SQL file under `crates/lore-store/migrations/` and append one entry to the ordered list in `crates/lore-store/src/migrations.rs`; change nothing else in that file."
+        ],
+        "scope_paths": [
+          "crates/lore-store/src/import/**",
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-12",
+      "task_id": "tsk_7aa38556eb3f7eb2080a076827144875",
+      "changes": {
+        "work": [
+          "Pick a maintained, permissively licensed pure-Rust PDF library (for example `lopdf`) that can also write PDFs, because Q1-13 and Q1-33 build PDF test files and cannot edit `Cargo.toml`; if the text extractor cannot write, add a PDF-writing crate as a dev-dependency here. Record the choice and its licence in the PR body and add it with an exact version.",
+          "Add `crates/lore-store/src/import/pdf_text.rs` returning, per page, the extracted text and its byte span in a per-version text buffer.",
+          "Bound work by page count and total extracted bytes; stop and report when a bound is hit."
+        ]
+      }
+    },
+    {
+      "quest": "Q1-14",
+      "task_id": "tsk_6be279d8377c7044f4a375309e3db8aa",
+      "changes": {
+        "work": [
+          "Add `import_pdf(workspace, path, source_id: Option)` next to the Markdown importer.",
+          "Store the original bytes as a blob, the page count, and each page's text and span in a new `pdf_pages` table.",
+          "Deduplicate by content exactly like Markdown imports.",
+          "If this quest adds a migration, add the SQL file under `crates/lore-store/migrations/` and append one entry to the ordered list in `crates/lore-store/src/migrations.rs`; change nothing else in that file."
+        ],
+        "scope_paths": [
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/src/import/**",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-15",
+      "task_id": "tsk_bd594d0438151b7b221c950238131446",
+      "changes": {
+        "work": [
+          "Map extractor outcomes to limitation reasons: `encrypted`, `no_text_layer` (pages with no text), `partially_readable` (some pages failed), `too_large`, `malformed`.",
+          "Keep the original bytes as a version even when limited, so the file is never lost.",
+          "Record which pages are readable.",
+          "If this quest adds a migration, add the SQL file under `crates/lore-store/migrations/` and append one entry to the ordered list in `crates/lore-store/src/migrations.rs`; change nothing else in that file."
+        ],
+        "scope_paths": [
+          "crates/lore-store/src/import/**",
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-16",
+      "task_id": "tsk_d94eab4ba0d39c3915c367872b65dfa1",
+      "changes": {
+        "depends_on": []
+      }
+    },
+    {
+      "quest": "Q1-17",
+      "task_id": "tsk_ab714f596f6d46cab6f7cfa78cb48ea1",
+      "changes": {
+        "work": [
+          "Add a `citations` table (citation_id, source_version_id, anchor JSON, label, created_at) with a foreign key to `source_versions`.",
+          "Add `crates/lore-store/src/citation/` with `create_citation(version, anchor, label)` and `get_citation(id)`; validate that the anchor kind fits the version's media type.",
+          "Provide no API that changes a citation's version or anchor; changing them means creating a new citation.",
+          "If this quest adds a migration, add the SQL file under `crates/lore-store/migrations/` and append one entry to the ordered list in `crates/lore-store/src/migrations.rs`; change nothing else in that file."
+        ],
+        "scope_paths": [
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/src/citation/**",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/src/lib.rs",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-21",
+      "task_id": "tsk_f33277f1255444ef74095be32889780c",
+      "changes": {
+        "work": [
+          "Add a `notes` table (note_id, title, Markdown body, created_at, updated_at) and `crates/lore-store/src/note/` with create, update body, rename and get.",
+          "Generate `NoteId` values at creation and never reuse them.",
+          "Store the body exactly as given, byte for byte.",
+          "If this quest adds a migration, add the SQL file under `crates/lore-store/migrations/` and append one entry to the ordered list in `crates/lore-store/src/migrations.rs`; change nothing else in that file."
+        ],
+        "scope_paths": [
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/src/note/**",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/src/lib.rs",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-22",
+      "task_id": "tsk_98c2a55248f4d33603cb384d2b221527",
+      "changes": {
+        "depends_on": []
+      }
+    },
+    {
+      "quest": "Q1-23",
+      "task_id": "tsk_871e684938478978caa1715bb65045ba",
+      "changes": {
+        "work": [
+          "Add a `note_refs` table (note_id, kind, target id, byte span) and update it inside the same transaction as the note body.",
+          "Reject a save whose citation token names a citation that does not exist, with the token's position in the error.",
+          "Never rewrite the note body to fix or normalise tokens.",
+          "If this quest adds a migration, add the SQL file under `crates/lore-store/migrations/` and append one entry to the ordered list in `crates/lore-store/src/migrations.rs`; change nothing else in that file."
+        ],
+        "scope_paths": [
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/src/note/**",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-24",
+      "task_id": "tsk_cfde9a7e63decdd99bb2230c1c157d37",
+      "changes": {
+        "work": [
+          "Add a `backlinks` projection table filled from `note_refs` and citations: source version to citing notes, and note to linking notes.",
+          "Add `rebuild_backlinks()` that drops and refills it, and keep it current on note save.",
+          "If this quest adds a migration, add the SQL file under `crates/lore-store/migrations/` and append one entry to the ordered list in `crates/lore-store/src/migrations.rs`; change nothing else in that file."
+        ],
+        "scope_paths": [
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/src/note/**",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-25",
+      "task_id": "tsk_bf63666b1aae3a45e2f724aed08737bf",
+      "changes": {
+        "work": [
+          "Add an FTS5 table for source passages (version id, passage kind, anchor JSON, text) and fill it during Markdown and PDF import in the same transaction.",
+          "Index only versions whose passages have text; skip pages with no text layer.",
+          "If this quest adds a migration, add the SQL file under `crates/lore-store/migrations/` and append one entry to the ordered list in `crates/lore-store/src/migrations.rs`; change nothing else in that file."
+        ],
+        "scope_paths": [
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/src/search/**",
+          "crates/lore-store/src/import/**",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/src/lib.rs",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-26",
+      "task_id": "tsk_2d3db24c2309d1c2a86a0a6576b2dd73",
+      "changes": {
+        "work": [
+          "Reuse the search table from Q1-25 for notes (it already stores a passage kind); add a migration only if a separate table is unavoidable, and explain why in the PR body.",
+          "Add notes to the FTS5 index on create, edit and rename, inside the note-save transaction.",
+          "When a source gets a new version, keep old-version passages searchable but mark them as older versions."
+        ],
+        "scope_paths": [
+          "crates/lore-store/src/search/**",
+          "crates/lore-store/src/note/**",
+          "crates/lore-store/tests/**",
+          "crates/lore-store/migrations/**",
+          "crates/lore-store/src/migrations.rs"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-31",
+      "task_id": "tsk_2a377c52ac6dd84cc89a1ce0ee497513",
+      "changes": {
+        "work": [
+          "Add `import_bundle(bundle_path, target_dir)` that validates the manifest, every checksum, paths and format version before writing anything, and refuses each of the eight cases in the `Refusals` section of `docs/lorebundle-v0.md` (path traversal (`../`), absolute paths, symlinks, duplicate entries, a declared size far below the real size, a compression bomb, a manifest hash mismatch and an unknown format version) with its own reason code (`path_traversal`, `absolute_path`, `symlink`, `duplicate_entry`, `size_mismatch`, `compression_bomb`, `hash_mismatch`, `unknown_version`).",
+          "Import into a new folder only; refuse a non-empty target.",
+          "Rebuild projections after import."
+        ],
+        "acceptance_criteria": [
+          "A round-trip export and import preserves every id, citation anchor and unresolved state.",
+          "Each of the eight refusal cases is rejected with its own reason code, the target folder stays empty and nothing is written outside it.",
+          "Search and backlinks work in the reopened workspace.",
+          "Tests whose names contain `bundle_import` cover these cases."
+        ],
+        "depends_on": [
+          "Q1-30",
+          "Q1-28",
+          "Q1-51"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-35",
+      "task_id": "tsk_cda2933aee264187112fea7bf9f37f14",
+      "changes": {
+        "depends_on": [
+          "Q1-34",
+          "Q1-06",
+          "Q1-10",
+          "Q1-15"
+        ]
+      }
+    },
+    {
+      "quest": "Q1-36",
+      "task_id": "tsk_0e06262cbd8256cc44bda5065ddff055",
+      "changes": {
+        "acceptance_criteria": [
+          "UI tests open a citation and find the highlighted text and its neighbouring lines.",
+          "An unresolved citation shows its reason and no highlight.",
+          "Tests pass with network and console guards on, and `pnpm --dir apps/desktop run build` produces a `dist/` that contains the PDF.js worker file (checked by a test or a script run in the required command)."
+        ],
+        "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test && cargo test -p lore-desktop && pnpm --dir apps/desktop run build"
+      }
+    },
+    {
+      "quest": "Q1-37",
+      "task_id": "tsk_95a988e7e670f88a1a2a507a7e328b76",
+      "changes": {
+        "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test && cargo test -p lore-desktop"
+      }
+    },
+    {
+      "quest": "Q1-38",
+      "task_id": "tsk_93aa76ffb0e49265a60b26dd39dbe9f3",
+      "changes": {
+        "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test && cargo test -p lore-desktop"
+      }
+    },
+    {
+      "quest": "Q1-39",
+      "task_id": "tsk_094c8edc7a2d74072be06ed11af5b5d3",
+      "changes": {
+        "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test && cargo test -p lore-desktop"
+      }
+    },
+    {
+      "quest": "Q1-40",
+      "task_id": "tsk_c2af45ef9df3d196515d18e28d95d9e6",
+      "changes": {
+        "work": [
+          "Add a Rust integration test in `apps/desktop/src-tauri/tests/` that runs the sample research packet through the real command functions: open, import, cite, write, search, health, export, reopen.",
+          "Add a UI test that walks the same flow through the screens with the engine client faked, and says so in its name.",
+          "Run the manual walkthrough on the AppImage built by the Q1-56 workflow, on a machine with networking turned off; add any dev-dependency the integration test needs to `apps/desktop/src-tauri/Cargo.toml` with an exact version.",
+          "Write `docs/v0.1-checklist.md` with the manual keyboard walkthrough and every point of the `First release (v0.1) proof bar` section of `ROADMAP.md`, and link it from the README."
+        ],
+        "acceptance_criteria": [
+          "The Rust integration test passes against the real engine with no network access.",
+          "The UI test passes with network and console guards on.",
+          "The checklist covers every point of the v0.1 proof bar in `ROADMAP.md`.",
+          "`python3 scripts/check_docs.py` passes."
+        ],
+        "scope_paths": [
+          "apps/desktop/tests/**",
+          "apps/desktop/src-tauri/tests/**",
+          "docs/v0.1-checklist.md",
+          "README.md",
+          "apps/desktop/src-tauri/Cargo.toml"
+        ],
+        "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run test && cargo test -p lore-desktop && python3 scripts/check_docs.py",
+        "depends_on": [
+          "Q1-39",
+          "Q1-33",
+          "Q1-56"
+        ]
+      }
+    }
+  ]
+}

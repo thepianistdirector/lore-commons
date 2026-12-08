@@ -701,7 +701,7 @@
     {
       "id": "Q1-08",
       "milestone": "Q1",
-      "wave": "W2",
+      "wave": "W1",
       "epic": "LQ-03",
       "size": "M",
       "title": "Parse Markdown headings with exact byte and line positions",
@@ -811,7 +811,7 @@
     {
       "id": "Q1-11",
       "milestone": "Q1",
-      "wave": "W2",
+      "wave": "W1",
       "epic": "LQ-03",
       "size": "S",
       "title": "Build a Markdown test corpus of tricky but realistic files",
@@ -844,7 +844,7 @@
     {
       "id": "Q1-12",
       "milestone": "Q1",
-      "wave": "W3",
+      "wave": "W2",
       "epic": "LQ-04",
       "size": "M",
       "title": "Extract page-by-page text from PDFs",
@@ -882,7 +882,7 @@
     {
       "id": "Q1-13",
       "milestone": "Q1",
-      "wave": "W3",
+      "wave": "W2",
       "epic": "LQ-04",
       "size": "S",
       "title": "Generate PDF test files in code instead of downloading them",
@@ -985,7 +985,7 @@
     {
       "id": "Q1-16",
       "milestone": "Q1",
-      "wave": "W4",
+      "wave": "W3",
       "epic": "LQ-05",
       "size": "S",
       "title": "Give citation anchors a stable, checkable saved form",
@@ -1020,7 +1020,7 @@
     {
       "id": "Q1-17",
       "milestone": "Q1",
-      "wave": "W4",
+      "wave": "W3",
       "epic": "LQ-05",
       "size": "M",
       "title": "Save citations bound to one exact source version",
@@ -1159,7 +1159,7 @@
     {
       "id": "Q1-21",
       "milestone": "Q1",
-      "wave": "W5",
+      "wave": "W3",
       "epic": "LQ-06",
       "size": "M",
       "title": "Save notes with identities that survive edits and renames",
@@ -1195,7 +1195,7 @@
     {
       "id": "Q1-22",
       "milestone": "Q1",
-      "wave": "W5",
+      "wave": "W3",
       "epic": "LQ-06",
       "size": "S",
       "title": "Define how notes write citations and links to other notes",
@@ -1231,7 +1231,7 @@
     {
       "id": "Q1-23",
       "milestone": "Q1",
-      "wave": "W5",
+      "wave": "W4",
       "epic": "LQ-06",
       "size": "M",
       "title": "Save each note's citations and links when the note is saved",
@@ -1268,7 +1268,7 @@
     {
       "id": "Q1-24",
       "milestone": "Q1",
-      "wave": "W5",
+      "wave": "W4",
       "epic": "LQ-06",
       "size": "S",
       "title": "Rebuild backlinks for sources and notes from saved links",
@@ -1301,7 +1301,7 @@
     {
       "id": "Q1-25",
       "milestone": "Q1",
-      "wave": "W6",
+      "wave": "W4",
       "epic": "LQ-07",
       "size": "M",
       "title": "Index source passages for local full-text search",
@@ -1337,7 +1337,7 @@
     {
       "id": "Q1-26",
       "milestone": "Q1",
-      "wave": "W6",
+      "wave": "W5",
       "epic": "LQ-07",
       "size": "M",
       "title": "Keep the search index current as notes and sources change",
@@ -1372,7 +1372,7 @@
     {
       "id": "Q1-27",
       "milestone": "Q1",
-      "wave": "W6",
+      "wave": "W5",
       "epic": "LQ-07",
       "size": "M",
       "title": "Search sources and notes with clearly labelled results",
@@ -1405,7 +1405,7 @@
     {
       "id": "Q1-28",
       "milestone": "Q1",
-      "wave": "W6",
+      "wave": "W5",
       "epic": "LQ-07",
       "size": "S",
       "title": "Rebuild every derived index from the researcher's own data",
@@ -1438,7 +1438,7 @@
     {
       "id": "Q1-29",
       "milestone": "Q1",
-      "wave": "W7",
+      "wave": "W4",
       "epic": "LQ-08",
       "size": "S",
       "title": "Write the first version of the portable bundle format",
@@ -1472,7 +1472,7 @@
     {
       "id": "Q1-30",
       "milestone": "Q1",
-      "wave": "W7",
+      "wave": "W5",
       "epic": "LQ-08",
       "size": "M",
       "title": "Export a workspace to one .lorebundle file",
@@ -1511,7 +1511,7 @@
     {
       "id": "Q1-31",
       "milestone": "Q1",
-      "wave": "W7",
+      "wave": "W5",
       "epic": "LQ-08",
       "size": "M",
       "title": "Reopen a bundle safely, refusing tampered or unsafe archives",
@@ -1546,7 +1546,7 @@
     {
       "id": "Q1-32",
       "milestone": "Q1",
-      "wave": "W7",
+      "wave": "W5",
       "epic": "LQ-09",
       "size": "M",
       "title": "Report the health of every citation without changing anything",
@@ -1581,7 +1581,7 @@
     {
       "id": "Q1-33",
       "milestone": "Q1",
-      "wave": "W7",
+      "wave": "W6",
       "epic": "LQ-09",
       "size": "M",
       "title": "Ship a small sample research packet that walks through everything offline",
@@ -1617,7 +1617,7 @@
     {
       "id": "Q1-34",
       "milestone": "Q1",
-      "wave": "W8",
+      "wave": "W5",
       "epic": "LQ-10",
       "size": "M",
       "title": "Connect the desktop window to the Rust engine",
@@ -1655,7 +1655,7 @@
     {
       "id": "Q1-35",
       "milestone": "Q1",
-      "wave": "W8",
+      "wave": "W6",
       "epic": "LQ-10",
       "size": "M",
       "title": "Show the workspace library with clear warnings for limited files",
@@ -1692,7 +1692,7 @@
     {
       "id": "Q1-36",
       "milestone": "Q1",
-      "wave": "W8",
+      "wave": "W6",
       "epic": "LQ-10",
       "size": "M",
       "title": "Read a source and see the cited passage highlighted in context",
@@ -1732,7 +1732,7 @@
     {
       "id": "Q1-37",
       "milestone": "Q1",
-      "wave": "W8",
+      "wave": "W6",
       "epic": "LQ-10",
       "size": "M",
       "title": "Write notes and cite a selected passage with the keyboard",
@@ -1768,7 +1768,7 @@
     {
       "id": "Q1-38",
       "milestone": "Q1",
-      "wave": "W8",
+      "wave": "W6",
       "epic": "LQ-10",
       "size": "M",
       "title": "Search and citation health in the desktop app",
@@ -1804,7 +1804,7 @@
     {
       "id": "Q1-39",
       "milestone": "Q1",
-      "wave": "W8",
+      "wave": "W6",
       "epic": "LQ-10",
       "size": "S",
       "title": "Export and reopen bundles from the desktop app",
@@ -1838,7 +1838,7 @@
     {
       "id": "Q1-40",
       "milestone": "Q1",
-      "wave": "W8",
+      "wave": "W6",
       "epic": "LQ-10",
       "size": "S",
       "title": "Prove the full v0.1 loop end to end and write the release checklist",
@@ -1870,105 +1870,720 @@
         "accessibility"
       ],
       "status": "open"
+    },
+    {
+      "id": "Q1-41",
+      "milestone": "Q1",
+      "wave": "W1",
+      "epic": "LQ-02",
+      "size": "S",
+      "title": "Add pull-request and issue templates that name the quest",
+      "objective": "Anyone who opens a pull request is reminded which quest it closes and which checks to paste, so reviews are faster and nothing merges without evidence. Bug reports ask for the steps and the app version, never for private documents.",
+      "work": [
+        "Add `.github/pull_request_template.md` with fields for `Quest: Q1-NN`, the required commands and their pasted output, and a checklist of the product rules (source versions never change, citations stay bound to one version, notes are the authority).",
+        "Add `.github/ISSUE_TEMPLATE/bug_report.md` and `.github/ISSUE_TEMPLATE/quest_question.md`, each asking only for non-private information.",
+        "Link the templates from `CONTRIBUTING.md`."
+      ],
+      "acceptance_criteria": [
+        "The pull-request template contains a `Quest:` line, a commands-and-output section and the three product rules.",
+        "The bug template tells reporters not to attach private documents and asks for steps, expected and actual behaviour.",
+        "`python3 scripts/check_docs.py` passes, including the new relative links."
+      ],
+      "scope_paths": [
+        ".github/pull_request_template.md",
+        ".github/ISSUE_TEMPLATE/**",
+        "CONTRIBUTING.md"
+      ],
+      "test_command": "python3 scripts/check_docs.py",
+      "expected_deliverable": "Merged PR: Add pull-request and issue templates that name the quest.",
+      "difficulty": "easy",
+      "depends_on": [],
+      "labels": [
+        "quest",
+        "good first issue",
+        "documentation"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-42",
+      "milestone": "Q1",
+      "wave": "W1",
+      "epic": "LQ-02",
+      "size": "S",
+      "title": "Check every dependency's licence on each pull request",
+      "objective": "Users get software they are free to use, share and change: every library Lore Commons ships must have a licence compatible with AGPL-3.0, and CI checks it automatically so a bad dependency never slips in.",
+      "work": [
+        "Add `deny.toml` at the repository root that allows only licences compatible with `AGPL-3.0-only` (for example MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0, MPL-2.0) and denies unknown licences.",
+        "Add a step to the `rust` job in `.github/workflows/ci.yml` that installs a pinned `cargo-deny` and runs `cargo deny check licenses`.",
+        "List any exception in `deny.toml` with a one-line reason.",
+        "Show the check failing with a temporary commit that adds a dependency with a non-allowed licence; that commit may touch `Cargo.toml` and `Cargo.lock` and must be reverted before review, so the final diff stays inside the allowed paths. Installing `cargo-deny` needs network access in CI only.",
+        "If `cargo-deny` cannot be installed locally, paste the output of the CI `rust` job's licence step instead, with the run link."
+      ],
+      "acceptance_criteria": [
+        "`cargo deny check licenses` passes on the PR branch rebased onto the latest `main`.",
+        "Adding a dependency with a non-allowed licence makes the check fail (shown in the PR with a throwaway commit, then reverted).",
+        "The CI `rust` job runs the licence check."
+      ],
+      "scope_paths": [
+        "deny.toml",
+        ".github/workflows/ci.yml"
+      ],
+      "test_command": "cargo deny check licenses",
+      "expected_deliverable": "Merged PR: Check every dependency's licence on each pull request.",
+      "difficulty": "easy",
+      "depends_on": [],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-43",
+      "milestone": "Q1",
+      "wave": "W2",
+      "epic": "LQ-02",
+      "size": "S",
+      "title": "Property tests that stored files never change",
+      "objective": "A researcher must be able to trust that a stored document is byte-for-byte what they imported, forever. Randomised tests try thousands of inputs to prove that storing is deterministic and never overwrites a file.",
+      "work": [
+        "Add `proptest` as a dev-dependency of `lore-store` with an exact version.",
+        "Add `crates/lore-store/tests/blob_props.rs`: for random byte strings (including empty and large ones), `put` then `get` returns the same bytes, storing twice returns the same digest, and the stored file's modification time and bytes do not change on the second store.",
+        "These tests cover behaviour that already exists, so they may pass at once. If a property exposes a real bug, stop and open an issue: the fix belongs to a separate quest, because `src/` is not an allowed path here. Show that the tests can fail with a temporary change that makes `put` rewrite existing files, then revert it; the final diff must not touch `src/`."
+      ],
+      "acceptance_criteria": [
+        "At least 256 generated cases run per property and pass.",
+        "A deliberately broken `put` that rewrites existing files makes the test fail (shown in the PR, then reverted).",
+        "Tests whose names contain `blob_props` cover these properties."
+      ],
+      "scope_paths": [
+        "crates/lore-store/tests/**",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.lock"
+      ],
+      "test_command": "cargo test -p lore-store blob_props",
+      "expected_deliverable": "Merged PR: Property tests that stored files never change.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-03"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-44",
+      "milestone": "Q1",
+      "wave": "W2",
+      "epic": "LQ-03",
+      "size": "S",
+      "title": "Property tests for Markdown heading positions",
+      "objective": "When a researcher cites a section of a Markdown file, the citation must point at exactly that heading. Randomised documents prove the parser's byte and line positions are always exact.",
+      "work": [
+        "Add `proptest` as a dev-dependency of `lore-core` if it is not there yet, with an exact version.",
+        "Generate Markdown documents from random headings (levels 1-6, ATX and setext), paragraphs, code fences and CRLF or LF line endings.",
+        "Check that every reported heading's byte span slices exactly to that heading in the original bytes and that its line number matches a newline count.",
+        "These tests cover behaviour that already exists, so they may pass at once. If a property exposes a real bug, stop and open an issue: the fix belongs to a separate quest, because `src/` is not an allowed path here."
+      ],
+      "acceptance_criteria": [
+        "At least 256 generated documents run and pass.",
+        "Headings inside code fences are never reported.",
+        "Tests whose names contain `heading_props` cover these properties."
+      ],
+      "scope_paths": [
+        "crates/lore-core/tests/**",
+        "crates/lore-core/Cargo.toml",
+        "Cargo.lock"
+      ],
+      "test_command": "cargo test -p lore-core heading_props",
+      "expected_deliverable": "Merged PR: Property tests for Markdown heading positions.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-08"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-45",
+      "milestone": "Q1",
+      "wave": "W2",
+      "epic": "LQ-02",
+      "size": "M",
+      "title": "Kill the app mid-write and prove the workspace survives",
+      "objective": "Laptops lose power and apps get force-quit. This test kills a writer at random moments and proves the researcher's workspace always reopens cleanly, with no half-written file and no damaged database.",
+      "work": [
+        "Add `crates/lore-store/examples/crash_writer.rs` that opens a workspace and stores blobs and database rows in a loop.",
+        "Add `crates/lore-store/tests/crash_kill.rs` that starts the example as a child process, kills it after a random delay, reopens the workspace and checks it; repeat at least 30 times from a fixed seed that the test prints at the start of every run.",
+        "Prefer the standard library and existing dependencies; if a dev-dependency is needed, add it with an exact version.",
+        "These tests cover behaviour that already exists, so they may pass at once. If a property exposes a real bug, stop and open an issue: the fix belongs to a separate quest, because `src/` is not an allowed path here. Show that the test can fail with a temporary change that writes blobs in place instead of through `staging/`, then revert it; the final diff must not touch `src/`."
+      ],
+      "acceptance_criteria": [
+        "Every reopen succeeds without `DatabaseDamaged`.",
+        "After every reopen, `staging/` is empty and every file under `blobs/` hashes to its own name.",
+        "The test prints its seed at the start of every run, so any failure can be replayed.",
+        "Tests whose names contain `crash_kill` run in CI in under two minutes."
+      ],
+      "scope_paths": [
+        "crates/lore-store/tests/**",
+        "crates/lore-store/examples/**",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.lock"
+      ],
+      "test_command": "cargo test -p lore-store crash_kill",
+      "expected_deliverable": "Merged PR: Kill the app mid-write and prove the workspace survives.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-04"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-46",
+      "milestone": "Q1",
+      "wave": "W2",
+      "epic": "LQ-02",
+      "size": "S",
+      "title": "Write a plain-language FAQ about what Lore Commons does and does not do",
+      "objective": "A journalist or researcher deciding whether to try Lore Commons should get straight answers in one page: does it need the internet, where are my files, can it change my notes, does it use AI.",
+      "work": [
+        "Write `docs/faq.md` with ten to fifteen short questions and answers, covering offline use, where files live, what happens when a document changes, AI, cloud sync, supported file types and how to contribute.",
+        "Mark clearly which answers describe the planned first release and which describe today.",
+        "Link the FAQ from the README."
+      ],
+      "acceptance_criteria": [
+        "Every answer is three sentences or fewer and uses no unexplained jargon.",
+        "Answers about features not yet merged say so explicitly.",
+        "`python3 scripts/check_docs.py` passes, including the new relative links."
+      ],
+      "scope_paths": [
+        "docs/faq.md",
+        "README.md"
+      ],
+      "test_command": "python3 scripts/check_docs.py",
+      "expected_deliverable": "Merged PR: Write a plain-language FAQ about what Lore Commons does and does not do.",
+      "difficulty": "easy",
+      "depends_on": [],
+      "labels": [
+        "quest",
+        "good first issue",
+        "documentation"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-47",
+      "milestone": "Q1",
+      "wave": "W3",
+      "epic": "LQ-05",
+      "size": "S",
+      "title": "Explain how citations work, for researchers",
+      "objective": "Researchers need to know what a citation in Lore Commons promises before they trust it: which version it points at, what happens when a source changes, and what each health status means.",
+      "work": [
+        "Write `docs/guide/citations.md` in plain words: what a citation pins (one source version and one passage), why sources are never overwritten, what happens when a newer version is imported, and the four citation health statuses: `current` (on the latest version), `version_bound` (on an older version), `missing_source` (the stored file is gone) and `unresolved` (the passage cannot be located).",
+        "Add one worked example with a short Markdown note and the citation token it contains.",
+        "Link the page from the README."
+      ],
+      "acceptance_criteria": [
+        "The guide states that citations are never retargeted automatically.",
+        "Each health status has a one-sentence meaning and what the researcher can do about it.",
+        "`python3 scripts/check_docs.py` passes."
+      ],
+      "scope_paths": [
+        "docs/guide/**",
+        "README.md"
+      ],
+      "test_command": "python3 scripts/check_docs.py",
+      "expected_deliverable": "Merged PR: Explain how citations work, for researchers.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-05"
+      ],
+      "labels": [
+        "quest",
+        "documentation"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-48",
+      "milestone": "Q1",
+      "wave": "W3",
+      "epic": "LQ-10",
+      "size": "S",
+      "title": "Write the accessibility checklist for every desktop screen",
+      "objective": "People who use a keyboard, a screen reader or high contrast must be able to do everything in Lore Commons. A short checklist lets every desktop quest prove it before merge.",
+      "work": [
+        "Write `docs/accessibility.md`: keyboard-only operation, visible focus, logical focus order, labels for every control, colour contrast of at least 4.5:1 for text, no information by colour alone, reduced motion, and how to run the axe tests and a manual screen-reader pass.",
+        "Link it from `CONTRIBUTING.md`."
+      ],
+      "acceptance_criteria": [
+        "Every checklist item is testable and says how to test it.",
+        "The page explains how to run the existing UI accessibility tests.",
+        "`python3 scripts/check_docs.py` passes."
+      ],
+      "scope_paths": [
+        "docs/accessibility.md",
+        "CONTRIBUTING.md"
+      ],
+      "test_command": "python3 scripts/check_docs.py",
+      "expected_deliverable": "Merged PR: Write the accessibility checklist for every desktop screen.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-06"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "accessibility",
+        "documentation"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-49",
+      "milestone": "Q1",
+      "wave": "W3",
+      "epic": "LQ-07",
+      "size": "M",
+      "title": "Measure how fast documents are imported",
+      "objective": "Importing a folder of documents should feel quick. A benchmark with generated documents gives every later change a number to beat and catches slowdowns before users feel them.",
+      "work": [
+        "Add `criterion` as a dev-dependency of `lore-store` with an exact version and `crates/lore-store/benches/import.rs` that imports 200 generated Markdown files and 20 generated PDFs into a fresh workspace. Register it with a `[[bench]]` entry and `harness = false`.",
+        "Record the machine description and baseline numbers in `docs/performance.md`.",
+        "Add `cargo bench -p lore-store --no-run` to the CI `rust` job so the benchmark keeps compiling.",
+        "Q1-42 also edits the `rust` job in `.github/workflows/ci.yml`; rebase onto it and keep its licence step."
+      ],
+      "acceptance_criteria": [
+        "`cargo bench -p lore-store --no-run` succeeds in CI.",
+        "`docs/performance.md` lists the baseline import times and how to reproduce them.",
+        "The generated documents are created in code; no third-party files are added."
+      ],
+      "scope_paths": [
+        "crates/lore-store/benches/**",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.lock",
+        "docs/performance.md",
+        ".github/workflows/ci.yml"
+      ],
+      "test_command": "cargo bench -p lore-store --no-run",
+      "expected_deliverable": "Merged PR: Measure how fast documents are imported.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-09",
+        "Q1-13",
+        "Q1-14",
+        "Q1-42"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-50",
+      "milestone": "Q1",
+      "wave": "W4",
+      "epic": "LQ-05",
+      "size": "S",
+      "title": "Round-trip tests for the saved citation format",
+      "objective": "A citation saved today must read back identically years from now. Randomised tests prove the saved form is stable and that any change to it is detected.",
+      "work": [
+        "Add `proptest` as a dev-dependency of `lore-core` with an exact version, unless Q1-44 already added it.",
+        "Add `crates/lore-core/tests/anchor_props.rs`: for random anchors of every kind, encode then decode returns an equal anchor, encoding twice gives identical bytes, and changing any single byte of the saved form either fails to decode or decodes to a different anchor (never silently to the same one).",
+        "These tests cover behaviour that already exists, so they may pass at once. If a property exposes a real bug, stop and open an issue: the fix belongs to a separate quest, because `src/` is not an allowed path here."
+      ],
+      "acceptance_criteria": [
+        "At least 256 generated anchors per kind run and pass.",
+        "Changing any single byte of the saved form never decodes to an anchor equal to the original.",
+        "Tests whose names contain `anchor_props` cover these properties."
+      ],
+      "scope_paths": [
+        "crates/lore-core/tests/**",
+        "crates/lore-core/Cargo.toml",
+        "Cargo.lock"
+      ],
+      "test_command": "cargo test -p lore-core anchor_props",
+      "expected_deliverable": "Merged PR: Round-trip tests for the saved citation format.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-16"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-51",
+      "milestone": "Q1",
+      "wave": "W4",
+      "epic": "LQ-08",
+      "size": "S",
+      "title": "Write the bundle format specification for other tools",
+      "objective": "A researcher's shared file should be readable by other tools, not only by Lore Commons. A clear written specification lets anyone build a reader or a checker for `.lorebundle` files.",
+      "work": [
+        "Extend `docs/lorebundle-v0.md` (written by Q1-29) into a complete reader specification: archive layout, manifest fields, how hashes are computed, and the format version rule. Keep the same file and version number; do not create a second spec.",
+        "Add a section `Refusals` that lists the eight cases a reader must refuse, each with its reason code: path traversal (`../`), absolute paths, symlinks, duplicate entries, a declared size far below the real size, a compression bomb, a manifest hash mismatch and an unknown format version (reason codes `path_traversal`, `absolute_path`, `symlink`, `duplicate_entry`, `size_mismatch`, `compression_bomb`, `hash_mismatch`, `unknown_version`). Q1-31 and Q1-54 implement exactly this list.",
+        "Include one complete example manifest, and link the specification from `ROADMAP.md`'s bundle milestone and from the README.",
+        "The manifest types live in `crates/lore-core/src/bundle/` (Q1-29); export, reading and the refusal checks live in `crates/lore-store/src/bundle/` (Q1-30, Q1-31). Describe both against the same specification."
+      ],
+      "acceptance_criteria": [
+        "Every manifest field defined in `crates/lore-core/src/bundle/` (from Q1-29) appears in `docs/lorebundle-v0.md` with its type and meaning.",
+        "The `Refusals` section lists all eight cases with the reason codes `path_traversal`, `absolute_path`, `symlink`, `duplicate_entry`, `size_mismatch`, `compression_bomb`, `hash_mismatch`, `unknown_version`.",
+        "No second bundle specification file exists in the repository.",
+        "`python3 scripts/check_docs.py` passes."
+      ],
+      "scope_paths": [
+        "docs/lorebundle-v0.md",
+        "README.md",
+        "ROADMAP.md"
+      ],
+      "test_command": "python3 scripts/check_docs.py",
+      "expected_deliverable": "Merged PR: Write the bundle format specification for other tools.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-29"
+      ],
+      "labels": [
+        "quest",
+        "documentation"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-52",
+      "milestone": "Q1",
+      "wave": "W5",
+      "epic": "LQ-07",
+      "size": "M",
+      "title": "Prove a workspace with 2,000 documents stays fast",
+      "objective": "Real investigations grow to thousands of documents. This benchmark shows search and index rebuild stay fast at that size, so researchers do not hit a wall later.",
+      "work": [
+        "Add `crates/lore-store/benches/scale.rs` that builds a workspace of 2,000 generated Markdown sources with notes and citations, then measures search for 20 fixed queries and a full index rebuild.",
+        "Add the results and targets (search under 100 ms per query, rebuild under 60 s) to `docs/performance.md`, next to a description of the machine that produced them. Any machine may be used; when it differs from the one Q1-49 recorded, describe it separately.",
+        "Register the benchmark in `crates/lore-store/Cargo.toml` with a `[[bench]]` entry and `harness = false`.",
+        "Use the benchmark library added by Q1-49 and add no new dependency, so `Cargo.lock` does not change."
+      ],
+      "acceptance_criteria": [
+        "`cargo bench -p lore-store --no-run` succeeds in CI.",
+        "`docs/performance.md` reports the measured numbers next to the targets, with the machine description.",
+        "Any target that is missed is stated plainly, not hidden."
+      ],
+      "scope_paths": [
+        "crates/lore-store/benches/**",
+        "docs/performance.md",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.lock"
+      ],
+      "test_command": "cargo bench -p lore-store --no-run",
+      "expected_deliverable": "Merged PR: Prove a workspace with 2,000 documents stays fast.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-27",
+        "Q1-28",
+        "Q1-49"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-53",
+      "milestone": "Q1",
+      "wave": "W5",
+      "epic": "LQ-10",
+      "size": "S",
+      "title": "Add high-contrast and dark themes to the desktop app",
+      "objective": "Researchers read for hours, some with low vision. The app follows the system's dark and high-contrast settings, and every text colour pair meets the contrast minimum.",
+      "work": [
+        "Add colour tokens in `apps/desktop/src/theme/` for light, dark and high-contrast themes, chosen from `prefers-color-scheme` and `prefers-contrast`.",
+        "Add a small contrast-ratio function and a test that checks every text and background token pair."
+      ],
+      "acceptance_criteria": [
+        "Every text and background pair in every theme has a contrast ratio of at least 4.5:1, checked by tests.",
+        "Switching the system preference switches the theme without a reload (tested by mocking `matchMedia`).",
+        "Tests pass with network and console guards on."
+      ],
+      "scope_paths": [
+        "apps/desktop/src/theme/**",
+        "apps/desktop/src/main.tsx",
+        "apps/desktop/tests/**"
+      ],
+      "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test",
+      "expected_deliverable": "Merged PR: Add high-contrast and dark themes to the desktop app.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-06"
+      ],
+      "labels": [
+        "quest",
+        "accessibility"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-54",
+      "milestone": "Q1",
+      "wave": "W5",
+      "epic": "LQ-08",
+      "size": "M",
+      "title": "Refuse every hostile bundle file in a test collection",
+      "objective": "Opening a file from someone else must never harm the researcher's machine. A collection of deliberately malicious bundles, each built in test code, proves every one is refused with a clear reason.",
+      "work": [
+        "Add builders under `crates/lore-store/tests/support/` for hostile bundles: path traversal (`../`), absolute paths, symlinks, duplicate entries, a declared size far below the real size, a compression bomb, a manifest hash mismatch and an unknown format version.",
+        "Add a test that opens each one into an empty folder.",
+        "If a case is not refused with its own reason code from `docs/lorebundle-v0.md`, add the missing check in `crates/lore-store/src/bundle/` in the same PR.",
+        "If the builders need a crate that is not yet a dependency, add it as a dev-dependency with an exact version."
+      ],
+      "acceptance_criteria": [
+        "Every hostile bundle is refused with its own reason code from `docs/lorebundle-v0.md` (`path_traversal`, `absolute_path`, `symlink`, `duplicate_entry`, `size_mismatch`, `compression_bomb`, `hash_mismatch`, `unknown_version`).",
+        "The target folder is empty after every refusal, and nothing is written outside it.",
+        "Tests whose names contain `hostile_bundle` cover all eight cases."
+      ],
+      "scope_paths": [
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/bundle/**",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.lock"
+      ],
+      "test_command": "cargo test -p lore-store hostile_bundle",
+      "expected_deliverable": "Merged PR: Refuse every hostile bundle file in a test collection.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-31",
+        "Q1-51"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-55",
+      "milestone": "Q1",
+      "wave": "W6",
+      "epic": "LQ-09",
+      "size": "S",
+      "title": "Write the first-workspace guide using the sample packet",
+      "objective": "A new user should get from download to a first verified citation in ten minutes. This guide walks through the sample research packet step by step in the desktop app.",
+      "work": [
+        "Write `docs/guide/first-workspace.md`: open the sample packet, read a source, cite a passage, write a note, search, check citation health and export a bundle.",
+        "Every step names the keyboard shortcut, and each step says what the user should see.",
+        "Link the guide from the README's How to run section."
+      ],
+      "acceptance_criteria": [
+        "Following the guide on the sample packet reaches every step without missing instructions (recorded by the author in the PR).",
+        "`python3 scripts/check_docs.py` passes."
+      ],
+      "scope_paths": [
+        "docs/guide/**",
+        "README.md"
+      ],
+      "test_command": "python3 scripts/check_docs.py",
+      "expected_deliverable": "Merged PR: Write the first-workspace guide using the sample packet.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-33",
+        "Q1-37",
+        "Q1-39",
+        "Q1-57"
+      ],
+      "labels": [
+        "quest",
+        "documentation"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-56",
+      "milestone": "Q1",
+      "wave": "W6",
+      "epic": "LQ-10",
+      "size": "M",
+      "title": "Build an unsigned Linux desktop package on demand",
+      "objective": "Testers should be able to try the desktop app without building it themselves. A manual GitHub Actions workflow builds an unsigned Linux package with published checksums; it never publishes a release.",
+      "work": [
+        "Add `.github/workflows/package-linux.yml` triggered only by `workflow_dispatch`, running on `ubuntu-latest`, that builds the Tauri app as an AppImage and a `.deb` without signing.",
+        "If bundling is not configured yet, enable it in `apps/desktop/src-tauri/tauri.conf.json` for the `appimage` and `deb` targets only.",
+        "Upload the packages and a `SHA256SUMS` file as workflow artifacts; do not create a GitHub release or tag.",
+        "Write `docs/building.md` explaining how to run the workflow and how to verify the checksums."
+      ],
+      "acceptance_criteria": [
+        "The workflow has no trigger other than `workflow_dispatch` and requests only `contents: read`.",
+        "Before merge, the contributor runs the workflow in their own fork, with the workflow file on the fork's default branch, and the run produces both packages and `SHA256SUMS` (run link in the PR body). After merge, a maintainer runs it once on `main`.",
+        "`python3 scripts/check_docs.py` passes."
+      ],
+      "scope_paths": [
+        ".github/workflows/package-linux.yml",
+        "docs/building.md",
+        "apps/desktop/src-tauri/tauri.conf.json"
+      ],
+      "test_command": "python3 scripts/check_docs.py",
+      "expected_deliverable": "Merged PR: Build an unsigned Linux desktop package on demand.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-34"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-57",
+      "milestone": "Q1",
+      "wave": "W6",
+      "epic": "LQ-10",
+      "size": "S",
+      "title": "Show every keyboard shortcut inside the app",
+      "objective": "Keyboard users should never have to guess. Pressing `?` opens a list of every shortcut, generated from the same registry the app uses, so it can never go out of date.",
+      "work": [
+        "Add a shortcut registry module in `apps/desktop/src/` that every screen uses to bind its shortcuts.",
+        "Add a help overlay opened with `?` and closed with Escape that lists every registered shortcut grouped by screen."
+      ],
+      "acceptance_criteria": [
+        "A test registers every shortcut used by the app and finds each one in the overlay.",
+        "The overlay traps focus while open, returns focus on close, and axe reports no violations.",
+        "Tests pass with network and console guards on."
+      ],
+      "scope_paths": [
+        "apps/desktop/src/**",
+        "apps/desktop/tests/**"
+      ],
+      "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test",
+      "expected_deliverable": "Merged PR: Show every keyboard shortcut inside the app.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-37"
+      ],
+      "labels": [
+        "quest",
+        "accessibility"
+      ],
+      "status": "open"
     }
   ],
   "first_quarter": {
-    "note": "Months 1-3 are planned as small quests (Q1-01..Q1-40) grouped into waves of one to two weeks. Roadmap quests LQ-02..LQ-10 stay as overviews; their work is split into the Q1 quests listed in each one's split_into field. Published quests cannot be edited; clarifications and corrections from review are listed in PROGRESS.md under 'Notes for the published first-quarter quests' and take precedence over these entries.",
+    "note": "The quarter (Dec 8, 2026 to Mar 1, 2027) is planned as 57 small quests in six two-week waves. Q1-01..Q1-40 and Q1-41..Q1-57 are published on Tanduna as two plans; tanduna/quarter-plan.json records the intended six-wave calendar with every Tanduna task id, and the corrections still to apply to published quests once Tanduna can edit and re-plan them. Until then, the published quest text plus the notes in PROGRESS.md and the pending edits in quarter-plan.json are authoritative. Roadmap quests LQ-02..LQ-10 stay as overviews.",
     "waves": [
       {
         "id": "W1",
-        "name": "Weeks 1-2: A workspace that survives a crash",
-        "outcome": "A researcher's workspace folder can be created, closed and reopened, and its database and stored files stay intact even if the app is killed mid-write.",
+        "name": "Wave 1 · Dec 8–21: Your workspace survives a crash",
+        "start": "2026-12-08",
+        "end": "2026-12-21",
+        "outcome": "A researcher's workspace folder can be created, closed and reopened, stays intact if the app is killed mid-write, and every pull request is checked for licences.",
         "quests": [
           "Q1-01",
           "Q1-02",
           "Q1-03",
           "Q1-04",
           "Q1-05",
-          "Q1-06"
+          "Q1-06",
+          "Q1-08",
+          "Q1-11",
+          "Q1-41",
+          "Q1-42"
         ]
       },
       {
         "id": "W2",
-        "name": "Weeks 3-4: Markdown sources come in exactly as written",
-        "outcome": "Importing a Markdown file keeps its exact bytes as a fingerprinted version, records its headings with exact positions, and reports clearly when a file cannot be read.",
+        "name": "Wave 2 · Dec 22–Jan 4: Markdown and PDF text come in exactly as written",
+        "start": "2026-12-22",
+        "end": "2027-01-04",
+        "outcome": "Markdown files are imported byte for byte as fingerprinted versions, PDF page text can be extracted, and crash and property tests guard the stored files.",
         "quests": [
           "Q1-07",
-          "Q1-08",
           "Q1-09",
           "Q1-10",
-          "Q1-11"
+          "Q1-12",
+          "Q1-13",
+          "Q1-43",
+          "Q1-44",
+          "Q1-45",
+          "Q1-46"
         ]
       },
       {
         "id": "W3",
-        "name": "Weeks 5-6: PDFs come in with honest warnings",
-        "outcome": "Text PDFs keep their page-by-page text, and encrypted, scanned or broken PDFs say exactly what could not be read instead of pretending.",
+        "name": "Wave 3 · Jan 5–18: PDFs warn honestly; citations get a saved form",
+        "start": "2027-01-05",
+        "end": "2027-01-18",
+        "outcome": "PDFs are imported with honest warnings for what could not be read, citations have a stable saved form bound to one version, and notes keep their identity.",
         "quests": [
-          "Q1-12",
-          "Q1-13",
           "Q1-14",
-          "Q1-15"
+          "Q1-15",
+          "Q1-16",
+          "Q1-17",
+          "Q1-21",
+          "Q1-22",
+          "Q1-47",
+          "Q1-48",
+          "Q1-49"
         ]
       },
       {
         "id": "W4",
-        "name": "Weeks 7-8: A citation always points at one exact passage",
-        "outcome": "A citation is pinned to one exact passage in one exact version of a source, reopens it with its neighbouring text, and says precisely why when it cannot.",
+        "name": "Wave 4 · Jan 19–Feb 1: A citation reopens its passage, or says why",
+        "start": "2027-01-19",
+        "end": "2027-02-01",
+        "outcome": "A citation reopens its exact passage with neighbouring text or names the reason it cannot, backlinks rebuild from notes, and the bundle format is written down.",
         "quests": [
-          "Q1-16",
-          "Q1-17",
           "Q1-18",
           "Q1-19",
-          "Q1-20"
+          "Q1-20",
+          "Q1-23",
+          "Q1-24",
+          "Q1-25",
+          "Q1-29",
+          "Q1-50",
+          "Q1-51"
         ]
       },
       {
         "id": "W5",
-        "name": "Week 9: Notes link to evidence and to each other",
-        "outcome": "Notes keep the same identity through edits and renames, their citations and links are saved explicitly, and backlinks can always be rebuilt from the notes.",
+        "name": "Wave 5 · Feb 2–15: Find anything offline; hand your work to someone",
+        "start": "2027-02-02",
+        "end": "2027-02-15",
+        "outcome": "One local search box finds sources and notes, a workspace exports to one checkable file that reopens safely, and the desktop window talks to the engine.",
         "quests": [
-          "Q1-21",
-          "Q1-22",
-          "Q1-23",
-          "Q1-24"
+          "Q1-26",
+          "Q1-27",
+          "Q1-28",
+          "Q1-30",
+          "Q1-31",
+          "Q1-32",
+          "Q1-34",
+          "Q1-52",
+          "Q1-53",
+          "Q1-54"
         ]
       },
       {
         "id": "W6",
-        "name": "Week 10: Find anything, offline",
-        "outcome": "One local search box finds passages in sources and notes, labels which is which, and never shows text that has since changed.",
+        "name": "Wave 6 · Feb 16–Mar 1: The desktop app does the whole loop",
+        "start": "2027-02-16",
+        "end": "2027-03-01",
+        "outcome": "A researcher can open, import, read, cite, write, search, check and export in the desktop app with the keyboard alone, guided by a first-workspace walkthrough.",
         "quests": [
-          "Q1-25",
-          "Q1-26",
-          "Q1-27",
-          "Q1-28"
-        ]
-      },
-      {
-        "id": "W7",
-        "name": "Week 11: A workspace you can hand to someone",
-        "outcome": "A whole workspace exports to one checkable bundle file that reopens safely elsewhere, and a health report shows which citations still hold.",
-        "quests": [
-          "Q1-29",
-          "Q1-30",
-          "Q1-31",
-          "Q1-32",
-          "Q1-33"
-        ]
-      },
-      {
-        "id": "W8",
-        "name": "Weeks 12-13: The desktop app does the whole loop",
-        "outcome": "A researcher can do the full loop in the desktop app with the keyboard alone: open a workspace, import, read, cite, write, search, check and export.",
-        "quests": [
-          "Q1-34",
+          "Q1-33",
           "Q1-35",
           "Q1-36",
           "Q1-37",
           "Q1-38",
           "Q1-39",
-          "Q1-40"
+          "Q1-40",
+          "Q1-57",
+          "Q1-55",
+          "Q1-56"
         ]
       }
     ]

@@ -4,46 +4,27 @@ Lore Commons is being built from zero to **end epistemic rot in serious research
 
 ## The roadmap in plain words
 
-### Next 3 months
+### Next 3 months (Dec 8, 2026 to Mar 1, 2027)
 
-#### Month 1 (weeks 1-4)
+**By March 1 the first release does the whole loop.** You can keep documents and notes in a folder on your computer, cite exact passages, search everything offline, see which citations still hold, hand the workspace to someone as one checkable file, and do all of it in the desktop app with the keyboard alone. The quarter runs in six two-week waves:
 
-**A safe home for your documents.** By the end of the first month a workspace folder can be created and reopened safely, survives a crash, and accepts Markdown documents exactly as written, with their sections mapped.
+- **Wave 1 · Dec 8–21: Your workspace survives a crash.** A researcher's workspace folder can be created, closed and reopened, stays intact if the app is killed mid-write, and every pull request is checked for licences.
+- **Wave 2 · Dec 22–Jan 4: Markdown and PDF text come in exactly as written.** Markdown files are imported byte for byte as fingerprinted versions, PDF page text can be extracted, and crash and property tests guard the stored files.
+- **Wave 3 · Jan 5–18: PDFs warn honestly; citations get a saved form.** PDFs are imported with honest warnings for what could not be read, citations have a stable saved form bound to one version, and notes keep their identity.
+- **Wave 4 · Jan 19–Feb 1: A citation reopens its passage, or says why.** A citation reopens its exact passage with neighbouring text or names the reason it cannot, backlinks rebuild from notes, and the bundle format is written down.
+- **Wave 5 · Feb 2–15: Find anything offline; hand your work to someone.** One local search box finds sources and notes, a workspace exports to one checkable file that reopens safely, and the desktop window talks to the engine.
+- **Wave 6 · Feb 16–Mar 1: The desktop app does the whole loop.** A researcher can open, import, read, cite, write, search, check and export in the desktop app with the keyboard alone, guided by a first-workspace walkthrough.
 
-Waves this month:
-- **Weeks 1-2: A workspace that survives a crash.** A workspace folder can be created, closed and reopened, and its contents stay intact even if the app is killed mid-write.
-- **Weeks 3-4: Markdown sources come in exactly as written.** Importing a Markdown file keeps its exact bytes as a fingerprinted version, maps its headings, and reports clearly when a file cannot be read.
-
-#### Month 2 (weeks 5-8)
-
-**PDFs and exact citations.** By the end of the second month PDFs come in page by page, scanned or locked PDFs say honestly what could not be read, and a citation can be pinned to one exact passage and reopened with the text around it.
-
-Waves this month:
-- **Weeks 5-6: PDFs come in with honest warnings.** Text PDFs keep their page-by-page text; encrypted, scanned or broken PDFs say exactly what could not be read.
-- **Weeks 7-8: A citation always points at one exact passage.** A citation is pinned to one passage in one version of a source, reopens it with its neighbouring text, and says precisely why when it cannot.
-
-#### Month 3 (weeks 9-13)
-
-**The whole loop in a desktop app.** By the end of the third month you can write notes that cite evidence, search everything, check which citations still hold, hand your workspace to someone as one file, and do all of it in the desktop app with the keyboard alone. That is the first release.
-
-Waves this month:
-- **Week 9: Notes link to evidence and to each other.** Notes keep the same identity through edits and renames, and backlinks can always be rebuilt from the notes.
-- **Week 10: Find anything, offline.** One search box finds passages in sources and notes, labels which is which, and never shows text that has since changed.
-- **Week 11: A workspace you can hand to someone.** A whole workspace exports to one checkable file that reopens safely elsewhere, and a health report shows which citations still hold.
-- **Weeks 12-13: The desktop app does the whole loop.** Open, import, read, cite, write, search, check and export, keyboard only.
-
-The quarter is fully planned as 40 small quests, each sized for one focused pull request:
+The quarter is planned as 57 small quests, each sized for one focused pull request. On Tanduna they are published as two plans: the first 40 (`Q1-01`..`Q1-40`) and 17 newer ones (`Q1-41`..`Q1-57`: tests, guides, benchmarks, accessibility and packaging). The calendar below is the intended grouping. It is recorded, with every Tanduna task id and the corrections still to apply to published quests, in [tanduna/quarter-plan.json](tanduna/quarter-plan.json), and will be applied on Tanduna when published quests can be re-planned.
 
 | Wave | What is true once it is done | Quests |
 | --- | --- | --- |
-| Weeks 1-2: A workspace that survives a crash | A researcher's workspace folder can be created, closed and reopened, and its database and stored files stay intact even if the app is killed mid-write. | `Q1-01`, `Q1-02`, `Q1-03`, `Q1-04`, `Q1-05`, `Q1-06` |
-| Weeks 3-4: Markdown sources come in exactly as written | Importing a Markdown file keeps its exact bytes as a fingerprinted version, records its headings with exact positions, and reports clearly when a file cannot be read. | `Q1-07`, `Q1-08`, `Q1-09`, `Q1-10`, `Q1-11` |
-| Weeks 5-6: PDFs come in with honest warnings | Text PDFs keep their page-by-page text, and encrypted, scanned or broken PDFs say exactly what could not be read instead of pretending. | `Q1-12`, `Q1-13`, `Q1-14`, `Q1-15` |
-| Weeks 7-8: A citation always points at one exact passage | A citation is pinned to one exact passage in one exact version of a source, reopens it with its neighbouring text, and says precisely why when it cannot. | `Q1-16`, `Q1-17`, `Q1-18`, `Q1-19`, `Q1-20` |
-| Week 9: Notes link to evidence and to each other | Notes keep the same identity through edits and renames, their citations and links are saved explicitly, and backlinks can always be rebuilt from the notes. | `Q1-21`, `Q1-22`, `Q1-23`, `Q1-24` |
-| Week 10: Find anything, offline | One local search box finds passages in sources and notes, labels which is which, and never shows text that has since changed. | `Q1-25`, `Q1-26`, `Q1-27`, `Q1-28` |
-| Week 11: A workspace you can hand to someone | A whole workspace exports to one checkable bundle file that reopens safely elsewhere, and a health report shows which citations still hold. | `Q1-29`, `Q1-30`, `Q1-31`, `Q1-32`, `Q1-33` |
-| Weeks 12-13: The desktop app does the whole loop | A researcher can do the full loop in the desktop app with the keyboard alone: open a workspace, import, read, cite, write, search, check and export. | `Q1-34`, `Q1-35`, `Q1-36`, `Q1-37`, `Q1-38`, `Q1-39`, `Q1-40` |
+| Wave 1 · Dec 8–21: Your workspace survives a crash | A researcher's workspace folder can be created, closed and reopened, stays intact if the app is killed mid-write, and every pull request is checked for licences. | `Q1-01`, `Q1-02`, `Q1-03`, `Q1-04`, `Q1-05`, `Q1-06`, `Q1-08`, `Q1-11`, `Q1-41`, `Q1-42` |
+| Wave 2 · Dec 22–Jan 4: Markdown and PDF text come in exactly as written | Markdown files are imported byte for byte as fingerprinted versions, PDF page text can be extracted, and crash and property tests guard the stored files. | `Q1-07`, `Q1-09`, `Q1-10`, `Q1-12`, `Q1-13`, `Q1-43`, `Q1-44`, `Q1-45`, `Q1-46` |
+| Wave 3 · Jan 5–18: PDFs warn honestly; citations get a saved form | PDFs are imported with honest warnings for what could not be read, citations have a stable saved form bound to one version, and notes keep their identity. | `Q1-14`, `Q1-15`, `Q1-16`, `Q1-17`, `Q1-21`, `Q1-22`, `Q1-47`, `Q1-48`, `Q1-49` |
+| Wave 4 · Jan 19–Feb 1: A citation reopens its passage, or says why | A citation reopens its exact passage with neighbouring text or names the reason it cannot, backlinks rebuild from notes, and the bundle format is written down. | `Q1-18`, `Q1-19`, `Q1-20`, `Q1-23`, `Q1-24`, `Q1-25`, `Q1-29`, `Q1-50`, `Q1-51` |
+| Wave 5 · Feb 2–15: Find anything offline; hand your work to someone | One local search box finds sources and notes, a workspace exports to one checkable file that reopens safely, and the desktop window talks to the engine. | `Q1-26`, `Q1-27`, `Q1-28`, `Q1-30`, `Q1-31`, `Q1-32`, `Q1-34`, `Q1-52`, `Q1-53`, `Q1-54` |
+| Wave 6 · Feb 16–Mar 1: The desktop app does the whole loop | A researcher can open, import, read, cite, write, search, check and export in the desktop app with the keyboard alone, guided by a first-workspace walkthrough. | `Q1-33`, `Q1-35`, `Q1-36`, `Q1-37`, `Q1-38`, `Q1-39`, `Q1-40`, `Q1-57`, `Q1-55`, `Q1-56` |
 
 <details>
 <summary>All first-quarter quests</summary>
@@ -54,52 +35,69 @@ The quarter is fully planned as 40 small quests, each sized for one focused pull
 - `Q1-04` (S, W1): Recover cleanly from crashes and detect a damaged database
 - `Q1-05` (S, W1): Write the plain-language guide to identifiers and the workspace folder
 - `Q1-06` (S, W1): Set up desktop UI tests with an accessibility checker
+- `Q1-08` (M, W1): Parse Markdown headings with exact byte and line positions
+- `Q1-11` (S, W1): Build a Markdown test corpus of tricky but realistic files
+- `Q1-41` (S, W1): Add pull-request and issue templates that name the quest
+- `Q1-42` (S, W1): Check every dependency's licence on each pull request
 - `Q1-07` (M, W2): Record sources and their immutable versions
-- `Q1-08` (M, W2): Parse Markdown headings with exact byte and line positions
 - `Q1-09` (M, W2): Import a Markdown file as a fingerprinted source version
 - `Q1-10` (S, W2): Report Markdown files that cannot be fully imported
-- `Q1-11` (S, W2): Build a Markdown test corpus of tricky but realistic files
-- `Q1-12` (M, W3): Extract page-by-page text from PDFs
-- `Q1-13` (S, W3): Generate PDF test files in code instead of downloading them
+- `Q1-12` (M, W2): Extract page-by-page text from PDFs
+- `Q1-13` (S, W2): Generate PDF test files in code instead of downloading them
+- `Q1-43` (S, W2): Property tests that stored files never change
+- `Q1-44` (S, W2): Property tests for Markdown heading positions
+- `Q1-45` (M, W2): Kill the app mid-write and prove the workspace survives
+- `Q1-46` (S, W2): Write a plain-language FAQ about what Lore Commons does and does not do
 - `Q1-14` (M, W3): Import a PDF as a fingerprinted source version
 - `Q1-15` (M, W3): Say exactly what could not be read in encrypted, scanned or broken PDFs
-- `Q1-16` (S, W4): Give citation anchors a stable, checkable saved form
-- `Q1-17` (M, W4): Save citations bound to one exact source version
+- `Q1-16` (S, W3): Give citation anchors a stable, checkable saved form
+- `Q1-17` (M, W3): Save citations bound to one exact source version
+- `Q1-21` (M, W3): Save notes with identities that survive edits and renames
+- `Q1-22` (S, W3): Define how notes write citations and links to other notes
+- `Q1-47` (S, W3): Explain how citations work, for researchers
+- `Q1-48` (S, W3): Write the accessibility checklist for every desktop screen
+- `Q1-49` (M, W3): Measure how fast documents are imported
 - `Q1-18` (M, W4): Reopen a Markdown citation with its surrounding text
 - `Q1-19` (M, W4): Reopen a PDF citation on its page with neighbouring text
 - `Q1-20` (M, W4): Explain why a citation cannot be reopened, and never guess
-- `Q1-21` (M, W5): Save notes with identities that survive edits and renames
-- `Q1-22` (S, W5): Define how notes write citations and links to other notes
-- `Q1-23` (M, W5): Save each note's citations and links when the note is saved
-- `Q1-24` (S, W5): Rebuild backlinks for sources and notes from saved links
-- `Q1-25` (M, W6): Index source passages for local full-text search
-- `Q1-26` (M, W6): Keep the search index current as notes and sources change
-- `Q1-27` (M, W6): Search sources and notes with clearly labelled results
-- `Q1-28` (S, W6): Rebuild every derived index from the researcher's own data
-- `Q1-29` (S, W7): Write the first version of the portable bundle format
-- `Q1-30` (M, W7): Export a workspace to one .lorebundle file
-- `Q1-31` (M, W7): Reopen a bundle safely, refusing tampered or unsafe archives
-- `Q1-32` (M, W7): Report the health of every citation without changing anything
-- `Q1-33` (M, W7): Ship a small sample research packet that walks through everything offline
-- `Q1-34` (M, W8): Connect the desktop window to the Rust engine
-- `Q1-35` (M, W8): Show the workspace library with clear warnings for limited files
-- `Q1-36` (M, W8): Read a source and see the cited passage highlighted in context
-- `Q1-37` (M, W8): Write notes and cite a selected passage with the keyboard
-- `Q1-38` (M, W8): Search and citation health in the desktop app
-- `Q1-39` (S, W8): Export and reopen bundles from the desktop app
-- `Q1-40` (S, W8): Prove the full v0.1 loop end to end and write the release checklist
+- `Q1-23` (M, W4): Save each note's citations and links when the note is saved
+- `Q1-24` (S, W4): Rebuild backlinks for sources and notes from saved links
+- `Q1-25` (M, W4): Index source passages for local full-text search
+- `Q1-29` (S, W4): Write the first version of the portable bundle format
+- `Q1-50` (S, W4): Round-trip tests for the saved citation format
+- `Q1-51` (S, W4): Write the bundle format specification for other tools
+- `Q1-26` (M, W5): Keep the search index current as notes and sources change
+- `Q1-27` (M, W5): Search sources and notes with clearly labelled results
+- `Q1-28` (S, W5): Rebuild every derived index from the researcher's own data
+- `Q1-30` (M, W5): Export a workspace to one .lorebundle file
+- `Q1-31` (M, W5): Reopen a bundle safely, refusing tampered or unsafe archives
+- `Q1-32` (M, W5): Report the health of every citation without changing anything
+- `Q1-34` (M, W5): Connect the desktop window to the Rust engine
+- `Q1-52` (M, W5): Prove a workspace with 2,000 documents stays fast
+- `Q1-53` (S, W5): Add high-contrast and dark themes to the desktop app
+- `Q1-54` (M, W5): Refuse every hostile bundle file in a test collection
+- `Q1-33` (M, W6): Ship a small sample research packet that walks through everything offline
+- `Q1-35` (M, W6): Show the workspace library with clear warnings for limited files
+- `Q1-36` (M, W6): Read a source and see the cited passage highlighted in context
+- `Q1-37` (M, W6): Write notes and cite a selected passage with the keyboard
+- `Q1-38` (M, W6): Search and citation health in the desktop app
+- `Q1-39` (S, W6): Export and reopen bundles from the desktop app
+- `Q1-40` (S, W6): Prove the full v0.1 loop end to end and write the release checklist
+- `Q1-57` (S, W6): Show every keyboard shortcut inside the app
+- `Q1-55` (S, W6): Write the first-workspace guide using the sample packet
+- `Q1-56` (M, W6): Build an unsigned Linux desktop package on demand
 
 </details>
 
 ### The next 12 months
 
-**Months 1-3 (first release).** You can keep documents and notes in a folder on your computer, cite exact passages, search everything offline, see which citations still hold, and send the whole workspace to someone as one file they can check. Today none of that exists.
+**Months 1-3, Dec 2026 to Feb 2027 (first release).** You can keep documents and notes in a folder on your computer, cite exact passages, search everything offline, see which citations still hold, and send the whole workspace to someone as one file they can check. Today none of that exists.
 
-**Months 4-6.** You can verify any workspace or shared file from the command line, which makes Lore Commons usable in an editorial or research pipeline. When a document you cited is revised, you see the old and new versions side by side and decide, citation by citation, whether to keep the old version or move to the new one. Workspaces with ten thousand documents stay fast, and you can bring in web pages you saved, e-books, plain text and reference-manager libraries.
+**Months 4-6, Mar to May 2027.** You can verify any workspace or shared file from the command line, which makes Lore Commons usable in an editorial or research pipeline. When a document you cited is revised, you see the old and new versions side by side and decide, citation by citation, whether to keep the old version or move to the new one. Workspaces with ten thousand documents stay fast, and you can bring in web pages you saved, e-books, plain text and reference-manager libraries.
 
-**Months 7-9.** You can see a map of your evidence: which claims rest on a single source, where sources disagree, and which important passages you have not cited. Others can write importers and exporters that plug in safely, and you can query your citations by status, tag or version.
+**Months 7-9, Jun to Aug 2027.** You can see a map of your evidence: which claims rest on a single source, where sources disagree, and which important passages you have not cited. Others can write importers and exporters that plug in safely, and you can query your citations by status, tag or version.
 
-**Months 10-12 (version 1.0).** You get a polished, signed app for Mac, Windows and Linux, a published file format with a promise that your files will always open, full keyboard and screen-reader support, and an optional assistant that may suggest links or counter-evidence but can only point at passages that really exist, and never changes a note without your approval.
+**Months 10-12, Sep to Nov 2027 (version 1.0).** You get a polished, signed app for Mac, Windows and Linux, a published file format with a promise that your files will always open, full keyboard and screen-reader support, and an optional assistant that may suggest links or counter-evidence but can only point at passages that really exist, and never changes a note without your approval.
 
 ### In 3 years
 
@@ -166,7 +164,7 @@ Explicitly excluded for Year 1 so the local evidence engine reaches uncompromisi
 - Bounded Markdown and PDF importers with explicit partial/unsupported limitation states.
 - Typed citation anchor engine, authoritative note + derived backlink projection, offline FTS5 search, versioned `.lorebundle` export/reopen, citation-health inspector, lawful sample packet, and keyboard-accessible desktop workbench UI.
 
-**Launch quests:** `LQ-01` (done) and `LQ-02` through `LQ-10`, split into the first-quarter quests `Q1-01` through `Q1-40` above.
+**Launch quests:** `LQ-01` (done) and `LQ-02` through `LQ-10`, split into the first-quarter quests `Q1-01` through `Q1-57` above.
 
 ### Q2 (Months 4–6) — `v0.3`: Scale, Source-Version Diffing & Proof-Grade Dossiers
 

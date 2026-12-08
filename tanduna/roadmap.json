@@ -1,0 +1,91 @@
+{
+  "vision": "Anyone can check where a claim came from. A journalist, lawyer, scientist or student keeps documents and notes in a folder they own, and every sentence that cites evidence stays tied to the exact words in the exact version of the file that supported it. One click reopens that passage years later, offline, with nothing to trust but the file itself. When a source changes or disappears, the tool says so plainly instead of quietly pointing somewhere else. Research travels as one open, checkable file that any tool can read, so editors, reviewers, courts and readers can verify a claim on their own device. No account or cloud service is ever needed, and no AI ever changes a note or invents a citation. The record of what was known, and from where, outlives any single company or app.",
+  "horizons": [
+    {
+      "label": "5 years",
+      "summary": "Any published claim can carry its evidence with it. A reader of an article, a report or a court filing clicks a footnote and sees the exact passage in the exact version the author used, checked on their own device. Libraries and archives keep research files in the open format, a public commons of checkable research files grows, and the format is an open standard with several independent implementations.",
+      "goals": [
+        "Readers of articles, reports and court filings click a footnote and check the exact cited passage on their own device.",
+        "The .lorebundle format is an open standard with independent readers in several programming languages.",
+        "Libraries and archives keep research files in the open format for the long term.",
+        "A public commons of freely licensed, checkable research files that anyone can build on."
+      ]
+    },
+    {
+      "label": "3 years",
+      "summary": "Lore Commons is how serious evidence travels. Newsrooms, legal teams, research groups and fact-checkers check every citation in a draft before publication, small teams share workspaces without any cloud service, other tools read the shared-file format, and workspaces hold a million documents.",
+      "goals": [
+        "Newsrooms, legal teams and fact-checkers check every citation in a draft before publication, as routinely as a spell-check.",
+        "Small teams share workspaces without a cloud service, with a record of who added which source and when.",
+        "Reference managers, writing apps and publishing systems read the shared-file format.",
+        "Scanned documents become readable with text recognition that states its own confidence.",
+        "Workspaces hold a million documents, and a phone app checks a shared file on the spot."
+      ]
+    },
+    {
+      "label": "12 months",
+      "summary": "Version 1.0: a signed desktop app for Mac, Windows and Linux and a `lore verify` command that checks every citation in a workspace or shared file, offline. Researchers manage 10,000 documents with fast local search, decide citation by citation what happens when a source is revised, see where their evidence is thin or contradictory, and may turn on an assistant that can only point at passages that really exist.",
+      "goals": [
+        "First release by March 2027: import PDF and Markdown, cite exact passages, search offline, check citation health and share one checkable file.",
+        "`lore verify` checks any workspace or shared file from the command line, with machine-readable results.",
+        "When a cited document is revised, compare versions side by side and keep or move each citation by hand.",
+        "10,000 documents and 50,000 notes stay fast, with local search under 100 ms on a laptop.",
+        "An evidence map shows single-source claims, contradictions and passages nobody has cited.",
+        "Signed v1.0 apps for Mac, Windows and Linux, a published format with a compatibility promise, and full keyboard and screen-reader support.",
+        "An optional assistant suggests links or counter-evidence only to passages that exist, and never edits a note without approval."
+      ]
+    }
+  ],
+  "quarters": [
+    {
+      "label": "Q1 · Dec 2026–Feb 2027",
+      "status": "now",
+      "theme": "The first release: cite exact passages, offline, in a desktop app",
+      "summary": "57 small quests in six two-week waves (Dec 8 to Mar 1) build the first release: a crash-safe workspace folder, byte-exact Markdown and PDF import with honest warnings, citations pinned to one passage in one version, notes with backlinks, offline search, one checkable shared file, and a desktop app that does the whole loop with the keyboard alone, plus tests, benchmarks and plain-language guides.",
+      "goals": [
+        "Dec 8–21: a workspace folder survives a crash, and every pull request is checked for licences.",
+        "Dec 22–Jan 4: Markdown files are imported byte for byte as fingerprinted versions, and PDF page text can be extracted.",
+        "Jan 5–18: PDFs say honestly what could not be read, and citations get a stable saved form bound to one version.",
+        "Jan 19–Feb 1: a citation reopens its exact passage with the text around it, or names the reason it cannot.",
+        "Feb 2–15: one search box finds sources and notes offline, and a workspace exports to one checkable file.",
+        "Feb 16–Mar 1: open, import, read, cite, write, search, check and export in the desktop app, keyboard only."
+      ]
+    },
+    {
+      "label": "Q2 · Mar–May 2027",
+      "status": "next",
+      "theme": "Verify from the command line and handle revised sources",
+      "summary": "Researchers check any workspace or shared file with `lore verify`, review revised documents side by side and decide for each citation whether to keep the old version or move to the new one, bring in saved web pages, e-books, plain text and reference-manager libraries, and export a self-contained research dossier that an editor or reviewer can audit offline. Large workspaces stay fast.",
+      "goals": [
+        "`lore verify` audits a workspace or shared file and exits with machine-readable results.",
+        "A side-by-side view of two source versions lets the researcher keep or move each affected citation; nothing moves silently.",
+        "Import saved web pages, e-books, plain text and BibTeX or CSL reference libraries.",
+        "Export a static research dossier with a fingerprint manifest that anyone can check offline.",
+        "10,000 sources and 50,000 notes searched in under 100 ms, measured by a benchmark in CI."
+      ]
+    },
+    {
+      "label": "Q3 · Jun–Aug 2027",
+      "status": "later",
+      "theme": "See the shape of your evidence and extend the tool safely",
+      "summary": "An evidence map shows which claims rest on a single source, where sources disagree and which important passages are uncited. Editorial and research teams run checks in their own pipelines, and outside developers write importers and exporters that plug in under the same citation rules.",
+      "goals": [
+        "An evidence map and coverage matrix show single-source claims, contradictions and uncited passages.",
+        "Query citations by status, tag, version or uncited passage, offline.",
+        "A published core library and a documented contract let others write importers and exporters, with conformance tests."
+      ]
+    },
+    {
+      "label": "Q4 · Sep–Nov 2027",
+      "status": "later",
+      "theme": "Version 1.0 and an assistant that can only point at real evidence",
+      "summary": "A hardened version 1.0 for Mac, Windows and Linux, a published file format with a promise that files will always open, a full keyboard and screen-reader audit, and an optional assistant that suggests links, counter-evidence or summaries only when every suggestion points at a passage that exists and a person accepts it.",
+      "goals": [
+        "Signed v1.0 releases for Mac, Windows and Linux with tested upgrades from every earlier format version.",
+        "The .lorebundle v1 specification is published with a long-term compatibility promise.",
+        "A full keyboard and screen-reader audit passes, and the default mode makes no network connections.",
+        "An opt-in assistant only proposes claims tied to existing passages and never changes a note without approval."
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Lore Commons
 
-![Lore Commons: a note card tied by a thread to one highlighted line in a sealed document](docs/assets/cover.png)
+![Lore Commons: a note card tied by a thread to one highlighted line in a sealed document](docs/assets/tanduna/cover.png)
 
 > Prove where every claim in your notes came from.
 
@@ -28,11 +28,11 @@ Lore Commons is free, open-source software (`AGPL-3.0-only`) for journalists, re
 **Later:** a command-line checker and side-by-side version comparison (months 4-6), an evidence map (months 7-9) and version 1.0 with a published file format (months 10-12). In 3 years, newsrooms and research teams check every citation before publishing; in 5 years, any published claim can carry its evidence. The full plan is in [ROADMAP.md](ROADMAP.md).
 
 <p>
-  <img src="docs/assets/workbench.png" alt="Illustration of the planned desktop app: a document library, a page with one highlighted passage, and a note with a citation" width="49%">
-  <img src="docs/assets/citation-trace.png" alt="Illustration of a note card tied to one exact line in one of three versions of a document" width="49%">
+  <img src="docs/assets/tanduna/workbench.png" alt="Illustration of the planned desktop app: a document library, a page with one highlighted passage, and a note with a citation" width="49%">
+  <img src="docs/assets/tanduna/citation-trace.png" alt="Illustration of a note card tied to one exact line in one of three versions of a document" width="49%">
 </p>
 
-*Illustrations of what we are building, not screenshots of working software. See [docs/assets/IMAGES.md](docs/assets/IMAGES.md).*
+*Illustrations of what we are building, not screenshots of working software. See [docs/assets/tanduna/IMAGES.md](docs/assets/tanduna/IMAGES.md).*
 
 ## How to run
 
