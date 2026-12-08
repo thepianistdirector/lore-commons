@@ -3,17 +3,17 @@
   "project": "lore-commons",
   "repository": "https://github.com/thepianistdirector/lore-commons",
   "license": "AGPL-3.0-only",
-  "pitch": "Turn documents into connected notes whose citations always reopen the exact source.",
+  "pitch": "Turn documents into connected notes whose citations verify like code and always reopen the exact source.",
   "quests": [
     {
       "id": "LQ-01",
-      "milestone": "W1",
+      "milestone": "Q1",
       "title": "Bootstrap Rust workspace and Tauri 2 / React / TypeScript build skeleton",
-      "objective": "Establish the buildable repository layout for the Tauri 2 desktop workbench with Rust crates (`crates/lore-core`, `crates/lore-store`) and a React/TypeScript/Vite frontend (`apps/desktop`) verified by automated CI.",
+      "objective": "Establish the buildable repository layout for the Tauri 2 desktop workbench with Rust crates (`crates/lore-core`, `crates/lore-store`) and a React/TypeScript/Vite frontend (`apps/desktop`) verified by automated GitHub Actions CI.",
       "acceptance_criteria": [
         "Root Cargo workspace defines `crates/lore-core` and `crates/lore-store` with deterministic domain ID types (`SourceId`, `SourceVersionId`, `NoteId`) and passing unit tests.",
         "`apps/desktop` contains a minimal React + TypeScript + Vite shell plus Tauri 2 configuration that type-checks and builds cleanly without network runtime calls.",
-        "CI executes Rust tests and frontend typecheck/build on Linux with zero warnings treated as silent skips.",
+        "GitHub Actions CI (`ubuntu-latest`) executes Rust tests and frontend typecheck/build with zero silent skips.",
         "README.md and PROGRESS.md document the exact verified build and test commands."
       ],
       "scope_paths": [
@@ -38,7 +38,7 @@
     },
     {
       "id": "LQ-02",
-      "milestone": "W1",
+      "milestone": "Q1",
       "title": "Implement durable local workspace storage, SQLite migrations, and immutable blob store",
       "objective": "Persist each local workspace in a user-selected directory backed by transactional SQLite migrations and SHA-256 content-addressed immutable source blobs that survive close/reopen and recover from interrupted writes.",
       "acceptance_criteria": [
@@ -65,7 +65,7 @@
     },
     {
       "id": "LQ-03",
-      "milestone": "W1",
+      "milestone": "Q1",
       "title": "Implement bounded Markdown source importer with structural heading and byte/line spans",
       "objective": "Import local Markdown documents into a workspace with distinct logical `source_id` and immutable `source_version_id`, deduplicating unchanged re-imports while preserving heading hierarchy and exact byte/line spans.",
       "acceptance_criteria": [
@@ -92,7 +92,7 @@
     },
     {
       "id": "LQ-04",
-      "milestone": "W1",
+      "milestone": "Q1",
       "title": "Implement bounded PDF source importer and explicit partial-readability reporting",
       "objective": "Import local PDF files into the immutable blob store with page-level text extraction metadata and explicit limitation states for encrypted, malformed, oversized, or scanned-only PDFs.",
       "acceptance_criteria": [
@@ -119,7 +119,7 @@
     },
     {
       "id": "LQ-05",
-      "milestone": "W2",
+      "milestone": "Q1",
       "title": "Define typed citation anchors and exact-context resolver",
       "objective": "Model typed citation anchors bound strictly to one immutable `source_version_id` and resolve cited passages with bounded surrounding context while surfacing broken or changed targets as visibly unresolved.",
       "acceptance_criteria": [
@@ -147,7 +147,7 @@
     },
     {
       "id": "LQ-06",
-      "milestone": "W2",
+      "milestone": "Q1",
       "title": "Build source-linked Markdown notes, stable IDs, and derived backlinks",
       "objective": "Persist user-authored Markdown notes with stable IDs across renames, explicit citation tokens and note-to-note links, and a disposable backlink projection derived solely from saved links.",
       "acceptance_criteria": [
@@ -174,7 +174,7 @@
     },
     {
       "id": "LQ-07",
-      "milestone": "W2",
+      "milestone": "Q1",
       "title": "Add local SQLite FTS5 search across sources and notes",
       "objective": "Index extracted source passages and saved notes locally with SQLite FTS5, labeling result origins clearly and guaranteeing stale-index safety plus deterministic rebuilds with zero network or AI dependencies.",
       "acceptance_criteria": [
@@ -201,11 +201,11 @@
     },
     {
       "id": "LQ-08",
-      "milestone": "W3",
-      "title": "Implement versioned portable workspace bundle export and safe reopen",
-      "objective": "Export a workspace into a documented, versioned portable archive distinguishing embedded-source vs metadata-only records, and reopen it safely on another installation with automatic index rebuild.",
+      "milestone": "Q1",
+      "title": "Implement versioned portable .lorebundle export and safe reopen",
+      "objective": "Export a workspace into a documented, versioned `.lorebundle` archive distinguishing embedded-source vs metadata-only records, and reopen it safely on another installation with automatic index rebuild.",
       "acceptance_criteria": [
-        "Exported bundles include a versioned manifest, relative internal paths, authoritative sources/versions/notes/citations/links, and explicit source-embedding vs metadata-only flags.",
+        "Exported `.lorebundle` archives include a versioned manifest with SHA-256 checksums, relative internal paths, authoritative sources/versions/notes/citations/links, and explicit embedded vs metadata-only flags.",
         "Reopening a valid bundle preserves all IDs, links, citation anchors, and unresolved citation states, then rebuilds FTS5 and backlink projections automatically.",
         "Incomplete, tampered, path-traversal, or unsupported-version bundles fail validation before modifying or replacing an existing target workspace.",
         "Export metadata and docs explicitly note that bundling does not grant third-party redistribution rights."
@@ -216,7 +216,7 @@
         "crates/lore-store/tests/**"
       ],
       "test_command": "cargo test -p lore-core -p lore-store bundle",
-      "expected_deliverable": "Merged PR with versioned bundle exporter/importer, safety checks, and round-trip tests.",
+      "expected_deliverable": "Merged PR with versioned `.lorebundle` exporter/importer, safety checks, and round-trip tests.",
       "difficulty": "medium",
       "depends_on": [
         "LQ-06",
@@ -229,14 +229,14 @@
     },
     {
       "id": "LQ-09",
-      "milestone": "W3",
-      "title": "Build citation-health inspector and lawful sample research packet",
-      "objective": "Implement read-only citation-health reporting across a workspace and package a small redistributable CC0/public-domain sample research packet (Markdown + PDF) that demonstrates the full workflow offline.",
+      "milestone": "Q1",
+      "title": "Build citation-health inspector and lawful sample research dossier",
+      "objective": "Implement read-only citation-health reporting across a workspace and package a small redistributable CC0/public-domain sample investigative dossier (Markdown + PDF) that demonstrates the full workflow offline.",
       "acceptance_criteria": [
         "Citation-health inspection classifies every citation as `current`, `version_bound`, `missing_source`, or `unresolved` with actionable diagnostics.",
         "Running citation-health checks never mutates note text, retargets a citation, or claims a source proves a note.",
         "`samples/research-packet/` contains lawful, explicitly attributed CC0/public-domain Markdown and PDF fixtures plus a walkthrough README runnable offline.",
-        "Automated tests run the sample packet through import, citation, health check, and bundle round-trip."
+        "Automated tests run the sample dossier through import, citation, health check, and `.lorebundle` round-trip."
       ],
       "scope_paths": [
         "crates/lore-store/src/health/**",
@@ -244,7 +244,7 @@
         "crates/lore-store/tests/**"
       ],
       "test_command": "cargo test -p lore-store citation_health",
-      "expected_deliverable": "Merged PR adding citation-health API, attributed sample research packet, and offline walkthrough test.",
+      "expected_deliverable": "Merged PR adding citation-health API, attributed sample research dossier, and offline walkthrough test.",
       "difficulty": "easy",
       "depends_on": [
         "LQ-05",
@@ -258,13 +258,13 @@
     },
     {
       "id": "LQ-10",
-      "milestone": "W3",
+      "milestone": "Q1",
       "title": "Wire Tauri 2 desktop workbench UI for the end-to-end v0.1 workflow",
       "objective": "Connect the React/TypeScript/Vite frontend and pinned PDF.js viewer to the Rust workspace store over Tauri 2 commands so a researcher can complete the full v0.1 workflow with keyboard-accessible controls.",
       "acceptance_criteria": [
         "Desktop UI supports opening a local workspace, importing PDF and Markdown files with visible limitation banners, writing notes, inserting citations, and reopening cited context with highlighted target and adjacent passages.",
         "Local search results label `source` vs `note` origins and jump directly to the cited passage or note; citation-health panel surfaces unresolved states without editing prose.",
-        "Bundle export and reopen actions run from the UI with explicit error surfacing on invalid archives.",
+        "`.lorebundle` export and reopen actions run from the UI with explicit error surfacing on invalid archives.",
         "Primary and failure flows are verified via automated UI/keyboard accessibility tests with zero console errors or outbound network calls."
       ],
       "scope_paths": [
@@ -283,6 +283,61 @@
       "labels": [
         "quest",
         "accessibility"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "LQ-11",
+      "milestone": "Q2",
+      "title": "Build headless `lore verify` CLI for compiler-grade workspace and bundle auditing",
+      "objective": "Ship a standalone `lore` CLI crate (`crates/lore-cli`) that verifies every SHA-256 source digest, typed citation anchor, and bundle manifest offline with deterministic JSON and exit-code output for editorial and research CI pipelines.",
+      "acceptance_criteria": [
+        "`lore verify <workspace-or-bundle>` checks blob digests, schema version, and every recorded citation anchor without modifying any file on disk.",
+        "Outputs human-readable summary plus `--json` report counting `current`, `version_bound`, `missing_source`, and `unresolved` citations.",
+        "Exits `0` only when all blobs and citations verify cleanly (or strictly under an explicit `--allow-version-bound` flag), and exits non-zero on any corrupt blob or unresolved citation.",
+        "Integration tests cover clean workspaces, tampered blobs, missing sources, and `.lorebundle` archives."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "crates/lore-cli/**"
+      ],
+      "test_command": "cargo test -p lore-cli",
+      "expected_deliverable": "Merged PR adding `crates/lore-cli` with `lore verify` command, JSON report contract, and integration tests.",
+      "difficulty": "medium",
+      "depends_on": [
+        "LQ-08",
+        "LQ-09"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "LQ-12",
+      "milestone": "Q2",
+      "title": "Add side-by-side source-version diffing and human-guided citation re-verification",
+      "objective": "When a revised version of an existing source is imported, compute a structural diff against the previously cited version so a human can explicitly keep the old version pinned, update an anchor to the new version, or split a note — never silently retargeting.",
+      "acceptance_criteria": [
+        "Comparing two immutable versions of a logical source identifies unchanged, shifted, modified, and removed passages affecting existing citations.",
+        "Guided re-verification records an explicit user decision (`keep_pinned` or `rebind_to_version`) with audit timestamp while preserving original version bytes.",
+        "Uncertain or deleted passages remain visibly `version_bound` or `unresolved` until a human acts.",
+        "Unit and integration tests prove zero silent anchor mutation across unchanged, shifted, edited, and deleted source passages."
+      ],
+      "scope_paths": [
+        "crates/lore-core/src/diff/**",
+        "crates/lore-store/src/citation/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-core -p lore-store version_diff",
+      "expected_deliverable": "Merged PR with structural source-version diff engine, explicit re-verification records, and invariant tests.",
+      "difficulty": "medium",
+      "depends_on": [
+        "LQ-05",
+        "LQ-09"
+      ],
+      "labels": [
+        "quest"
       ],
       "status": "open"
     }

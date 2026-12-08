@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 VALID_DIFFICULTIES = {"easy", "medium", "hard"}
-VALID_MILESTONES = {"W1", "W2", "W3", "W4"}
+VALID_MILESTONES = {"Q1", "Q2", "Q3", "Q4"}
 VALID_STATUSES = {"open", "in_progress", "done"}
 
 REQUIRED_STRING_FIELDS = [
