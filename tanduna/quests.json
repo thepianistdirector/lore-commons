@@ -84,7 +84,10 @@
         "crates/lore-store/src/import/**",
         "crates/lore-store/tests/**",
         "crates/lore-core/Cargo.toml",
-        "Cargo.lock"
+        "Cargo.lock",
+        "crates/lore-core/src/lib.rs",
+        "crates/lore-store/src/lib.rs",
+        "crates/lore-store/Cargo.toml"
       ],
       "test_command": "cargo test -p lore-core -p lore-store markdown_import",
       "expected_deliverable": "Merged PR with bounded Markdown parser, immutable version import pipeline, and fixture-backed tests.",
@@ -106,7 +109,7 @@
         "Valid text-bearing PDFs store original immutable bytes and record page count plus per-page extracted text units with provenance.",
         "Re-importing an unchanged PDF deduplicates by content hash; changed bytes create a new immutable `source_version_id`.",
         "Encrypted, malformed, oversized, or image-only/scanned PDFs record an explicit limitation state and never report complete text extraction.",
-        "Tests exercise valid multi-page, encrypted/malformed, and zero-text scanned PDF fixtures."
+        "Tests exercise valid multi-page, encrypted/malformed, and zero-text scanned PDF fixtures stored under `crates/lore-store/tests/fixtures/pdf/`."
       ],
       "scope_paths": [
         "crates/lore-core/src/pdf/**",
@@ -114,7 +117,10 @@
         "crates/lore-store/src/import/**",
         "crates/lore-store/tests/**",
         "crates/lore-core/Cargo.toml",
-        "Cargo.lock"
+        "Cargo.lock",
+        "crates/lore-core/src/lib.rs",
+        "crates/lore-store/src/lib.rs",
+        "crates/lore-store/Cargo.toml"
       ],
       "test_command": "cargo test -p lore-core -p lore-store pdf_import",
       "expected_deliverable": "Merged PR with bounded PDF ingestion, explicit limitation states, and lawful test fixtures.",
@@ -142,7 +148,9 @@
         "crates/lore-core/src/citation/**",
         "crates/lore-store/migrations/**",
         "crates/lore-store/src/citation/**",
-        "crates/lore-store/tests/**"
+        "crates/lore-store/tests/**",
+        "crates/lore-core/src/lib.rs",
+        "crates/lore-store/src/lib.rs"
       ],
       "test_command": "cargo test -p lore-core -p lore-store citation",
       "expected_deliverable": "Merged PR with typed citation anchor domain model, exact-context resolver, and invariant tests.",
@@ -171,7 +179,9 @@
         "crates/lore-core/src/note/**",
         "crates/lore-store/migrations/**",
         "crates/lore-store/src/note/**",
-        "crates/lore-store/tests/**"
+        "crates/lore-store/tests/**",
+        "crates/lore-core/src/lib.rs",
+        "crates/lore-store/src/lib.rs"
       ],
       "test_command": "cargo test -p lore-core -p lore-store note",
       "expected_deliverable": "Merged PR implementing authoritative note storage, explicit link extraction, and rebuildable backlinks.",
@@ -200,7 +210,10 @@
         "crates/lore-store/src/search/**",
         "crates/lore-store/src/import/**",
         "crates/lore-store/src/note/**",
-        "crates/lore-store/tests/**"
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.lock"
       ],
       "test_command": "cargo test -p lore-store search",
       "expected_deliverable": "Merged PR adding transactional SQLite FTS5 indexing, query API, and rebuild-equivalence tests.",
@@ -223,7 +236,7 @@
         "Exported `.lorebundle` archives include a versioned manifest with SHA-256 checksums, relative internal paths, authoritative sources/versions/notes/citations/links, and explicit embedded vs metadata-only flags.",
         "Reopening a valid bundle preserves all IDs, links, citation anchors, and unresolved citation states, then rebuilds FTS5 and backlink projections automatically.",
         "Incomplete, tampered, path-traversal, or unsupported-version bundles fail validation before modifying or replacing an existing target workspace.",
-        "Export metadata and docs explicitly note that bundling does not grant third-party redistribution rights."
+        "The exported manifest explicitly records that bundling does not grant third-party redistribution rights."
       ],
       "scope_paths": [
         "crates/lore-core/src/bundle/**",
@@ -231,7 +244,9 @@
         "crates/lore-store/tests/**",
         "crates/lore-core/Cargo.toml",
         "crates/lore-store/Cargo.toml",
-        "Cargo.lock"
+        "Cargo.lock",
+        "crates/lore-core/src/lib.rs",
+        "crates/lore-store/src/lib.rs"
       ],
       "test_command": "cargo test -p lore-core -p lore-store bundle",
       "expected_deliverable": "Merged PR with versioned `.lorebundle` exporter/importer, safety checks, and round-trip tests.",
@@ -254,12 +269,13 @@
         "Citation-health inspection classifies every citation as `current`, `version_bound`, `missing_source`, or `unresolved` with actionable diagnostics.",
         "Running citation-health checks never mutates note text, retargets a citation, or claims a source proves a note.",
         "`samples/research-packet/` contains lawful, explicitly attributed CC0/public-domain Markdown and PDF fixtures plus a walkthrough README runnable offline.",
-        "Automated tests run the sample dossier through import, citation, health check, and `.lorebundle` round-trip."
+        "Automated tests whose names contain `citation_health` run the sample dossier through import, citation, health check, and `.lorebundle` round-trip."
       ],
       "scope_paths": [
         "crates/lore-store/src/health/**",
         "samples/research-packet/**",
-        "crates/lore-store/tests/**"
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs"
       ],
       "test_command": "cargo test -p lore-store citation_health",
       "expected_deliverable": "Merged PR adding citation-health API, attributed sample research dossier, and offline walkthrough test.",
@@ -291,7 +307,9 @@
         "apps/desktop/package.json",
         "apps/desktop/pnpm-lock.yaml",
         "Cargo.toml",
-        "Cargo.lock"
+        "Cargo.lock",
+        "apps/desktop/vite.config.ts",
+        ".github/workflows/ci.yml"
       ],
       "test_command": "pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test && pnpm --dir apps/desktop run build",
       "expected_deliverable": "Merged PR delivering the complete keyboard-accessible v0.1 desktop workbench connected to Rust backend commands.",
@@ -338,8 +356,8 @@
     {
       "id": "LQ-12",
       "milestone": "Q2",
-      "title": "Add side-by-side source-version diffing and human-guided citation re-verification",
-      "objective": "When a revised version of an existing source is imported, compute a structural diff against the previously cited version so a human can explicitly keep the old version pinned, update an anchor to the new version, or split a note — never silently retargeting.",
+      "title": "Add structural source-version diffing and a human-guided citation re-verification engine",
+      "objective": "When a revised version of an existing source is imported, compute a structural diff against the previously cited version and expose it through a store API, so a human can explicitly keep the old version pinned or rebind an anchor to the new version, never silently retargeting. The desktop side-by-side diff view is a separate Q2 follow-on quest.",
       "acceptance_criteria": [
         "Comparing two immutable versions of a logical source identifies unchanged, shifted, modified, and removed passages affecting existing citations.",
         "Guided re-verification records an explicit user decision (`keep_pinned` or `rebind_to_version`) with audit timestamp while preserving original version bytes.",
@@ -350,7 +368,9 @@
         "crates/lore-core/src/diff/**",
         "crates/lore-store/migrations/**",
         "crates/lore-store/src/citation/**",
-        "crates/lore-store/tests/**"
+        "crates/lore-store/tests/**",
+        "crates/lore-core/src/lib.rs",
+        "crates/lore-store/src/lib.rs"
       ],
       "test_command": "cargo test -p lore-core -p lore-store version_diff",
       "expected_deliverable": "Merged PR with structural source-version diff engine, explicit re-verification records, and invariant tests.",

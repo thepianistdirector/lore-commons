@@ -10,7 +10,7 @@ Welcome! Lore Commons is an open-source, local-first research workbench built un
 
 ## Pull request workflow
 
-1. Comment on the GitHub `quest` issue to avoid duplicate effort. (Tanduna quests are unpublished drafts for now; once published, claiming there works too.)
+1. Claim the quest on Tanduna or comment on its GitHub `quest` issue to avoid duplicate effort.
 2. Create a focused branch from `main` for one bounded task. Keep unrelated cleanups in separate PRs.
 3. Write or update tests covering the acceptance criteria first so you can verify failure before the change and pass after.
 4. Run the repository checks listed in the task and [README.md](README.md). Record the exact commands run and outputs observed.

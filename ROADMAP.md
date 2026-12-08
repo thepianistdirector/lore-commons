@@ -63,16 +63,16 @@ Explicitly excluded for Year 1 so the local evidence engine reaches uncompromisi
 
 ### Q2 (Months 4–6) — `v0.3`: Scale, Source-Version Diffing & Proof-Grade Dossiers
 
-**What a user can do:** Manage **10,000+ documents and 50,000+ notes** with sub-100ms local search; import local HTML snapshots, EPUBs, plain text/CSV/code files, and BibTeX/CSL metadata; when a revised document arrives, review a **side-by-side source-version diff** to explicitly pin, update, or split affected citations (never silent retargeting); and export **self-contained, verifiable Research Dossiers** (static HTML/Markdown/PDF + SHA-256 manifest) that an editor, peer reviewer, or opposing counsel can audit offline.
+**What a user can do:** Manage **10,000+ documents and 50,000+ notes** with sub-100ms local search; import local HTML snapshots, EPUBs, plain text/CSV/code files, and BibTeX/CSL metadata; when a revised document arrives, review a **side-by-side source-version diff** to explicitly keep affected citations pinned to the old version or rebind them to the new one (never silent retargeting); and export **self-contained, verifiable Research Dossiers** (static HTML/Markdown/PDF + SHA-256 manifest) that an editor, peer reviewer, or opposing counsel can audit offline.
 
 **Observable outcomes:**
 - Headless `lore verify` CLI (`crates/lore-cli`) auditing any local workspace or `.lorebundle` with machine-readable JSON exit codes (`0` verified, non-zero on missing/corrupt/unresolved citations).
-- Side-by-side source-version diff & human-guided citation re-verification flow preserving full version history.
+- Side-by-side source-version diff & human-guided citation re-verification flow (keep pinned or rebind) preserving full version history.
 - Additional local-only immutable importers (local HTML snapshot, EPUB, plain text/code) + BibTeX/CSL citation interoperability.
 - Deterministic static Research Dossier exporter with embedded anchor jump links and manifest digest check.
 - Automated large-corpus benchmark suite proving sub-100ms FTS5 queries at 10k sources / 50k notes.
 
-**Launch quests:** `LQ-11` (`lore verify` headless CLI & bundle verifier), `LQ-12` (source-version diff & guided citation re-verification), plus Q2 follow-on quests opened once Q1 merges.
+**Launch quests:** `LQ-11` (`lore verify` headless CLI & bundle verifier), `LQ-12` (source-version diff & guided citation re-verification engine), plus Q2 follow-on quests opened once Q1 merges, including the desktop side-by-side diff view built on `LQ-12`.
 
 ### Q3 (Months 7–9) — `v0.6`: Evidence Graphs, Synthesis & Open Extension Ecosystem
 
