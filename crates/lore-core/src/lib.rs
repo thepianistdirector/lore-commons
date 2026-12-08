@@ -44,9 +44,34 @@ fn validate_non_empty(kind: &'static str, raw: impl Into<String>) -> Result<Stri
     Ok(value)
 }
 
+/// Serde for string newtypes goes through the validating constructor, so stored
+/// or imported values can never bypass the domain rules.
+macro_rules! validated_string_serde {
+    ($ty:ident, $ctor:path) => {
+        impl TryFrom<String> for $ty {
+            type Error = DomainError;
+            fn try_from(raw: String) -> Result<Self, Self::Error> {
+                $ctor(raw)
+            }
+        }
+
+        impl From<$ty> for String {
+            fn from(value: $ty) -> String {
+                value.0
+            }
+        }
+    };
+}
+
+validated_string_serde!(SourceId, SourceId::new);
+validated_string_serde!(ContentDigest, ContentDigest::parse);
+validated_string_serde!(SourceVersionId, SourceVersionId::new);
+validated_string_serde!(NoteId, NoteId::new);
+validated_string_serde!(CitationId, CitationId::new);
+
 /// Logical identity for a source document across revisions.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(transparent)]
+#[serde(try_from = "String", into = "String")]
 pub struct SourceId(String);
 
 impl SourceId {
@@ -61,7 +86,7 @@ impl SourceId {
 
 /// Lowercase 64-hex SHA-256 digest of immutable source bytes.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(transparent)]
+#[serde(try_from = "String", into = "String")]
 pub struct ContentDigest(String);
 
 impl ContentDigest {
@@ -96,7 +121,7 @@ impl ContentDigest {
 
 /// Immutable identity for a specific imported version of a source.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(transparent)]
+#[serde(try_from = "String", into = "String")]
 pub struct SourceVersionId(String);
 
 impl SourceVersionId {
@@ -116,7 +141,7 @@ impl SourceVersionId {
 
 /// Stable note identity preserved across renames and edits.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(transparent)]
+#[serde(try_from = "String", into = "String")]
 pub struct NoteId(String);
 
 impl NoteId {
@@ -131,7 +156,7 @@ impl NoteId {
 
 /// Stable identity for an explicit citation record.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(transparent)]
+#[serde(try_from = "String", into = "String")]
 pub struct CitationId(String);
 
 impl CitationId {
@@ -160,6 +185,7 @@ pub enum ExtractionStatus {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "RawByteSpan")]
 pub struct ByteSpan {
     pub start: usize,
     pub end: usize,
@@ -174,7 +200,21 @@ impl ByteSpan {
     }
 }
 
+#[derive(Deserialize)]
+struct RawByteSpan {
+    start: usize,
+    end: usize,
+}
+
+impl TryFrom<RawByteSpan> for ByteSpan {
+    type Error = DomainError;
+    fn try_from(raw: RawByteSpan) -> Result<Self, Self::Error> {
+        Self::new(raw.start, raw.end)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "RawByteLineSpan")]
 pub struct ByteLineSpan {
     pub byte_span: ByteSpan,
     pub start_line: u32,
@@ -203,9 +243,28 @@ impl ByteLineSpan {
     }
 }
 
+#[derive(Deserialize)]
+struct RawByteLineSpan {
+    byte_span: ByteSpan,
+    start_line: u32,
+    end_line: u32,
+}
+
+impl TryFrom<RawByteLineSpan> for ByteLineSpan {
+    type Error = DomainError;
+    fn try_from(raw: RawByteLineSpan) -> Result<Self, Self::Error> {
+        Self::new(
+            raw.byte_span.start,
+            raw.byte_span.end,
+            raw.start_line,
+            raw.end_line,
+        )
+    }
+}
+
 /// Typed anchor bound strictly to one immutable `SourceVersionId`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
+#[serde(tag = "kind", rename_all = "snake_case", try_from = "RawCitationAnchor")]
 pub enum CitationAnchor {
     PdfPage {
         page: u32,
@@ -224,6 +283,38 @@ impl CitationAnchor {
             return Err(DomainError::InvalidPage(page));
         }
         Ok(Self::PdfPage { page, text_range })
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+enum RawCitationAnchor {
+    PdfPage {
+        page: u32,
+        text_range: Option<ByteSpan>,
+    },
+    MarkdownHeading {
+        heading_path: Vec<String>,
+        occurrence: u32,
+        span: ByteLineSpan,
+    },
+}
+
+impl TryFrom<RawCitationAnchor> for CitationAnchor {
+    type Error = DomainError;
+    fn try_from(raw: RawCitationAnchor) -> Result<Self, Self::Error> {
+        match raw {
+            RawCitationAnchor::PdfPage { page, text_range } => Self::pdf_page(page, text_range),
+            RawCitationAnchor::MarkdownHeading {
+                heading_path,
+                occurrence,
+                span,
+            } => Ok(Self::MarkdownHeading {
+                heading_path,
+                occurrence,
+                span,
+            }),
+        }
     }
 }
 
@@ -301,5 +392,43 @@ mod tests {
         let h_json = serde_json::to_string(&health).unwrap();
         let h_back: CitationHealth = serde_json::from_str(&h_json).unwrap();
         assert_eq!(h_back, health);
+    }
+
+    #[test]
+    fn deserialization_enforces_constructor_rules() {
+        let digest = ContentDigest::from_bytes(b"bytes");
+        let json = serde_json::to_string(&digest).unwrap();
+        assert_eq!(serde_json::from_str::<ContentDigest>(&json).unwrap(), digest);
+
+        // Stored digests must not reach blob paths unless they are 64 lowercase hex chars.
+        for bad in ["\"\"", "\"a\"", "\"../../etc\"", &format!("\"{}\"", "A".repeat(64))] {
+            assert!(
+                serde_json::from_str::<ContentDigest>(bad).is_err(),
+                "accepted malformed digest {bad}"
+            );
+        }
+        assert!(serde_json::from_str::<SourceId>("\"  \"").is_err());
+        assert!(serde_json::from_str::<SourceVersionId>("\"\"").is_err());
+        assert!(serde_json::from_str::<NoteId>("\"\\t\"").is_err());
+        assert!(serde_json::from_str::<CitationId>("\"\"").is_err());
+
+        let bad_anchors = [
+            r#"{"kind":"pdf_page","page":0,"text_range":null}"#,
+            r#"{"kind":"pdf_page","page":1,"text_range":{"start":9,"end":2}}"#,
+            r#"{"kind":"markdown_heading","heading_path":["A"],"occurrence":1,
+                "span":{"byte_span":{"start":0,"end":4},"start_line":0,"end_line":1}}"#,
+            r#"{"kind":"markdown_heading","heading_path":["A"],"occurrence":1,
+                "span":{"byte_span":{"start":0,"end":4},"start_line":3,"end_line":2}}"#,
+        ];
+        for bad in bad_anchors {
+            assert!(
+                serde_json::from_str::<CitationAnchor>(bad).is_err(),
+                "accepted invalid anchor {bad}"
+            );
+        }
+        let good = CitationAnchor::pdf_page(2, Some(ByteSpan::new(1, 5).unwrap())).unwrap();
+        let back: CitationAnchor =
+            serde_json::from_str(&serde_json::to_string(&good).unwrap()).unwrap();
+        assert_eq!(back, good);
     }
 }

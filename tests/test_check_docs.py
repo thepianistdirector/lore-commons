@@ -43,9 +43,13 @@ class CheckDocsTest(unittest.TestCase):
             desktop.mkdir(parents=True, exist_ok=True)
             (desktop / "package.json").write_text("{}\n", encoding="utf-8")
             ci = copy_root / ".github" / "workflows" / "ci.yml"
+            # Commented-out steps and shell comments must not count as running a check.
             ci.write_text(
                 "name: ci\non: [pull_request]\njobs:\n  validate:\n    runs-on: ubuntu-latest\n"
-                "    steps:\n      - run: python3 scripts/check_docs.py\n",
+                "    steps:\n      - run: python3 scripts/check_docs.py\n"
+                "      # - name: Rust\n      #   run: cargo test --workspace\n"
+                "      - name: Desktop\n        run: |\n          # pnpm run typecheck\n"
+                "          echo skipped\n      # - run: pnpm run build\n",
                 encoding="utf-8",
             )
             errors = check_repo(copy_root)
