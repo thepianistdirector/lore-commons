@@ -137,6 +137,18 @@ def check_repo(root: Path) -> list[str]:
         if "concurrency:" not in wf_text or "cancel-in-progress: false" not in wf_text:
             errors.append(".github/workflows/review-bound.yml must serialize evaluations per PR with concurrency")
 
+    # CI must exercise every workspace that exists, so nothing is silently skipped.
+    ci_path = root / ".github/workflows/ci.yml"
+    ci_text = ci_path.read_text(encoding="utf-8") if ci_path.is_file() else ""
+    required_ci_steps = []
+    if (root / "Cargo.toml").is_file():
+        required_ci_steps.append("cargo test --workspace")
+    if (root / "apps/desktop/package.json").is_file():
+        required_ci_steps += ["run typecheck", "run build"]
+    for step in required_ci_steps:
+        if step not in ci_text:
+            errors.append(f".github/workflows/ci.yml must run `{step}` for the workspace present in the repo")
+
     readme_path = root / "README.md"
     if readme_path.is_file():
         readme_text = readme_path.read_text(encoding="utf-8")

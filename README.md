@@ -12,24 +12,32 @@ Lore Commons is building an open-source, local-first research workbench (`AGPL-3
 
 ## Status
 
-**Current phase:** Contributor-ready foundation (pre-`v0.1`, Q1). The repository currently contains the 12-month roadmap, owner-approved architecture contract, contribution skill, and verification scripts; the Rust/Tauri application skeleton (`LQ-01`) is next. There are no shipped binaries or releases yet. See [PROGRESS.md](PROGRESS.md) for verified status and [BLOCKERS.md](BLOCKERS.md) for open owner-level items.
+**Current phase:** Q1 foundation (pre-`v0.1`). The repository holds the 12-month roadmap, the quest catalog ([`tanduna/quests.json`](tanduna/quests.json)), the contribution skill, and the `LQ-01` build skeleton: a Rust workspace (`crates/lore-core` domain identity types, `crates/lore-store` workspace layout) and a React + TypeScript + Vite shell with Tauri 2 configuration in `apps/desktop`. The Tauri Rust host, storage, importers, citations, search, and bundles are not built yet; they land in `LQ-02` through `LQ-10`. There are no shipped binaries or releases. See [PROGRESS.md](PROGRESS.md) for verified status and [BLOCKERS.md](BLOCKERS.md) for open owner-level items.
 
 ## How to run
 
-Until the Rust and Tauri workspace lands in `LQ-01`, repository verification runs with Python 3 (standard library only):
+Requirements: a stable Rust toolchain, Node.js 22, pnpm (version pinned in `apps/desktop/package.json`), and Python 3. These are the commands GitHub Actions CI runs on `ubuntu-latest`:
 
 ```bash
+# Rust workspace (lore-core, lore-store)
+cargo test --workspace --locked
+
+# Desktop frontend shell
+pnpm --dir apps/desktop install --frozen-lockfile
+pnpm --dir apps/desktop run typecheck
+pnpm --dir apps/desktop run build
+
+# Repository docs, governance, and quest catalog checks
+python3 scripts/validate_quests.py
 python3 scripts/check_docs.py
 python3 -m unittest discover -s tests
 ```
-
-Once `LQ-01` merges, this section will be updated with exact `cargo` and desktop workspace commands verified in CI.
 
 ## How to contribute
 
 You can contribute either through **[Tanduna](https://tanduna.com/projects/lore-commons)** or directly via a **GitHub pull request**:
 
-1. Pick an open task labeled `quest` (or `good first issue`) from the GitHub issue tracker or the [12-Month Roadmap](ROADMAP.md).
+1. Pick an open quest from the catalog in [`tanduna/quests.json`](tanduna/quests.json) (each has acceptance criteria, scope paths, a test command, and dependencies), from GitHub issues labeled `quest`, or from the [12-Month Roadmap](ROADMAP.md). Start with quests whose dependencies are merged; `LQ-02` is the next open quest.
 2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the public contribution skill [skills/lore-commons-contribution/SKILL.md](skills/lore-commons-contribution/SKILL.md).
 3. Work on a focused branch with failing-first tests for the task's acceptance criteria.
 4. Run the task's validation commands, record exact observed outputs, and open a pull request linking the issue or Tanduna quest.

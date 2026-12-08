@@ -34,7 +34,7 @@
         "quest",
         "good first issue"
       ],
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "LQ-02",
@@ -287,7 +287,11 @@
       "scope_paths": [
         "apps/desktop/src/**",
         "apps/desktop/src-tauri/**",
-        "apps/desktop/tests/**"
+        "apps/desktop/tests/**",
+        "apps/desktop/package.json",
+        "apps/desktop/pnpm-lock.yaml",
+        "Cargo.toml",
+        "Cargo.lock"
       ],
       "test_command": "pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test && pnpm --dir apps/desktop run build",
       "expected_deliverable": "Merged PR delivering the complete keyboard-accessible v0.1 desktop workbench connected to Rust backend commands.",

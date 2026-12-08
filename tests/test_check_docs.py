@@ -30,6 +30,31 @@ class CheckDocsTest(unittest.TestCase):
                 f"Expected broken-link error, got: {errors}",
             )
 
+    def test_ci_must_run_workspace_checks_that_exist(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_root = Path(tmp) / "repo"
+            shutil.copytree(
+                REPO_ROOT,
+                copy_root,
+                ignore=shutil.ignore_patterns(".git", "target", "node_modules", "dist"),
+            )
+            (copy_root / "Cargo.toml").write_text("[workspace]\nmembers = []\n", encoding="utf-8")
+            desktop = copy_root / "apps" / "desktop"
+            desktop.mkdir(parents=True, exist_ok=True)
+            (desktop / "package.json").write_text("{}\n", encoding="utf-8")
+            ci = copy_root / ".github" / "workflows" / "ci.yml"
+            ci.write_text(
+                "name: ci\non: [pull_request]\njobs:\n  validate:\n    runs-on: ubuntu-latest\n"
+                "    steps:\n      - run: python3 scripts/check_docs.py\n",
+                encoding="utf-8",
+            )
+            errors = check_repo(copy_root)
+            for needle in ("cargo test --workspace", "run typecheck", "run build"):
+                self.assertTrue(
+                    any("ci.yml" in e and needle in e for e in errors),
+                    f"Expected ci.yml error naming {needle!r}, got: {errors}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
