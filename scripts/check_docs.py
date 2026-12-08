@@ -94,6 +94,27 @@ def strip_fenced_code_blocks(text: str) -> str:
     return "\n".join(lines)
 
 
+def _executable_run_text(workflow_text: str) -> str:
+    """Return only the shell lines of uncommented `run:` steps in a workflow."""
+    commands: list[str] = []
+    lines = workflow_text.splitlines()
+    i = 0
+    while i < len(lines):
+        match = re.match(r"^(\s*)(?:-\s+)?run:\s*(.*)$", lines[i])
+        i += 1
+        if not match:
+            continue
+        indent, value = len(match.group(1)), match.group(2).strip()
+        if value[:1] in ("|", ">"):
+            while i < len(lines) and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip()) > indent):
+                commands.append(lines[i].strip())
+                i += 1
+        else:
+            commands.append(value)
+    # Drop shell comments (a `#` at line start or after whitespace) so a check named only in a comment never counts.
+    return "\n".join(re.sub(r"(^|\s)#.*$", "", c) for c in commands)
+
+
 def check_repo(root: Path) -> list[str]:
     errors: list[str] = []
 
@@ -136,6 +157,18 @@ def check_repo(root: Path) -> list[str]:
             errors.append(".github/workflows/review-bound.yml must bind human PR approval to revocable issue_comment marker")
         if "concurrency:" not in wf_text or "cancel-in-progress: false" not in wf_text:
             errors.append(".github/workflows/review-bound.yml must serialize evaluations per PR with concurrency")
+
+    # CI must exercise every workspace that exists, so nothing is silently skipped.
+    ci_path = root / ".github/workflows/ci.yml"
+    ci_text = _executable_run_text(ci_path.read_text(encoding="utf-8")) if ci_path.is_file() else ""
+    required_ci_steps = []
+    if (root / "Cargo.toml").is_file():
+        required_ci_steps.append("cargo test --workspace")
+    if (root / "apps/desktop/package.json").is_file():
+        required_ci_steps += ["run typecheck", "run build"]
+    for step in required_ci_steps:
+        if step not in ci_text:
+            errors.append(f".github/workflows/ci.yml must run `{step}` for the workspace present in the repo")
 
     readme_path = root / "README.md"
     if readme_path.is_file():

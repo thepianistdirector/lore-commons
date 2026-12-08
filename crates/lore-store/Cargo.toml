@@ -1,0 +1,10 @@
+[package]
+name = "lore-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+lore-core = { path = "../lore-core" }
+serde.workspace = true
