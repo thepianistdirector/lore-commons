@@ -1,119 +1,85 @@
-> Historical initial outline. The expanded 10-wave, 36-task plan is being reviewed on [Tanduna](https://tanduna.com/projects/lore-commons/roadmap). These original task identities are retained for history; they are not a claim of approved or completed work.
+# Lore Commons Roadmap
 
-# Lore Commons roadmap
+Lore Commons is being built from zero toward a verifiable, local-first research workbench. Order reflects dependencies, not delivery dates. No item is marked complete until its acceptance criteria are merged and verified in the repository.
 
-This is a proposed plan for a project starting from zero. Every item below is unimplemented. The order expresses dependencies, not dates or delivery promises. No token or developer-time estimates are configured.
+## 12-month north star
 
-## Before implementation
+Build a local-first desktop research workbench (**Tauri 2 + Rust/SQLite + React/TypeScript/Vite**) where imported PDF and Markdown documents become connected notes whose citations always reopen the exact source version and passage, backed by local full-text search, portable workspace bundles, and — only after the core workflow is solid — an optional, explicitly reviewed AI suggestion layer (`owner: 2026-12-08-lore-commons-lore-commons-north-star-1bdf7f`).
 
-- Confirm the first implementation approach and repository structure in a GitHub issue.
-- Convert the selected task into a bounded issue with affected paths, validation commands, and review evidence.
-- Preserve the dependency order unless a maintainer records a reason to change it.
-- Keep task state honest: documentation alone does not complete an implementation task.
+## First users and contributors
 
-## Wave 1: Sources that stay findable
+- **Users:** Independent researchers, technical/legal/journalism analysts, and practitioners who need long-lived, auditable notes without cloud or vendor lock-in.
+- **Contributors:** Rust and TypeScript engineers, documentation writers, QA testers, and creators of lawful public-domain/CC0 sample research packets (`owner: 2026-12-08-lore-commons-lore-commons-first-audience-37ab93`).
 
-**Outcome:** Imported PDF and Markdown sources receive durable identities and citations that reopen exact context.
+## First release (v0.1) proof bar
 
-### LC-01 — Create the local source library
+Before calling `v0.1` ready, a single user on a local machine with zero accounts, servers, telemetry, or AI models must be able to (`owner: 2026-12-08-lore-commons-lore-commons-v01-proof-d52741`):
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** No preceding task in this draft plan; repository setup and maintainer scoping still come first.  
-**Goal:** Import bounded PDF and Markdown documents into a local workspace with durable source identity, visible metadata, and extraction status.
+1. Create or open a local workspace directory persisted in SQLite with immutable source blobs.
+2. Import lawful PDF and Markdown sources, preserving original bytes, version identity, and explicit limitation states for partial/unsupported files.
+3. Write Markdown notes with stable IDs and insert typed citations that reopen the exact source context (PDF page/text range or Markdown heading/span) with adjacent material visible.
+4. Detect missing, changed, or unresolved citations in a citation-health view without silently rewriting prose or guessing targets.
+5. Search across sources and notes locally via SQLite FTS5 with explicit origin labels and stale-index safety.
+6. Export a versioned portable workspace bundle and reopen it cleanly on another local installation, rebuilding derived indexes automatically.
 
-**Acceptance criteria**
+## Out of scope
 
-- [ ] Each imported source keeps its original filename, media type, source identity, and import time.
-- [ ] PDF pages and Markdown headings remain distinguishable in extracted content.
-- [ ] Unsupported or partially readable documents show an exact limitation and never appear fully imported.
-- [ ] Re-importing an unchanged source does not create a second indistinguishable source record.
+Explicitly excluded for Year 1 (`owner: 2026-12-08-lore-commons-lore-commons-out-of-scope-a32a13`):
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+- Cloud accounts, hosted sync, or telemetry.
+- Real-time collaborative editing.
+- Web scraping or browser clippers.
+- Heavy OCR pipelines for scanned-only PDFs (scanned-only documents must surface an explicit limitation instead).
+- Any AI agent or background automation that edits user notes, alters citations, or fabricates evidence claims.
 
-### LC-02 — Make citations reopen exact context
+## Milestones
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** LC-01  
-**Goal:** Define citation anchors for PDF pages and text regions plus Markdown headings and text spans, then reopen them in a source viewer.
+### Milestone 1 — Foundation & Immutable Sources (Wave 1)
 
-**Acceptance criteria**
+**Observable outcomes:**
+- Buildable Rust workspace (`crates/lore-core`, `crates/lore-store`) and Tauri 2 / React / TypeScript / Vite desktop scaffold (`apps/desktop`) verified in CI.
+- Local workspace storage initializes cleanly with versioned SQLite migrations and content-addressed immutable source blobs, surviving close/reopen and recovering cleanly from interrupted writes.
+- Bounded Markdown and PDF importers assign separate logical `source_id` and immutable `source_version_id`, deduplicate unchanged re-imports, create new versions on changed bytes, and surface exact limitation states for unsupported/partial files.
 
-- [ ] A citation identifies one source version and the smallest supported page, heading, or text-span context.
-- [ ] Opening a citation highlights or focuses the cited context without hiding adjacent source material.
-- [ ] Changed or missing sources produce a visible unresolved citation rather than redirecting to a guess.
-- [ ] Citation labels remain readable and keyboard reachable in notes and search results.
+**Quests:** `LC-01` (build skeleton), `LC-02` (SQLite store & immutable blobs), `LC-03` (Markdown importer), `LC-04` (PDF importer).
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+### Milestone 2 — Verifiable Citations, Grounded Notes & Local Search (Wave 2)
 
-## Wave 2: Notes that remain grounded
+**Observable outcomes:**
+- Typed citations bind strictly to one immutable `source_version_id` and smallest supported anchor (PDF page/text range; Markdown heading/byte-line span), reopen exact context without hiding surrounding material, and mark broken/changed targets visibly unresolved.
+- Markdown notes keep stable IDs across renames, store explicit citation tokens and note links, and derive backlinks solely from recorded links.
+- Local SQLite FTS5 search indexes sources and notes with explicit origin labels, updates immediately after edits/re-imports, and rebuilds deterministically from authoritative records.
 
-**Outcome:** Researchers can write connected notes and find relevant source and note passages locally.
+**Quests:** `LC-05` (citation anchors & resolver), `LC-06` (source-linked notes & backlinks), `LC-07` (local FTS5 search).
 
-### LC-03 — Build source-linked notes and backlinks
+### Milestone 3 — Portable Knowledge, Citation Health & Desktop v0.1 (Wave 3)
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** LC-02  
-**Goal:** Create a Markdown note editor that inserts citations from selected source context and shows which notes cite a source or another note.
+**Observable outcomes:**
+- Versioned portable bundles export authoritative records (distinguishing embedded vs metadata-only sources), reject incomplete/incompatible archives before replacing an existing workspace, and rebuild derived indexes on reopen.
+- Citation-health inspection classifies `current`, `version_bound`, `missing_source`, and `unresolved` citations without ever mutating notes, paired with a lawful redistributable sample research packet.
+- Keyboard-accessible Tauri 2 desktop UI delivers the complete v0.1 end-to-end research workflow with no network or model dependency.
 
-**Acceptance criteria**
+**Quests:** `LC-08` (portable bundle export/reopen), `LC-09` (citation health & lawful sample packet), `LC-10` (Tauri 2 desktop workbench UI).
 
-- [ ] A researcher can create, edit, rename, and link notes without breaking stable note identity.
-- [ ] Inserting a citation records the selected source anchor and a readable label.
-- [ ] Source and note backlinks update from saved links and never infer a relationship that was not recorded.
-- [ ] Closing and reopening the workspace preserves note text, links, citations, and selection state.
+### Milestone 4 — Optional Suggestion Boundary (Post-v0.1 / Wave 4)
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+**Observable outcomes:**
+- Opt-in, user-triggered adapter interface allowing external or local models to propose candidate links or note drafts strictly as reviewable proposals.
+- Proposals cannot mutate workspace state, create citations without user acceptance, or weaken citation-health guarantees.
 
-### LC-04 — Add local search across sources and notes
+## Historical outline lineage
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** LC-01, LC-03  
-**Goal:** Index extracted source text and saved notes locally, returning results with object type, context, and a direct path to the matched passage.
+The initial six-task outline (`LC-01` through `LC-06`) is preserved here for traceability and expanded into 10 contributor-sized quests so each task fits one reviewable PR:
 
-**Acceptance criteria**
-
-- [ ] Search distinguishes source passages from note passages and labels their origin.
-- [ ] Each result opens the matching note or supported source context.
-- [ ] Index updates after a note edit or source re-import without displaying stale text as current.
-- [ ] No model or network service is required for the first-milestone search path.
-
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
-## Wave 3: Knowledge that travels
-
-**Outcome:** Workspaces export, reopen, and explain citation problems without losing original evidence or note history.
-
-### LC-05 — Export and reopen a portable workspace
-
-**Status:** Planned; implementation has not started.  
-**Dependencies:** LC-01, LC-02, LC-03, LC-04  
-**Goal:** Export sources, notes, links, citations, metadata, and index-rebuild instructions into a documented bundle that can reopen on another local installation.
-
-**Acceptance criteria**
-
-- [ ] The bundle format is versioned and contains the records required to rebuild search locally.
-- [ ] Reopening preserves source and note identities, links, citation anchors, and unresolved states.
-- [ ] An incomplete or incompatible bundle fails before replacing an existing workspace.
-- [ ] The export does not imply publication or permission to redistribute imported documents.
-
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
-### LC-06 — Show citation health and teach the workflow
-
-**Status:** Planned; implementation has not started.  
-**Dependencies:** LC-02, LC-03, LC-05  
-**Goal:** Add a citation-health view plus a lawful sample research packet that teaches import, citation, notes, search, export, and recovery.
-
-**Acceptance criteria**
-
-- [ ] The health view distinguishes current, version-bound, missing-source, and unresolved citations.
-- [ ] Health findings never rewrite note text, replace a citation, or claim a source proves the note.
-- [ ] The sample packet uses redistributable sources and can be completed without a model or network service.
-- [ ] Contributor documentation explains how a future importer or optional model adapter must preserve citation authority.
-
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
+| Historical ID | Original scope | Launch quests |
+| --- | --- | --- |
+| `LC-01` | Local source library (PDF + Markdown) | `LC-01` (skeleton), `LC-02` (workspace store), `LC-03` (Markdown importer), `LC-04` (PDF importer) |
+| `LC-02` | Citations reopening exact context | `LC-05` (typed anchors & exact-context resolver) |
+| `LC-03` | Source-linked notes and backlinks | `LC-06` (notes, stable IDs & derived backlinks) |
+| `LC-04` | Local search across sources and notes | `LC-07` (local SQLite FTS5 search) |
+| `LC-05` | Export and reopen portable workspace | `LC-08` (versioned bundle export & safe reopen) |
+| `LC-06` | Citation health and sample workflow | `LC-09` (citation health & lawful sample packet), `LC-10` (Tauri 2 desktop UI) |
 
 ## Completion evidence
 
-A task can be marked complete only after its acceptance criteria are demonstrated in the repository, the relevant checks pass, and a human maintainer accepts the pull request. A generated patch, agent report, or local claim is not completion evidence by itself.
+A milestone or quest is complete only when its acceptance criteria are demonstrated by passing repository checks and merged PRs on `main`. See [PROGRESS.md](PROGRESS.md) for current verified status.

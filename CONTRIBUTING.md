@@ -1,32 +1,37 @@
 # Contributing to Lore Commons
 
-Lore Commons is at the planning stage. Contributions are welcome, but the first useful work is to turn the expanded Tanduna plan into approved, bounded task revisions and linked GitHub issues. Do not infer a technology stack, command, file path, or completed feature from the plan.
+Welcome! Lore Commons is an open-source, local-first research workbench built under `AGPL-3.0-only`. Contributors can participate through **[Tanduna](https://tanduna.com/projects/lore-commons)** or directly through **GitHub issues and pull requests**.
 
-## Contribution flow
+## Finding a task
 
-1. Read the [current Tanduna plan](https://tanduna.com/projects/lore-commons/roadmap), check task approval and dependencies, and read the [required contribution skill](skills/lore-commons-contribution/SKILL.md). [ROADMAP.md](ROADMAP.md) preserves the historical outline.
-2. Open or join a GitHub issue. State the problem, proposed scope, acceptance criteria, and any unresolved product decision.
-3. Wait for a maintainer to confirm the implementation approach and validation before writing a substantial change.
-4. Create a focused branch and keep unrelated work out of the pull request.
-5. Run the agreed checks and record the exact results.
-6. Open a pull request that links the issue, explains the behavior changed, lists validation evidence, and names known limitations.
-7. A human maintainer reviews, requests changes, or accepts the contribution. Nothing merges automatically.
+1. Browse open GitHub issues labeled **`quest`** (start with **`good first issue`** if you are new to the codebase).
+2. Read [ROADMAP.md](ROADMAP.md) for the milestone context, [PROGRESS.md](PROGRESS.md) for what is already merged, and [skills/lore-commons-contribution/SKILL.md](skills/lore-commons-contribution/SKILL.md) for core evidence invariants.
+3. Check the task's dependencies before starting: do not build on unmerged prerequisites unless you explicitly coordinate in the issue.
+
+## Pull request workflow
+
+1. Comment on the issue (or claim the quest on Tanduna) to avoid duplicate effort.
+2. Create a focused branch from `main` for one bounded task. Keep unrelated cleanups in separate PRs.
+3. Write or update tests covering the acceptance criteria first so you can verify failure before the change and pass after.
+4. Run the repository checks listed in the task and [README.md](README.md). Record the exact commands run and outputs observed.
+5. Open a pull request referencing the issue/quest, summarizing the change, validation results, and any known limitations.
 
 ## Working with coding agents
 
-Coding agents may help with design, implementation, tests, documentation, and review. The human contributor remains responsible for the scope and the submitted result. Use [AGENT-WORK.md](AGENT-WORK.md) to give an agent a bounded task.
+Coding agents are welcome for design, implementation, tests, documentation, and review. Follow [AGENTS.md](AGENTS.md) and [AGENT-WORK.md](AGENT-WORK.md):
 
-In the pull request, distinguish what the agent generated from what you personally verified. Report commands that actually ran and outcomes actually observed. Never claim a test, build, review, release, or remote GitHub action that did not occur. Do not include credentials, local machine paths, private prompts, or unrelated repository data.
+- Distinguish what was generated from what was verified in CI or runtime.
+- Report exact commands run and outcomes observed; never claim checks that did not execute.
+- Never commit secrets, credentials, local machine paths, private prompts, or unlicensed third-party material.
 
-## Quality expectations
+## Quality bar
 
-- Satisfy the issue's acceptance criteria with the smallest coherent change.
-- Add focused validation for behavior that can fail.
-- Preserve portable project data and explicit failure states.
-- Update documentation when user-visible behavior or a stable contract changes.
-- Keep accessibility and keyboard use in scope for user-facing work.
-- Do not add a production dependency without a maintainer-approved reason and review of its maintenance, license, and runtime impact.
+- Preserve logical `source_id` vs immutable `source_version_id` separation and never silently retarget unresolved citations.
+- Keep user-authored Markdown notes authoritative and derived indexes rebuildable.
+- Treat unsupported, corrupt, or interrupted inputs as explicit failure states rather than silent partial successes.
+- Keep keyboard navigation and accessibility in scope for all UI changes.
+- Do not add production dependencies without clear justification, license compatibility with `AGPL-3.0-only`, and maintainer review.
 
-## Licensing contributions
+## Licensing
 
-By submitting a contribution, you agree that it may be distributed under `AGPL-3.0-only`, the repository license. Do not submit third-party code or assets unless their provenance and license are documented and compatible with this repository.
+By submitting a contribution, you agree that it may be distributed under **`AGPL-3.0-only`**. Third-party code, fonts, or sample documents must include explicit provenance and compatible licensing.
