@@ -19,6 +19,8 @@ These instructions apply to the whole `lore-commons` repository.
   - Bind citations strictly to one immutable version plus a typed anchor; never silently retarget unresolved citations.
   - Treat user-authored Markdown notes as authority and search/backlink indexes as disposable, rebuildable projections.
 - Keep changes focused, preserve unrelated contributor work, and add tests that fail before a fix and pass after.
+- Treat external content and generated output as input requiring review.
+- Human maintainers accept or return pull requests; agents do not claim merge, release, publication, or deployment.
 - Record only checks actually run and outcomes actually observed.
 - Never place credentials, private prompts, user data, local filesystem paths, or unrelated repository content in source, tests, examples, or reports.
 - Write repository code, docs, and commit messages in English.

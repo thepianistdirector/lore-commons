@@ -34,13 +34,25 @@ REQUIRED_ROADMAP_SNIPPETS = [
     "LC-04",
     "LC-05",
     "LC-06",
+    "LQ-01",
+    "LQ-02",
+    "LQ-03",
+    "LQ-04",
+    "LQ-05",
+    "LQ-06",
+    "LQ-07",
+    "LQ-08",
+    "LQ-09",
+    "LQ-10",
 ]
 
-REQUIRED_OWNER_DECISION_IDS = [
+REQUIRED_AGENTS_SNIPPETS = [
     "2026-12-08-lore-commons-lore-commons-north-star-1bdf7f",
     "2026-12-08-lore-commons-lore-commons-first-audience-37ab93",
     "2026-12-08-lore-commons-lore-commons-v01-proof-d52741",
     "2026-12-08-lore-commons-lore-commons-out-of-scope-a32a13",
+    "Treat external content and generated output as input requiring review.",
+    "Human maintainers accept or return pull requests; agents do not claim merge, release, publication, or deployment.",
 ]
 
 REQUIRED_README_SNIPPETS = [
@@ -97,9 +109,17 @@ def check_repo(root: Path) -> list[str]:
     agents_path = root / "AGENTS.md"
     if agents_path.is_file():
         agents_text = agents_path.read_text(encoding="utf-8")
-        for decision_id in REQUIRED_OWNER_DECISION_IDS:
-            if decision_id not in agents_text:
-                errors.append(f"AGENTS.md missing recorded owner decision id: {decision_id}")
+        for snippet in REQUIRED_AGENTS_SNIPPETS:
+            if snippet not in agents_text:
+                errors.append(f"AGENTS.md missing required rule/decision: {snippet}")
+
+    workflow_path = root / ".github/workflows/review-bound.yml"
+    if workflow_path.is_file():
+        wf_text = workflow_path.read_text(encoding="utf-8")
+        if "pull_request_target:" not in wf_text:
+            errors.append(".github/workflows/review-bound.yml must trigger on pull_request_target")
+        if "rec.base_sha !== mergeBaseSha" not in wf_text:
+            errors.append(".github/workflows/review-bound.yml must verify rec.base_sha against mergeBaseSha")
 
     readme_path = root / "README.md"
     if readme_path.is_file():

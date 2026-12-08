@@ -41,7 +41,7 @@ Explicitly excluded for Year 1 (`owner: 2026-12-08-lore-commons-lore-commons-out
 - Local workspace storage initializes cleanly with versioned SQLite migrations and content-addressed immutable source blobs, surviving close/reopen and recovering cleanly from interrupted writes.
 - Bounded Markdown and PDF importers assign separate logical `source_id` and immutable `source_version_id`, deduplicate unchanged re-imports, create new versions on changed bytes, and surface exact limitation states for unsupported/partial files.
 
-**Quests:** `LC-01` (build skeleton), `LC-02` (SQLite store & immutable blobs), `LC-03` (Markdown importer), `LC-04` (PDF importer).
+**Launch quests:** `LQ-01` (build skeleton), `LQ-02` (SQLite store & immutable blobs), `LQ-03` (Markdown importer), `LQ-04` (PDF importer).
 
 ### Milestone 2 — Verifiable Citations, Grounded Notes & Local Search (Wave 2)
 
@@ -50,7 +50,7 @@ Explicitly excluded for Year 1 (`owner: 2026-12-08-lore-commons-lore-commons-out
 - Markdown notes keep stable IDs across renames, store explicit citation tokens and note links, and derive backlinks solely from recorded links.
 - Local SQLite FTS5 search indexes sources and notes with explicit origin labels, updates immediately after edits/re-imports, and rebuilds deterministically from authoritative records.
 
-**Quests:** `LC-05` (citation anchors & resolver), `LC-06` (source-linked notes & backlinks), `LC-07` (local FTS5 search).
+**Launch quests:** `LQ-05` (citation anchors & resolver), `LQ-06` (source-linked notes & backlinks), `LQ-07` (local FTS5 search).
 
 ### Milestone 3 — Portable Knowledge, Citation Health & Desktop v0.1 (Wave 3)
 
@@ -59,7 +59,7 @@ Explicitly excluded for Year 1 (`owner: 2026-12-08-lore-commons-lore-commons-out
 - Citation-health inspection classifies `current`, `version_bound`, `missing_source`, and `unresolved` citations without ever mutating notes, paired with a lawful redistributable sample research packet.
 - Keyboard-accessible Tauri 2 desktop UI delivers the complete v0.1 end-to-end research workflow with no network or model dependency.
 
-**Quests:** `LC-08` (portable bundle export/reopen), `LC-09` (citation health & lawful sample packet), `LC-10` (Tauri 2 desktop workbench UI).
+**Launch quests:** `LQ-08` (portable bundle export/reopen), `LQ-09` (citation health & lawful sample packet), `LQ-10` (Tauri 2 desktop workbench UI).
 
 ### Milestone 4 — Optional Suggestion Boundary (Post-v0.1 / Wave 4)
 
@@ -69,16 +69,16 @@ Explicitly excluded for Year 1 (`owner: 2026-12-08-lore-commons-lore-commons-out
 
 ## Historical outline lineage
 
-The initial six-task outline (`LC-01` through `LC-06`) is preserved here for traceability and expanded into 10 contributor-sized quests so each task fits one reviewable PR:
+The initial six-task outline (`LC-01` through `LC-06`) is preserved intact without reassigning those IDs. Launch quests use distinct `LQ-01` through `LQ-10` identifiers so each task fits one reviewable PR while keeping external references to `LC-01`..`LC-06` unambiguous:
 
 | Historical ID | Original scope | Launch quests |
 | --- | --- | --- |
-| `LC-01` | Local source library (PDF + Markdown) | `LC-01` (skeleton), `LC-02` (workspace store), `LC-03` (Markdown importer), `LC-04` (PDF importer) |
-| `LC-02` | Citations reopening exact context | `LC-05` (typed anchors & exact-context resolver) |
-| `LC-03` | Source-linked notes and backlinks | `LC-06` (notes, stable IDs & derived backlinks) |
-| `LC-04` | Local search across sources and notes | `LC-07` (local SQLite FTS5 search) |
-| `LC-05` | Export and reopen portable workspace | `LC-08` (versioned bundle export & safe reopen) |
-| `LC-06` | Citation health and sample workflow | `LC-09` (citation health & lawful sample packet), `LC-10` (Tauri 2 desktop UI) |
+| `LC-01` | Local source library (PDF + Markdown) | `LQ-01` (skeleton), `LQ-02` (workspace store), `LQ-03` (Markdown importer), `LQ-04` (PDF importer) |
+| `LC-02` | Citations reopening exact context | `LQ-05` (typed anchors & exact-context resolver) |
+| `LC-03` | Source-linked notes and backlinks | `LQ-06` (notes, stable IDs & derived backlinks) |
+| `LC-04` | Local search across sources and notes | `LQ-07` (local SQLite FTS5 search) |
+| `LC-05` | Export and reopen portable workspace | `LQ-08` (versioned bundle export & safe reopen) |
+| `LC-06` | Citation health and sample workflow | `LQ-09` (citation health & lawful sample packet), `LQ-10` (Tauri 2 desktop UI) |
 
 ## Completion evidence
 

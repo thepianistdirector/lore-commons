@@ -1,8 +1,10 @@
 name: review-bound
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, edited]
+  pull_request_review:
+    types: [submitted, dismissed]
   issue_comment:
     types: [created, edited, deleted]
 
@@ -13,7 +15,7 @@ permissions:
 
 jobs:
   verify:
-    if: github.event_name == 'pull_request' || github.event.issue.pull_request
+    if: github.event_name != 'issue_comment' || github.event.issue.pull_request
     runs-on: ubuntu-latest
     steps:
       - name: Checkout base branch allowlist
@@ -32,9 +34,9 @@ jobs:
             const owner = context.repo.owner;
             const repo = context.repo.repo;
             const prNumber =
-              context.eventName === "pull_request"
-                ? context.payload.pull_request.number
-                : context.payload.issue.number;
+              context.eventName === "issue_comment"
+                ? context.payload.issue.number
+                : context.payload.pull_request.number;
 
             const { data: pr } = await github.rest.pulls.get({
               owner,
@@ -43,23 +45,18 @@ jobs:
             });
 
             const headSha = pr.head.sha;
+            const baseSha = pr.base.sha;
             const body = pr.body || "";
-            const isFork =
-              !pr.head.repo || pr.head.repo.full_name !== `${owner}/${repo}`;
 
             async function postStatus(state, description) {
-              if (!isFork) {
-                await github.rest.repos.createCommitStatus({
-                  owner,
-                  repo,
-                  sha: headSha,
-                  state,
-                  context: "review-bound",
-                  description: description.slice(0, 140),
-                });
-              } else {
-                core.info(`Fork PR (${state}): ${description}`);
-              }
+              await github.rest.repos.createCommitStatus({
+                owner,
+                repo,
+                sha: headSha,
+                state,
+                context: "review-bound",
+                description: description.slice(0, 140),
+              });
               if (state === "failure") {
                 core.setFailed(description);
               }
@@ -67,16 +64,48 @@ jobs:
 
             const builtByMatch = body.match(/^Built-by:\s*(\S+)\s*$/m);
             if (!builtByMatch) {
-              await postStatus(
-                "success",
-                "Human contributor PR (no Built-by header); maintainer review required"
+              const reviews = await github.paginate(
+                github.rest.pulls.listReviews,
+                { owner, repo, pull_number: prNumber, per_page: 100 }
               );
+              let latestOwnerState = null;
+              for (const r of reviews) {
+                if (!r.user || r.user.login !== owner) continue;
+                if (r.commit_id !== headSha) continue;
+                if (
+                  r.state === "APPROVED" ||
+                  r.state === "CHANGES_REQUESTED" ||
+                  r.state === "DISMISSED"
+                ) {
+                  latestOwnerState = r.state;
+                }
+              }
+              if (latestOwnerState === "APPROVED") {
+                await postStatus(
+                  "success",
+                  "Human contributor PR approved by maintainer"
+                );
+              } else {
+                await postStatus(
+                  "failure",
+                  "Missing Built-by header; agent PRs need Built-by + cross-family review, human PRs need maintainer approval"
+                );
+              }
               return;
             }
 
-            const allowlist = JSON.parse(
-              fs.readFileSync(".github/review-models.json", "utf8")
-            ).models || {};
+            let allowlist;
+            try {
+              allowlist =
+                JSON.parse(fs.readFileSync(".github/review-models.json", "utf8"))
+                  .models || {};
+            } catch {
+              await postStatus(
+                "failure",
+                "Allowlist .github/review-models.json missing or unreadable on default branch"
+              );
+              return;
+            }
 
             const builtBy = builtByMatch[1];
             const authorFamily = allowlist[builtBy];
@@ -84,6 +113,28 @@ jobs:
               await postStatus(
                 "failure",
                 `Author model '${builtBy}' is not in .github/review-models.json`
+              );
+              return;
+            }
+
+            const headRef =
+              pr.head.repo &&
+              pr.head.repo.owner &&
+              pr.head.repo.owner.login !== owner
+                ? `${pr.head.repo.owner.login}:${headSha}`
+                : headSha;
+            const { data: cmp } =
+              await github.rest.repos.compareCommitsWithBasehead({
+                owner,
+                repo,
+                basehead: `${baseSha}...${headRef}`,
+              });
+            const mergeBaseSha =
+              cmp.merge_base_commit && cmp.merge_base_commit.sha;
+            if (!mergeBaseSha) {
+              await postStatus(
+                "failure",
+                "Could not resolve PR merge base for base_sha verification"
               );
               return;
             }
@@ -107,6 +158,7 @@ jobs:
                 continue;
               }
               if (rec.head_sha !== headSha) continue;
+              if (rec.base_sha !== mergeBaseSha) continue;
               if (rec.verdict !== "APPROVE") continue;
               if (typeof rec.round !== "number" || rec.round < 1) continue;
               if (rec.author_model !== builtBy) continue;

@@ -2,8 +2,8 @@
 
 Items that require owner action or an external unlock. Entries are listed newest first and removed once resolved.
 
-## 2026-12-08 — Tanduna MCP publishing not yet available in this thread
-Task/PR: Launch readiness (`tanduna/quests.json` & project sync)   Branch: `main`
-Blocked on: Tanduna MCP tools (`tanduna.*`) are not yet exposed in this environment; waiting for notice from Lucas's root thread once `tanduna.com` MCP access is live.
-Options: Wait for MCP notice while keeping quests canonical in `tanduna/quests.json` and mirrored to GitHub issues (zero cost, reversible) / Manually publish via web UI (requires owner credentials).   Recommendation: Keep `tanduna/quests.json` and GitHub `quest` issues up to date now, then publish via `tanduna.*` MCP as soon as enabled.
-Evidence: `tool_search("tanduna")` returned `[]` on 2026-12-08.
+## 2026-12-08 — Live Tanduna quest publishing pending platform MCP access
+Task/PR: Launch readiness (Tanduna sync)   Branch: `main`
+Blocked on: Automated publishing of the project and quest catalog to `tanduna.com` requires Tanduna MCP access to be enabled for this project.
+Options: Keep quests canonical in `tanduna/quests.json` and mirrored to GitHub `quest` issues until live publishing is enabled / Publish manually through the web UI.   Recommendation: Keep `tanduna/quests.json` and GitHub issues synced now and run automated Tanduna publishing once access is active.
+Evidence: Live Tanduna publishing integration is not yet active as of 2026-12-08.
