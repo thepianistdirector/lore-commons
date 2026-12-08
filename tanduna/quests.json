@@ -42,13 +42,14 @@
       "title": "Implement durable local workspace storage, SQLite migrations, and immutable blob store",
       "objective": "Persist each local workspace in a user-selected directory backed by transactional SQLite migrations and SHA-256 content-addressed immutable source blobs that survive close/reopen and recover from interrupted writes.",
       "acceptance_criteria": [
-        "Opening a new or existing workspace directory initializes SQLite with versioned transactional migrations and rejects newer-than-supported schema versions without mutating disk state.",
+        "Opening a new or existing workspace directory initializes SQLite with versioned transactional migrations stored under `crates/lore-store/migrations/**` and rejects newer-than-supported schema versions without mutating disk state.",
         "Storing source bytes writes atomically via temp file + rename under content-addressed SHA-256 paths and never overwrites an existing immutable blob.",
         "Closing and reopening a workspace preserves workspace metadata, schema version, and blob integrity checks.",
         "Automated tests cover fresh init, reopen, corrupt/truncated database detection, and interrupted staging cleanup."
       ],
       "scope_paths": [
         "crates/lore-core/src/**",
+        "crates/lore-store/migrations/**",
         "crates/lore-store/src/**",
         "crates/lore-store/tests/**"
       ],
@@ -76,6 +77,7 @@
       ],
       "scope_paths": [
         "crates/lore-core/src/markdown/**",
+        "crates/lore-store/migrations/**",
         "crates/lore-store/src/import/**",
         "crates/lore-store/tests/**"
       ],
@@ -103,6 +105,7 @@
       ],
       "scope_paths": [
         "crates/lore-core/src/pdf/**",
+        "crates/lore-store/migrations/**",
         "crates/lore-store/src/import/**",
         "crates/lore-store/tests/**"
       ],
@@ -130,6 +133,7 @@
       ],
       "scope_paths": [
         "crates/lore-core/src/citation/**",
+        "crates/lore-store/migrations/**",
         "crates/lore-store/src/citation/**",
         "crates/lore-store/tests/**"
       ],
@@ -158,6 +162,7 @@
       ],
       "scope_paths": [
         "crates/lore-core/src/note/**",
+        "crates/lore-store/migrations/**",
         "crates/lore-store/src/note/**",
         "crates/lore-store/tests/**"
       ],
@@ -184,7 +189,10 @@
         "All search tests run completely offline with zero external model or network calls."
       ],
       "scope_paths": [
+        "crates/lore-store/migrations/**",
         "crates/lore-store/src/search/**",
+        "crates/lore-store/src/import/**",
+        "crates/lore-store/src/note/**",
         "crates/lore-store/tests/**"
       ],
       "test_command": "cargo test -p lore-store search",
@@ -245,14 +253,13 @@
       ],
       "test_command": "cargo test -p lore-store citation_health",
       "expected_deliverable": "Merged PR adding citation-health API, attributed sample research dossier, and offline walkthrough test.",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "depends_on": [
         "LQ-05",
         "LQ-08"
       ],
       "labels": [
-        "quest",
-        "good first issue"
+        "quest"
       ],
       "status": "open"
     },
@@ -326,6 +333,7 @@
       ],
       "scope_paths": [
         "crates/lore-core/src/diff/**",
+        "crates/lore-store/migrations/**",
         "crates/lore-store/src/citation/**",
         "crates/lore-store/tests/**"
       ],

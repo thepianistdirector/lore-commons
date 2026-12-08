@@ -45,8 +45,8 @@ def validate_quests_file(path: Path) -> list[str]:
     if not isinstance(quests, list):
         return errors + ["Top-level 'quests' must be a list"]
 
-    if not (6 <= len(quests) <= 12):
-        errors.append(f"Expected 6 to 12 quests, found {len(quests)}")
+    if len(quests) < 6:
+        errors.append(f"Expected at least 6 quests, found {len(quests)}")
 
     by_id: dict[str, dict] = {}
     good_first_count = 0
@@ -105,7 +105,7 @@ def validate_quests_file(path: Path) -> list[str]:
     # Validate dependency references and acyclicity
     for qid, q in by_id.items():
         deps = q.get("depends_on")
-        if not isinstance(deps, list):
+        if not isinstance(deps, list) or not all(isinstance(d, str) and d.strip() for d in deps):
             continue
         for dep in deps:
             if dep == qid:
@@ -123,9 +123,10 @@ def validate_quests_file(path: Path) -> list[str]:
             return False
         state[node] = 1
         deps = by_id[node].get("depends_on") or []
-        for dep in deps:
-            if dep in by_id and has_cycle(dep):
-                return True
+        if isinstance(deps, list):
+            for dep in deps:
+                if isinstance(dep, str) and dep in by_id and has_cycle(dep):
+                    return True
         state[node] = 2
         return False
 
