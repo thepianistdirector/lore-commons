@@ -3,8 +3,6 @@ name: review-bound
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, edited]
-  pull_request_review:
-    types: [submitted, dismissed]
   issue_comment:
     types: [created, edited, deleted]
 
@@ -88,7 +86,7 @@ jobs:
               } else {
                 await postStatus(
                   "failure",
-                  "Missing Built-by header; agent PRs need Built-by + cross-family review, human PRs need maintainer approval"
+                  "Missing Built-by header; human PRs need maintainer approval (comment on PR to refresh)"
                 );
               }
               return;
@@ -117,20 +115,18 @@ jobs:
               return;
             }
 
-            const headRef =
-              pr.head.repo &&
-              pr.head.repo.owner &&
-              pr.head.repo.owner.login !== owner
-                ? `${pr.head.repo.owner.login}:${headSha}`
-                : headSha;
-            const { data: cmp } =
-              await github.rest.repos.compareCommitsWithBasehead({
-                owner,
-                repo,
-                basehead: `${baseSha}...${headRef}`,
-              });
-            const mergeBaseSha =
-              cmp.merge_base_commit && cmp.merge_base_commit.sha;
+            let mergeBaseSha = null;
+            try {
+              const { data: cmp } =
+                await github.rest.repos.compareCommitsWithBasehead({
+                  owner,
+                  repo,
+                  basehead: `${baseSha}...${headSha}`,
+                });
+              mergeBaseSha = cmp.merge_base_commit && cmp.merge_base_commit.sha;
+            } catch {
+              mergeBaseSha = null;
+            }
             if (!mergeBaseSha) {
               await postStatus(
                 "failure",

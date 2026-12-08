@@ -126,6 +126,10 @@ def check_repo(root: Path) -> list[str]:
         wf_text = workflow_path.read_text(encoding="utf-8")
         if "pull_request_target:" not in wf_text:
             errors.append(".github/workflows/review-bound.yml must trigger on pull_request_target")
+        if re.search(r"^\s*pull_request:\s*$", wf_text, re.MULTILINE):
+            errors.append(".github/workflows/review-bound.yml must not use untrusted pull_request trigger")
+        if re.search(r"^\s*pull_request_review:\s*$", wf_text, re.MULTILINE):
+            errors.append(".github/workflows/review-bound.yml must not use untrusted pull_request_review trigger")
         if "rec.base_sha !== mergeBaseSha" not in wf_text:
             errors.append(".github/workflows/review-bound.yml must verify rec.base_sha against mergeBaseSha")
 
