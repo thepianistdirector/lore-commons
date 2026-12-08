@@ -51,7 +51,10 @@
         "crates/lore-core/src/**",
         "crates/lore-store/migrations/**",
         "crates/lore-store/src/**",
-        "crates/lore-store/tests/**"
+        "crates/lore-store/tests/**",
+        "crates/lore-core/Cargo.toml",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.lock"
       ],
       "test_command": "cargo test -p lore-store",
       "expected_deliverable": "Merged PR implementing `WorkspaceStore`, versioned migrations, immutable blob storage, and recovery tests.",
@@ -79,7 +82,9 @@
         "crates/lore-core/src/markdown/**",
         "crates/lore-store/migrations/**",
         "crates/lore-store/src/import/**",
-        "crates/lore-store/tests/**"
+        "crates/lore-store/tests/**",
+        "crates/lore-core/Cargo.toml",
+        "Cargo.lock"
       ],
       "test_command": "cargo test -p lore-core -p lore-store markdown_import",
       "expected_deliverable": "Merged PR with bounded Markdown parser, immutable version import pipeline, and fixture-backed tests.",
@@ -107,7 +112,9 @@
         "crates/lore-core/src/pdf/**",
         "crates/lore-store/migrations/**",
         "crates/lore-store/src/import/**",
-        "crates/lore-store/tests/**"
+        "crates/lore-store/tests/**",
+        "crates/lore-core/Cargo.toml",
+        "Cargo.lock"
       ],
       "test_command": "cargo test -p lore-core -p lore-store pdf_import",
       "expected_deliverable": "Merged PR with bounded PDF ingestion, explicit limitation states, and lawful test fixtures.",
@@ -221,7 +228,10 @@
       "scope_paths": [
         "crates/lore-core/src/bundle/**",
         "crates/lore-store/src/bundle/**",
-        "crates/lore-store/tests/**"
+        "crates/lore-store/tests/**",
+        "crates/lore-core/Cargo.toml",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.lock"
       ],
       "test_command": "cargo test -p lore-core -p lore-store bundle",
       "expected_deliverable": "Merged PR with versioned `.lorebundle` exporter/importer, safety checks, and round-trip tests.",
@@ -306,7 +316,8 @@
       ],
       "scope_paths": [
         "Cargo.toml",
-        "crates/lore-cli/**"
+        "crates/lore-cli/**",
+        "Cargo.lock"
       ],
       "test_command": "cargo test -p lore-cli",
       "expected_deliverable": "Merged PR adding `crates/lore-cli` with `lore verify` command, JSON report contract, and integration tests.",

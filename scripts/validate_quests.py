@@ -11,6 +11,9 @@ VALID_DIFFICULTIES = {"easy", "medium", "hard"}
 VALID_MILESTONES = {"Q1", "Q2", "Q3", "Q4"}
 VALID_STATUSES = {"open", "in_progress", "done"}
 
+# The roadmap's launch quests; the catalog may grow but must keep all of these.
+ROADMAP_QUEST_IDS = [f"LQ-{n:02d}" for n in range(1, 13)]
+
 REQUIRED_STRING_FIELDS = [
     "id",
     "milestone",
@@ -88,6 +91,8 @@ def validate_quests_file(path: Path) -> list[str]:
             isinstance(p, str) and p.strip() for p in scope_paths
         ):
             errors.append(f"{prefix}: 'scope_paths' must list at least 1 non-empty path")
+        elif any(p.endswith("Cargo.toml") for p in scope_paths) and "Cargo.lock" not in scope_paths:
+            errors.append(f"{prefix}: scope_paths edit a Cargo.toml, so they must also list Cargo.lock")
 
         labels = q.get("labels")
         if not isinstance(labels, list) or "quest" not in labels:
@@ -98,6 +103,10 @@ def validate_quests_file(path: Path) -> list[str]:
         deps = q.get("depends_on")
         if not isinstance(deps, list) or not all(isinstance(d, str) and d.strip() for d in deps):
             errors.append(f"{prefix}: 'depends_on' must be a list of quest ids")
+
+    for rid in ROADMAP_QUEST_IDS:
+        if rid not in by_id:
+            errors.append(f"Catalog is missing roadmap quest {rid}")
 
     if good_first_count < 1:
         errors.append("At least one quest must include the 'good first issue' label")

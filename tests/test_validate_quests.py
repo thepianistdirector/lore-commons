@@ -42,5 +42,34 @@ class ValidateQuestsTest(unittest.TestCase):
             )
 
 
+    def _errors_for(self, mutate) -> list[str]:
+        data = json.loads(QUESTS_PATH.read_text(encoding="utf-8"))
+        mutate(data)
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_path = Path(tmp) / "quests.json"
+            bad_path.write_text(json.dumps(data), encoding="utf-8")
+            return validate_quests_file(bad_path)
+
+    def test_detects_missing_roadmap_quest(self) -> None:
+        errors = self._errors_for(
+            lambda d: d.__setitem__("quests", [q for q in d["quests"] if q["id"] != "LQ-12"])
+        )
+        self.assertTrue(
+            any("missing roadmap quest LQ-12" in e for e in errors),
+            f"Expected missing roadmap quest error, got: {errors}",
+        )
+
+    def test_cargo_manifest_scope_requires_lockfile(self) -> None:
+        def drop_lock(d: dict) -> None:
+            q = next(q for q in d["quests"] if q["id"] == "LQ-01")
+            q["scope_paths"] = [p for p in q["scope_paths"] if p != "Cargo.lock"]
+
+        errors = self._errors_for(drop_lock)
+        self.assertTrue(
+            any("quest LQ-01" in e and "Cargo.lock" in e for e in errors),
+            f"Expected Cargo.lock scope error, got: {errors}",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
