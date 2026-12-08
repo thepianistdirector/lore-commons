@@ -65,7 +65,14 @@
       "labels": [
         "quest"
       ],
-      "status": "open"
+      "status": "open",
+      "split_into": [
+        "Q1-01",
+        "Q1-02",
+        "Q1-03",
+        "Q1-04",
+        "Q1-05"
+      ]
     },
     {
       "id": "LQ-03",
@@ -98,7 +105,14 @@
       "labels": [
         "quest"
       ],
-      "status": "open"
+      "status": "open",
+      "split_into": [
+        "Q1-07",
+        "Q1-08",
+        "Q1-09",
+        "Q1-10",
+        "Q1-11"
+      ]
     },
     {
       "id": "LQ-04",
@@ -131,7 +145,13 @@
       "labels": [
         "quest"
       ],
-      "status": "open"
+      "status": "open",
+      "split_into": [
+        "Q1-12",
+        "Q1-13",
+        "Q1-14",
+        "Q1-15"
+      ]
     },
     {
       "id": "LQ-05",
@@ -162,7 +182,14 @@
       "labels": [
         "quest"
       ],
-      "status": "open"
+      "status": "open",
+      "split_into": [
+        "Q1-16",
+        "Q1-17",
+        "Q1-18",
+        "Q1-19",
+        "Q1-20"
+      ]
     },
     {
       "id": "LQ-06",
@@ -192,7 +219,13 @@
       "labels": [
         "quest"
       ],
-      "status": "open"
+      "status": "open",
+      "split_into": [
+        "Q1-21",
+        "Q1-22",
+        "Q1-23",
+        "Q1-24"
+      ]
     },
     {
       "id": "LQ-07",
@@ -225,7 +258,13 @@
       "labels": [
         "quest"
       ],
-      "status": "open"
+      "status": "open",
+      "split_into": [
+        "Q1-25",
+        "Q1-26",
+        "Q1-27",
+        "Q1-28"
+      ]
     },
     {
       "id": "LQ-08",
@@ -258,7 +297,12 @@
       "labels": [
         "quest"
       ],
-      "status": "open"
+      "status": "open",
+      "split_into": [
+        "Q1-29",
+        "Q1-30",
+        "Q1-31"
+      ]
     },
     {
       "id": "LQ-09",
@@ -287,7 +331,11 @@
       "labels": [
         "quest"
       ],
-      "status": "open"
+      "status": "open",
+      "split_into": [
+        "Q1-32",
+        "Q1-33"
+      ]
     },
     {
       "id": "LQ-10",
@@ -323,7 +371,17 @@
         "quest",
         "accessibility"
       ],
-      "status": "open"
+      "status": "open",
+      "split_into": [
+        "Q1-06",
+        "Q1-34",
+        "Q1-35",
+        "Q1-36",
+        "Q1-37",
+        "Q1-38",
+        "Q1-39",
+        "Q1-40"
+      ]
     },
     {
       "id": "LQ-11",
@@ -383,6 +441,1536 @@
         "quest"
       ],
       "status": "open"
+    },
+    {
+      "id": "Q1-01",
+      "milestone": "Q1",
+      "wave": "W1",
+      "epic": "LQ-02",
+      "size": "M",
+      "title": "Create and open a workspace folder backed by SQLite",
+      "objective": "Everything a researcher keeps lives in one ordinary folder on their own disk. This quest makes Lore Commons able to create that folder and open it again, with a SQLite database inside, so every later feature has a durable home.",
+      "work": [
+        "Add `rusqlite` with the `bundled` feature as a workspace dependency (it ships SQLite with FTS5, which search needs later).",
+        "Add `crates/lore-store/src/workspace.rs` with `Workspace::create(path)` and `Workspace::open(path)` built on the existing `WorkspaceLayout`; create `blobs/` and `staging/`, open `lore.db` with WAL journaling and foreign keys on.",
+        "Return typed errors (folder missing, not a workspace, database locked) instead of panics, and register the module in `lib.rs`."
+      ],
+      "acceptance_criteria": [
+        "`Workspace::create` on an empty folder creates `lore.db`, `blobs/` and `staging/`, and `Workspace::open` on the same folder succeeds afterwards.",
+        "`Workspace::open` on a folder without `lore.db` returns a typed `NotAWorkspace` error and creates nothing.",
+        "The database opens with `PRAGMA journal_mode` = `wal` and `PRAGMA foreign_keys` = 1, checked by tests.",
+        "Tests whose names contain `workspace_open` cover create, reopen and the not-a-workspace error."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/workspace.rs",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "test_command": "cargo test -p lore-store workspace_open",
+      "expected_deliverable": "Merged PR: Create and open a workspace folder backed by SQLite.",
+      "difficulty": "medium",
+      "depends_on": [
+        "LQ-01"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-02",
+      "milestone": "Q1",
+      "wave": "W1",
+      "epic": "LQ-02",
+      "size": "M",
+      "title": "Versioned database migrations that refuse unknown future versions",
+      "objective": "A researcher must be able to upgrade the app without risking their workspace. Versioned migrations move the database forward one step at a time, and an older app refuses to touch a workspace written by a newer one instead of corrupting it.",
+      "work": [
+        "Add `crates/lore-store/migrations/0001_init.sql` creating a `workspace_meta` table (schema version, created_at, app version).",
+        "Add `crates/lore-store/src/migrations.rs` that embeds the SQL files in order and applies each pending one inside a single transaction, recording the new version.",
+        "Opening a workspace whose schema version is newer than the app supports returns `SchemaTooNew { found, supported }` and leaves the files byte-for-byte unchanged."
+      ],
+      "acceptance_criteria": [
+        "A fresh workspace ends at the latest schema version, and reopening applies nothing new.",
+        "A failing migration rolls back fully: the recorded version and tables are unchanged afterwards.",
+        "A workspace with a schema version above `WORKSPACE_SCHEMA_VERSION` is rejected with `SchemaTooNew` and its `lore.db` bytes are unchanged (compared by SHA-256 in the test).",
+        "Tests whose names contain `migrations` cover fresh, reopen, rollback and too-new cases."
+      ],
+      "scope_paths": [
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/src/migrations.rs",
+        "crates/lore-store/src/workspace.rs",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-store migrations",
+      "expected_deliverable": "Merged PR: Versioned database migrations that refuse unknown future versions.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-01"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-03",
+      "milestone": "Q1",
+      "wave": "W1",
+      "epic": "LQ-02",
+      "size": "M",
+      "title": "Store source files as immutable, fingerprinted blobs",
+      "objective": "The trust in every citation starts with the original file never changing. This quest stores each imported file once, under its SHA-256 fingerprint, written safely so a crash can never leave half a file in place.",
+      "work": [
+        "Add `crates/lore-store/src/blobs.rs` with `put(bytes) -> ContentDigest`, `get(digest) -> bytes` and `exists(digest)`.",
+        "Write into `staging/` first, fsync, then rename into `blobs/<2-hex>/<64-hex>` from `WorkspaceLayout::blob_path`; if the target exists, keep it and discard the staged copy.",
+        "`get` re-hashes the bytes and returns `BlobCorrupt { digest }` when they no longer match."
+      ],
+      "acceptance_criteria": [
+        "Storing the same bytes twice returns the same digest and leaves exactly one file under `blobs/`.",
+        "An existing blob file is never opened for writing again (a test makes it read-only and storing still succeeds).",
+        "A blob whose bytes were altered on disk is reported as `BlobCorrupt` on read.",
+        "Tests whose names contain `blob_store` cover put, dedupe, read-back and corruption."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/blobs.rs",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-store blob_store",
+      "expected_deliverable": "Merged PR: Store source files as immutable, fingerprinted blobs.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-01"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-04",
+      "milestone": "Q1",
+      "wave": "W1",
+      "epic": "LQ-02",
+      "size": "S",
+      "title": "Recover cleanly from crashes and detect a damaged database",
+      "objective": "Laptops die mid-save. When a researcher reopens a workspace after a crash, leftover half-written files must be cleaned up and a damaged database must be named as damaged, never silently used.",
+      "work": [
+        "On `Workspace::open`, delete files left in `staging/` and log how many were removed.",
+        "Run `PRAGMA quick_check` on open and return `DatabaseDamaged` with SQLite's message when it does not report `ok`.",
+        "Treat a truncated or non-SQLite `lore.db` as `DatabaseDamaged`, not as a missing workspace."
+      ],
+      "acceptance_criteria": [
+        "Files placed in `staging/` before open are gone after open, and blobs are untouched.",
+        "A `lore.db` truncated to half its size opens with `DatabaseDamaged`.",
+        "A `lore.db` replaced by random bytes opens with `DatabaseDamaged`.",
+        "Tests whose names contain `recovery` cover all three cases."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/workspace.rs",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store recovery",
+      "expected_deliverable": "Merged PR: Recover cleanly from crashes and detect a damaged database.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-02",
+        "Q1-03"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-05",
+      "milestone": "Q1",
+      "wave": "W1",
+      "epic": "LQ-02",
+      "size": "S",
+      "title": "Write the plain-language guide to identifiers and the workspace folder",
+      "objective": "Contributors and curious users need to know what each identifier means and what lives where on disk before they touch the code. This short guide explains source, version, note and citation identifiers and the folder layout in plain words.",
+      "work": [
+        "Read `crates/lore-core/src/lib.rs` and `crates/lore-store/src/lib.rs` on `main`.",
+        "Write `docs/workspace-format.md`: what a source, a source version, a note and a citation are; how each identifier is formed; and what `lore.db`, `blobs/` and `staging/` hold.",
+        "Link the new page from the README's documentation section."
+      ],
+      "acceptance_criteria": [
+        "`docs/workspace-format.md` explains all four identifiers and all three workspace entries, each with a one-line example.",
+        "Every identifier rule stated in the guide matches the constructors in `crates/lore-core/src/lib.rs` (checked by the reviewer).",
+        "`python3 scripts/check_docs.py` passes, including the new relative links."
+      ],
+      "scope_paths": [
+        "docs/workspace-format.md",
+        "README.md"
+      ],
+      "test_command": "python3 scripts/check_docs.py",
+      "expected_deliverable": "Merged PR: Write the plain-language guide to identifiers and the workspace folder.",
+      "difficulty": "easy",
+      "depends_on": [
+        "LQ-01"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "documentation"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-06",
+      "milestone": "Q1",
+      "wave": "W1",
+      "epic": "LQ-10",
+      "size": "S",
+      "title": "Set up desktop UI tests with an accessibility checker",
+      "objective": "The desktop app must work with the keyboard alone and must never call the network. A test setup that fails on console errors and on any network call lets every later screen prove both from day one.",
+      "work": [
+        "Add Vitest, `@testing-library/react`, `@testing-library/user-event`, `jsdom` and `vitest-axe` as dev dependencies with exact versions, and a `test` script (`vitest run`).",
+        "Configure the test environment in `apps/desktop/vite.config.ts`, with a setup file in `apps/desktop/tests/` that fails any test that logs `console.error` and replaces `fetch` and `XMLHttpRequest` with functions that throw.",
+        "Add one test that renders `App`, checks it has no axe violations and reaches its first control with Tab.",
+        "Add a `pnpm run test` step to the `desktop` job in `.github/workflows/ci.yml`."
+      ],
+      "acceptance_criteria": [
+        "`pnpm --dir apps/desktop run test` runs at least one test and passes.",
+        "A test that calls `fetch` fails with a clear message, and so does a test that logs `console.error` (both shown failing in the PR, then removed or inverted).",
+        "The CI `desktop` job runs the tests."
+      ],
+      "scope_paths": [
+        "apps/desktop/package.json",
+        "apps/desktop/pnpm-lock.yaml",
+        "apps/desktop/vite.config.ts",
+        "apps/desktop/tests/**",
+        "apps/desktop/src/**",
+        ".github/workflows/ci.yml"
+      ],
+      "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test",
+      "expected_deliverable": "Merged PR: Set up desktop UI tests with an accessibility checker.",
+      "difficulty": "easy",
+      "depends_on": [
+        "LQ-01"
+      ],
+      "labels": [
+        "quest",
+        "accessibility"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-07",
+      "milestone": "Q1",
+      "wave": "W2",
+      "epic": "LQ-03",
+      "size": "M",
+      "title": "Record sources and their immutable versions",
+      "objective": "A researcher's document can change over time, but what they cited must not. This quest keeps one logical source with a list of versions, each tied to one fingerprinted file, so re-importing the same bytes never creates a confusing duplicate.",
+      "work": [
+        "Add a migration creating `sources` (source_id, display name, media type, created_at) and `source_versions` (source_version_id, source_id, digest, byte length, original filename, imported_at, extraction status, limitation reason).",
+        "Add `crates/lore-store/src/sources.rs` with `register_version(source_id, filename, media_type, bytes)` that stores the blob and returns the existing version when the same source already has those bytes.",
+        "Version rows are insert-only: add no API that updates digest, bytes or source of an existing version."
+      ],
+      "acceptance_criteria": [
+        "Registering identical bytes twice for one source returns the same `source_version_id` and one row.",
+        "Registering changed bytes creates a second version and leaves the first row and blob unchanged.",
+        "Version ids come from `SourceVersionId::from_source_and_digest`.",
+        "Tests whose names contain `source_version` cover new, duplicate and changed imports."
+      ],
+      "scope_paths": [
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/src/sources.rs",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-store source_version",
+      "expected_deliverable": "Merged PR: Record sources and their immutable versions.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-02",
+        "Q1-03"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-08",
+      "milestone": "Q1",
+      "wave": "W2",
+      "epic": "LQ-03",
+      "size": "M",
+      "title": "Parse Markdown headings with exact byte and line positions",
+      "objective": "To cite a Markdown document precisely, Lore Commons needs a map of its sections. This parser finds every heading and the exact byte and line range it covers, so a citation can later point at the right place in the original text.",
+      "work": [
+        "Add `pulldown-cmark` (exact version) to `lore-core` and a `crates/lore-core/src/markdown/` module.",
+        "Return an ordered list of sections: heading level, heading text, occurrence index for repeated headings, byte span and line span of the section, using the existing `ByteSpan` and `ByteLineSpan` types.",
+        "Handle ATX and setext headings, CRLF line endings, a leading front-matter block and text before the first heading (an implicit preamble section)."
+      ],
+      "acceptance_criteria": [
+        "Section spans tile the document: they do not overlap and together cover every byte.",
+        "Byte spans always fall on UTF-8 character boundaries, including for headings with non-ASCII text.",
+        "Two headings with the same text get occurrence indexes 0 and 1.",
+        "Tests whose names contain `markdown_parse` cover all the cases in the work list."
+      ],
+      "scope_paths": [
+        "crates/lore-core/src/markdown/**",
+        "crates/lore-core/tests/**",
+        "crates/lore-core/src/lib.rs",
+        "crates/lore-core/Cargo.toml",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "test_command": "cargo test -p lore-core markdown_parse",
+      "expected_deliverable": "Merged PR: Parse Markdown headings with exact byte and line positions.",
+      "difficulty": "medium",
+      "depends_on": [
+        "LQ-01"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-09",
+      "milestone": "Q1",
+      "wave": "W2",
+      "epic": "LQ-03",
+      "size": "M",
+      "title": "Import a Markdown file as a fingerprinted source version",
+      "objective": "This is the first time a researcher's own document enters Lore Commons. Importing a Markdown file stores its exact bytes, records its sections, and gives back a version that later citations can point at.",
+      "work": [
+        "Add `crates/lore-store/src/import/markdown.rs` with `import_markdown(workspace, path, source_id: Option)` that reads the file, registers a version and stores the parsed sections in a new `markdown_sections` table.",
+        "Without a `source_id`, create a new source named after the file; with one, add a version to that source.",
+        "Record media type `text/markdown`, the original filename, import time and extraction status `complete`."
+      ],
+      "acceptance_criteria": [
+        "Importing a file returns a version whose stored blob bytes equal the file bytes exactly.",
+        "Its sections in `markdown_sections` match the parser output for the same bytes.",
+        "Re-importing the same file into the same source returns the same version and adds no sections.",
+        "Tests whose names contain `markdown_import` cover a first import, a duplicate and a changed file."
+      ],
+      "scope_paths": [
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/src/import/**",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-store markdown_import",
+      "expected_deliverable": "Merged PR: Import a Markdown file as a fingerprinted source version.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-07",
+        "Q1-08"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-10",
+      "milestone": "Q1",
+      "wave": "W2",
+      "epic": "LQ-03",
+      "size": "S",
+      "title": "Report Markdown files that cannot be fully imported",
+      "objective": "A researcher must never believe a file was read when it was not. Files that are too large, not valid UTF-8 or unreadable get an explicit limitation record and never look fully imported.",
+      "work": [
+        "Add a configurable size limit (default 20 MiB) for Markdown imports.",
+        "For oversized, non-UTF-8 or unreadable files, record a version with extraction status `limited` (or no version when the bytes cannot be read), plus a `limitation_reason` code and message.",
+        "Return the limitation to the caller as a value, not only a log line."
+      ],
+      "acceptance_criteria": [
+        "A file above the limit produces status `limited` with reason `too_large` and no sections.",
+        "A file with invalid UTF-8 produces status `limited` with reason `not_utf8` and no sections.",
+        "No limited version is ever reported with status `complete`.",
+        "Tests whose names contain `import_limitation` cover both reasons."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/import/**",
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store import_limitation",
+      "expected_deliverable": "Merged PR: Report Markdown files that cannot be fully imported.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-09"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-11",
+      "milestone": "Q1",
+      "wave": "W2",
+      "epic": "LQ-03",
+      "size": "S",
+      "title": "Build a Markdown test corpus of tricky but realistic files",
+      "objective": "Real notes are messy. A small corpus of original Markdown files with odd headings, Windows line endings, emoji and front matter keeps the parser honest as the code grows.",
+      "work": [
+        "Write 8 to 12 short original Markdown files (your own text, dedicated to CC0) under `crates/lore-core/tests/fixtures/markdown/`, with a `README.md` listing what each file exercises and stating the CC0 dedication.",
+        "Cover at least: setext headings, CRLF endings, repeated headings, non-ASCII headings, YAML front matter, code blocks containing `#` lines, and an empty file.",
+        "Add a test that parses every fixture and checks that section spans tile the file."
+      ],
+      "acceptance_criteria": [
+        "The fixture folder holds at least 8 files and a README that names each file's purpose and the CC0 dedication.",
+        "A test whose name contains `markdown_fixture` parses every file without panicking and checks span tiling.",
+        "No fixture copies third-party text."
+      ],
+      "scope_paths": [
+        "crates/lore-core/tests/**"
+      ],
+      "test_command": "cargo test -p lore-core markdown_fixture",
+      "expected_deliverable": "Merged PR: Build a Markdown test corpus of tricky but realistic files.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-08"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-12",
+      "milestone": "Q1",
+      "wave": "W3",
+      "epic": "LQ-04",
+      "size": "M",
+      "title": "Extract page-by-page text from PDFs",
+      "objective": "Most evidence arrives as PDFs. This quest reads the text of each page with its position in the extracted text, so a citation can later name a page and an exact passage on it.",
+      "work": [
+        "Pick a maintained, permissively licensed pure-Rust PDF text library (for example `lopdf` or `pdf-extract`), record the choice and its licence in the PR body, and add it with an exact version.",
+        "Add `crates/lore-store/src/import/pdf_text.rs` returning, per page, the extracted text and its byte span in a per-version text buffer.",
+        "Bound work by page count and total extracted bytes; stop and report when a bound is hit."
+      ],
+      "acceptance_criteria": [
+        "A generated three-page PDF yields three pages whose text matches what the test wrote.",
+        "Page spans are contiguous and in page order.",
+        "Hitting the page bound returns a `PdfTooLarge` result instead of running unbounded.",
+        "Tests whose names contain `pdf_extract` cover these cases, using PDFs built in the test code."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/import/**",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "test_command": "cargo test -p lore-store pdf_extract",
+      "expected_deliverable": "Merged PR: Extract page-by-page text from PDFs.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-07"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-13",
+      "milestone": "Q1",
+      "wave": "W3",
+      "epic": "LQ-04",
+      "size": "S",
+      "title": "Generate PDF test files in code instead of downloading them",
+      "objective": "PDF tests need documents we are free to share. Generating small PDFs in the test code (multi-page, image-only, broken) avoids any third-party file and keeps the repository lawful.",
+      "work": [
+        "Add a test helper under `crates/lore-store/tests/support/` that builds PDFs with the chosen library: N pages of given text, a page with only an image, a truncated file and a file with a broken cross-reference table.",
+        "Document each builder in a doc comment."
+      ],
+      "acceptance_criteria": [
+        "Each builder produces bytes that the extractor reads (or rejects) as the doc comment says.",
+        "Tests whose names contain `pdf_fixture` exercise every builder.",
+        "No binary PDF from outside the project is added to the repository."
+      ],
+      "scope_paths": [
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store pdf_fixture",
+      "expected_deliverable": "Merged PR: Generate PDF test files in code instead of downloading them.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-12"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-14",
+      "milestone": "Q1",
+      "wave": "W3",
+      "epic": "LQ-04",
+      "size": "M",
+      "title": "Import a PDF as a fingerprinted source version",
+      "objective": "With this quest a researcher can drop a PDF into their workspace and get a version whose original bytes are kept forever and whose pages are ready to cite.",
+      "work": [
+        "Add `import_pdf(workspace, path, source_id: Option)` next to the Markdown importer.",
+        "Store the original bytes as a blob, the page count, and each page's text and span in a new `pdf_pages` table.",
+        "Deduplicate by content exactly like Markdown imports."
+      ],
+      "acceptance_criteria": [
+        "Importing a generated three-page PDF stores three `pdf_pages` rows and the original bytes unchanged.",
+        "Re-importing the same PDF returns the same version; changed bytes create a new version.",
+        "Extraction status is `complete` only when every page produced text.",
+        "Tests whose names contain `pdf_import` cover these cases."
+      ],
+      "scope_paths": [
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/src/import/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store pdf_import",
+      "expected_deliverable": "Merged PR: Import a PDF as a fingerprinted source version.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-12",
+        "Q1-13"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-15",
+      "milestone": "Q1",
+      "wave": "W3",
+      "epic": "LQ-04",
+      "size": "M",
+      "title": "Say exactly what could not be read in encrypted, scanned or broken PDFs",
+      "objective": "A scanned contract with no text layer must not look searchable. This quest labels encrypted, image-only, oversized and malformed PDFs with a precise limitation, so the researcher knows what Lore Commons can and cannot cite in them.",
+      "work": [
+        "Map extractor outcomes to limitation reasons: `encrypted`, `no_text_layer` (pages with no text), `partially_readable` (some pages failed), `too_large`, `malformed`.",
+        "Keep the original bytes as a version even when limited, so the file is never lost.",
+        "Record which pages are readable."
+      ],
+      "acceptance_criteria": [
+        "An image-only PDF imports as `limited` with reason `no_text_layer` and zero text pages.",
+        "A truncated PDF imports as `limited` with reason `malformed` or is rejected with that reason, never `complete`.",
+        "A PDF with one unreadable page among readable ones is `partially_readable` and lists the readable pages.",
+        "Tests whose names contain `pdf_limitation` cover each reason that the generated fixtures can produce."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/import/**",
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store pdf_limitation",
+      "expected_deliverable": "Merged PR: Say exactly what could not be read in encrypted, scanned or broken PDFs.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-14"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-16",
+      "milestone": "Q1",
+      "wave": "W4",
+      "epic": "LQ-05",
+      "size": "S",
+      "title": "Give citation anchors a stable, checkable saved form",
+      "objective": "A citation must mean the same thing years from now. A stable JSON form for anchors, rejected when malformed, lets citations survive saving, exporting and reloading without drift.",
+      "work": [
+        "Define the canonical JSON form of `CitationAnchor` (PDF page with optional text range; Markdown section occurrence with byte and line span) in `crates/lore-core/src/citation/`.",
+        "Add `to_canonical_json` and `from_json` that validate through the existing constructors.",
+        "Document the form in `docs/citation-anchors.md` with one example per anchor kind."
+      ],
+      "acceptance_criteria": [
+        "Every anchor kind round-trips to identical canonical JSON.",
+        "Negative, reversed or zero-length spans and page 0 are rejected with a typed error.",
+        "Tests whose names contain `anchor_codec` cover round-trips and rejections."
+      ],
+      "scope_paths": [
+        "crates/lore-core/src/citation/**",
+        "crates/lore-core/tests/**",
+        "docs/citation-anchors.md",
+        "crates/lore-core/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-core anchor_codec",
+      "expected_deliverable": "Merged PR: Give citation anchors a stable, checkable saved form.",
+      "difficulty": "easy",
+      "depends_on": [
+        "LQ-01"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-17",
+      "milestone": "Q1",
+      "wave": "W4",
+      "epic": "LQ-05",
+      "size": "M",
+      "title": "Save citations bound to one exact source version",
+      "objective": "This is the core promise: a citation names one exact version of a source and one exact place in it, and that never changes behind the researcher's back.",
+      "work": [
+        "Add a `citations` table (citation_id, source_version_id, anchor JSON, label, created_at) with a foreign key to `source_versions`.",
+        "Add `crates/lore-store/src/citation/` with `create_citation(version, anchor, label)` and `get_citation(id)`; validate that the anchor kind fits the version's media type.",
+        "Provide no API that changes a citation's version or anchor; changing them means creating a new citation."
+      ],
+      "acceptance_criteria": [
+        "Creating a citation for a missing version fails with a typed error.",
+        "A Markdown anchor on a PDF version (and the reverse) is rejected.",
+        "No public function updates `source_version_id` or anchor of an existing citation (checked by review and a test that the row is unchanged after every API call).",
+        "Tests whose names contain `citation_store` cover create, read and rejections."
+      ],
+      "scope_paths": [
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/src/citation/**",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-store citation_store",
+      "expected_deliverable": "Merged PR: Save citations bound to one exact source version.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-07",
+        "Q1-16"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-18",
+      "milestone": "Q1",
+      "wave": "W4",
+      "epic": "LQ-05",
+      "size": "M",
+      "title": "Reopen a Markdown citation with its surrounding text",
+      "objective": "When a researcher clicks a citation they should see the exact cited words and enough around them to judge the context. This resolver returns the cited span and a bounded amount of neighbouring text from the original Markdown.",
+      "work": [
+        "Add `resolve(citation_id)` for Markdown versions in `crates/lore-store/src/citation/`, returning the target text, its byte and line span, and up to N lines before and after (N configurable, default 3).",
+        "Read text only from the version's blob, never from a newer version."
+      ],
+      "acceptance_criteria": [
+        "Resolving a citation to a section's first, middle and last lines returns the exact target text with correct context at document edges.",
+        "Context never crosses past the start or end of the document.",
+        "Tests whose names contain `resolve_markdown` cover first, middle and last anchors."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/citation/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store resolve_markdown",
+      "expected_deliverable": "Merged PR: Reopen a Markdown citation with its surrounding text.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-09",
+        "Q1-17"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-19",
+      "milestone": "Q1",
+      "wave": "W4",
+      "epic": "LQ-05",
+      "size": "M",
+      "title": "Reopen a PDF citation on its page with neighbouring text",
+      "objective": "PDF citations should open on the right page with the cited passage marked. This resolver returns the page, the cited range and nearby text, ready for the viewer to highlight.",
+      "work": [
+        "Extend `resolve(citation_id)` to PDF versions: return page number, cited text range (or the whole page when no range is set) and bounded text before and after on the same page.",
+        "Return a typed error when the page has no text layer."
+      ],
+      "acceptance_criteria": [
+        "Resolving a citation on page 2 of a generated three-page PDF returns page 2 text and the exact range.",
+        "A citation without a range resolves to the whole page.",
+        "A citation on a page with no text layer returns `NoTextLayer`, not empty text.",
+        "Tests whose names contain `resolve_pdf` cover these cases."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/citation/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store resolve_pdf",
+      "expected_deliverable": "Merged PR: Reopen a PDF citation on its page with neighbouring text.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-14",
+        "Q1-17"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-20",
+      "milestone": "Q1",
+      "wave": "W4",
+      "epic": "LQ-05",
+      "size": "M",
+      "title": "Explain why a citation cannot be reopened, and never guess",
+      "objective": "Files go missing and get damaged. When a citation cannot be reopened, the researcher must see the precise reason, and Lore Commons must never quietly point the citation somewhere else.",
+      "work": [
+        "Return an `Unresolved { reason }` result with reasons `missing_blob`, `blob_corrupt`, `span_out_of_bounds` and `version_missing`.",
+        "Never search other versions or fuzzy-match text to rescue a citation.",
+        "Add an invariant test: after any failed resolve, the citation row is byte-identical to before."
+      ],
+      "acceptance_criteria": [
+        "Deleting a blob makes its citations resolve to `missing_blob`.",
+        "Altering a blob's bytes makes them resolve to `blob_corrupt`.",
+        "A span past the end of the text resolves to `span_out_of_bounds`.",
+        "Tests whose names contain `citation_unresolved` cover every reason and the unchanged-row invariant."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/citation/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store citation_unresolved",
+      "expected_deliverable": "Merged PR: Explain why a citation cannot be reopened, and never guess.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-18",
+        "Q1-19"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-21",
+      "milestone": "Q1",
+      "wave": "W5",
+      "epic": "LQ-06",
+      "size": "M",
+      "title": "Save notes with identities that survive edits and renames",
+      "objective": "A researcher's notes are the heart of their work and the authority over everything derived from them. Notes get a stable identity at creation that edits and renames never change.",
+      "work": [
+        "Add a `notes` table (note_id, title, Markdown body, created_at, updated_at) and `crates/lore-store/src/note/` with create, update body, rename and get.",
+        "Generate `NoteId` values at creation and never reuse them.",
+        "Store the body exactly as given, byte for byte."
+      ],
+      "acceptance_criteria": [
+        "Renaming a note keeps its `note_id`.",
+        "Editing a body stores exactly the new bytes, and reading returns them unchanged (including trailing whitespace).",
+        "Notes survive closing and reopening the workspace.",
+        "Tests whose names contain `note_store` cover create, edit, rename and reopen."
+      ],
+      "scope_paths": [
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/src/note/**",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-store note_store",
+      "expected_deliverable": "Merged PR: Save notes with identities that survive edits and renames.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-02"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-22",
+      "milestone": "Q1",
+      "wave": "W5",
+      "epic": "LQ-06",
+      "size": "S",
+      "title": "Define how notes write citations and links to other notes",
+      "objective": "People need a simple, readable way to cite evidence and link notes inside plain Markdown. This quest fixes that syntax and a parser for it, so notes stay ordinary text files a person can read anywhere.",
+      "work": [
+        "Specify two tokens in `docs/note-syntax.md`: a citation token (for example `[@cite:<citation_id>]`) and a note link (for example `[[note:<note_id>|label]]`), with escaping rules.",
+        "Implement a parser in `crates/lore-core/src/note/` that returns every token with its byte span and ignores tokens inside code blocks and inline code."
+      ],
+      "acceptance_criteria": [
+        "The parser finds both token kinds with exact byte spans.",
+        "Tokens inside fenced code, indented code and inline code are ignored.",
+        "Malformed tokens are reported as plain text, never as links.",
+        "Tests whose names contain `note_tokens` cover these cases."
+      ],
+      "scope_paths": [
+        "crates/lore-core/src/note/**",
+        "crates/lore-core/tests/**",
+        "docs/note-syntax.md",
+        "crates/lore-core/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-core note_tokens",
+      "expected_deliverable": "Merged PR: Define how notes write citations and links to other notes.",
+      "difficulty": "easy",
+      "depends_on": [
+        "LQ-01"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-23",
+      "milestone": "Q1",
+      "wave": "W5",
+      "epic": "LQ-06",
+      "size": "M",
+      "title": "Save each note's citations and links when the note is saved",
+      "objective": "Lore Commons must know exactly which evidence each note relies on. Saving a note records its citations and note links in the same transaction, and touches nothing else in the text.",
+      "work": [
+        "Add a `note_refs` table (note_id, kind, target id, byte span) and update it inside the same transaction as the note body.",
+        "Reject a save whose citation token names a citation that does not exist, with the token's position in the error.",
+        "Never rewrite the note body to fix or normalise tokens."
+      ],
+      "acceptance_criteria": [
+        "Saving a note with two citations and one link stores exactly three refs with correct spans.",
+        "Saving again after removing one citation leaves two refs.",
+        "A save naming an unknown citation fails, and both the body and refs stay as they were.",
+        "Tests whose names contain `note_links` cover these cases."
+      ],
+      "scope_paths": [
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/src/note/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store note_links",
+      "expected_deliverable": "Merged PR: Save each note's citations and links when the note is saved.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-21",
+        "Q1-22",
+        "Q1-17"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-24",
+      "milestone": "Q1",
+      "wave": "W5",
+      "epic": "LQ-06",
+      "size": "S",
+      "title": "Rebuild backlinks for sources and notes from saved links",
+      "objective": "Researchers ask 'which notes rely on this document?' Backlinks answer that, and because they are derived only from saved notes, they can be deleted and rebuilt identically at any time.",
+      "work": [
+        "Add a `backlinks` projection table filled from `note_refs` and citations: source version to citing notes, and note to linking notes.",
+        "Add `rebuild_backlinks()` that drops and refills it, and keep it current on note save."
+      ],
+      "acceptance_criteria": [
+        "Backlinks for a source list every note that cites any of its versions.",
+        "Dropping the table and calling `rebuild_backlinks()` yields identical rows (compared in the test).",
+        "Tests whose names contain `backlinks` cover both directions and the rebuild."
+      ],
+      "scope_paths": [
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/src/note/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store backlinks",
+      "expected_deliverable": "Merged PR: Rebuild backlinks for sources and notes from saved links.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-23"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-25",
+      "milestone": "Q1",
+      "wave": "W6",
+      "epic": "LQ-07",
+      "size": "M",
+      "title": "Index source passages for local full-text search",
+      "objective": "Researchers remember a phrase, not a file name. This quest indexes Markdown sections and PDF pages with SQLite's built-in full-text search, entirely on their own machine.",
+      "work": [
+        "Add an FTS5 table for source passages (version id, passage kind, anchor JSON, text) and fill it during Markdown and PDF import in the same transaction.",
+        "Index only versions whose passages have text; skip pages with no text layer."
+      ],
+      "acceptance_criteria": [
+        "After importing a Markdown file and a PDF, a match query finds a phrase from each.",
+        "A page with no text layer produces no index row.",
+        "Tests whose names contain `search_index` cover both media types."
+      ],
+      "scope_paths": [
+        "crates/lore-store/migrations/**",
+        "crates/lore-store/src/search/**",
+        "crates/lore-store/src/import/**",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-store search_index",
+      "expected_deliverable": "Merged PR: Index source passages for local full-text search.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-09",
+        "Q1-14"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-26",
+      "milestone": "Q1",
+      "wave": "W6",
+      "epic": "LQ-07",
+      "size": "M",
+      "title": "Keep the search index current as notes and sources change",
+      "objective": "Search must never show words that are no longer in a note. Notes are indexed when saved, and the index changes in the same transaction as the note, so stale text cannot appear.",
+      "work": [
+        "Add notes to the FTS5 index on create, edit and rename, inside the note-save transaction.",
+        "When a source gets a new version, keep old-version passages searchable but mark them as older versions."
+      ],
+      "acceptance_criteria": [
+        "Searching for a word removed from a note returns nothing after the save.",
+        "A failed note save leaves the index exactly as before.",
+        "Passages of an older source version come back flagged as not the latest version.",
+        "Tests whose names contain `search_refresh` cover these cases."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/search/**",
+        "crates/lore-store/src/note/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store search_refresh",
+      "expected_deliverable": "Merged PR: Keep the search index current as notes and sources change.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-25",
+        "Q1-21"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-27",
+      "milestone": "Q1",
+      "wave": "W6",
+      "epic": "LQ-07",
+      "size": "M",
+      "title": "Search sources and notes with clearly labelled results",
+      "objective": "A researcher types a phrase and sees where it appears, with each result saying whether it is from a source or from their own note, and a way to jump straight there.",
+      "work": [
+        "Add `search(query, limit)` returning results with origin (`source` or `note`), snippet, rank, and the anchor or note id to open.",
+        "Treat user input as plain words: escape FTS5 syntax so quotes, dashes and asterisks never cause errors."
+      ],
+      "acceptance_criteria": [
+        "Each result carries an origin label and a target to open.",
+        "Queries containing `\"`, `-`, `*` and `NEAR` return results or an empty list, never an error.",
+        "Searching works with the network disabled (no network code is reachable from search).",
+        "Tests whose names contain `search_query` cover these cases."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/search/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store search_query",
+      "expected_deliverable": "Merged PR: Search sources and notes with clearly labelled results.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-26"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-28",
+      "milestone": "Q1",
+      "wave": "W6",
+      "epic": "LQ-07",
+      "size": "S",
+      "title": "Rebuild every derived index from the researcher's own data",
+      "objective": "Indexes are conveniences, not truth. One rebuild call drops search and backlink data and regenerates it from sources and notes, so any index damage is fixable in seconds.",
+      "work": [
+        "Add `Workspace::rebuild_projections()` that drops and refills the FTS5 tables and backlinks in one transaction."
+      ],
+      "acceptance_criteria": [
+        "Search results and backlinks are identical before and after a rebuild (compared in the test).",
+        "Rebuilding after deleting the FTS5 table restores search.",
+        "Tests whose names contain `rebuild_projections` cover both cases."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/search/**",
+        "crates/lore-store/src/workspace.rs",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store rebuild_projections",
+      "expected_deliverable": "Merged PR: Rebuild every derived index from the researcher's own data.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-27",
+        "Q1-24"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-29",
+      "milestone": "Q1",
+      "wave": "W7",
+      "epic": "LQ-08",
+      "size": "S",
+      "title": "Write the first version of the portable bundle format",
+      "objective": "A workspace should travel as one file that anyone can check. This quest writes the bundle specification and its manifest types, so exporters and verifiers in any language can agree on it.",
+      "work": [
+        "Write `docs/lorebundle-v0.md`: archive layout, manifest fields (format version, created_at, per-file SHA-256, embedded or metadata-only flag per source version, record counts) and the rule that bundling grants no redistribution rights.",
+        "Add manifest types with serde in `crates/lore-core/src/bundle/` and a validator for required fields and safe relative paths."
+      ],
+      "acceptance_criteria": [
+        "The spec lists every manifest field with type and meaning.",
+        "Manifest paths containing `..`, absolute paths or backslashes are rejected by the validator.",
+        "Tests whose names contain `bundle_manifest` cover a valid manifest and each rejection."
+      ],
+      "scope_paths": [
+        "crates/lore-core/src/bundle/**",
+        "crates/lore-core/tests/**",
+        "docs/lorebundle-v0.md",
+        "crates/lore-core/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-core bundle_manifest",
+      "expected_deliverable": "Merged PR: Write the first version of the portable bundle format.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-16"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-30",
+      "milestone": "Q1",
+      "wave": "W7",
+      "epic": "LQ-08",
+      "size": "M",
+      "title": "Export a workspace to one .lorebundle file",
+      "objective": "Researchers can hand their whole body of work, with sources, notes and citations, to an editor or a colleague as one file that proves its own integrity.",
+      "work": [
+        "Add `export_bundle(workspace, out_path, include_sources: bool)` in `crates/lore-store/src/bundle/` writing a ZIP archive with the manifest, records as JSON lines and, when requested, the source blobs.",
+        "Add the archive crate with an exact version; write the archive to a temporary file and rename it when complete."
+      ],
+      "acceptance_criteria": [
+        "An exported bundle lists a SHA-256 for every file inside, and the test recomputes and matches them.",
+        "With `include_sources` false, source versions are flagged metadata-only and no blobs are included.",
+        "The manifest carries the redistribution notice from the spec.",
+        "Tests whose names contain `bundle_export` cover both modes."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/bundle/**",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs",
+        "crates/lore-store/Cargo.toml",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "test_command": "cargo test -p lore-store bundle_export",
+      "expected_deliverable": "Merged PR: Export a workspace to one .lorebundle file.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-29",
+        "Q1-23",
+        "Q1-07"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-31",
+      "milestone": "Q1",
+      "wave": "W7",
+      "epic": "LQ-08",
+      "size": "M",
+      "title": "Reopen a bundle safely, refusing tampered or unsafe archives",
+      "objective": "Opening a bundle from someone else must never damage the researcher's machine or existing work. Every check runs before anything is written, and indexes are rebuilt from the imported data.",
+      "work": [
+        "Add `import_bundle(bundle_path, target_dir)` that validates the manifest, every checksum, paths and format version before writing anything.",
+        "Import into a new folder only; refuse a non-empty target.",
+        "Rebuild projections after import."
+      ],
+      "acceptance_criteria": [
+        "A round-trip export and import preserves every id, citation anchor and unresolved state.",
+        "A bundle with one altered byte, a path-traversal entry or an unknown format version is rejected and the target folder stays empty.",
+        "Search and backlinks work in the reopened workspace.",
+        "Tests whose names contain `bundle_import` cover these cases."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/bundle/**",
+        "crates/lore-store/tests/**"
+      ],
+      "test_command": "cargo test -p lore-store bundle_import",
+      "expected_deliverable": "Merged PR: Reopen a bundle safely, refusing tampered or unsafe archives.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-30",
+        "Q1-28"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-32",
+      "milestone": "Q1",
+      "wave": "W7",
+      "epic": "LQ-09",
+      "size": "M",
+      "title": "Report the health of every citation without changing anything",
+      "objective": "Before publishing, a researcher needs to know which claims still stand on their evidence. The health report checks every citation and sorts it as current, pinned to an older version, missing its source, or unresolved, and it never edits a note.",
+      "work": [
+        "Add `citation_health(workspace)` in `crates/lore-store/src/health/` returning, per citation, one of `current`, `version_bound`, `missing_source`, `unresolved`, plus a diagnostic and the notes that use it.",
+        "Open the database read-only for the check."
+      ],
+      "acceptance_criteria": [
+        "A citation on the latest version is `current`; on an older version, `version_bound`; on a deleted blob, `missing_source`; on a bad span, `unresolved`.",
+        "The report contains only those four statuses and diagnostics, never a statement that a source supports or proves a note.",
+        "The database file is byte-identical before and after a check.",
+        "Tests whose names contain `citation_health` cover all four statuses and the unchanged-file check."
+      ],
+      "scope_paths": [
+        "crates/lore-store/src/health/**",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/src/lib.rs"
+      ],
+      "test_command": "cargo test -p lore-store citation_health",
+      "expected_deliverable": "Merged PR: Report the health of every citation without changing anything.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-20",
+        "Q1-23"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-33",
+      "milestone": "Q1",
+      "wave": "W7",
+      "epic": "LQ-09",
+      "size": "M",
+      "title": "Ship a small sample research packet that walks through everything offline",
+      "objective": "New users and reviewers learn fastest from a real example. A short, original sample investigation (notes plus a generated PDF and Markdown sources) runs through import, citation, health check and bundle export on any machine.",
+      "work": [
+        "Write an original short dossier under `samples/research-packet/`: two Markdown sources, the plain text of one PDF source, and three notes; dedicate everything to CC0 in its README.",
+        "Add `crates/lore-store/examples/make_sample_pdf.rs` that turns the PDF source text into `report.pdf` with the PDF library already in use, so no binary file is committed.",
+        "Write a walkthrough README with the exact steps.",
+        "Add an integration test that runs the packet through import, citations, health and a bundle round-trip."
+      ],
+      "acceptance_criteria": [
+        "The packet contains only original CC0 material and says so in its README.",
+        "The integration test, whose name contains `sample_packet`, passes offline.",
+        "The walkthrough steps match what the test does."
+      ],
+      "scope_paths": [
+        "samples/research-packet/**",
+        "crates/lore-store/tests/**",
+        "crates/lore-store/examples/**"
+      ],
+      "test_command": "cargo test -p lore-store sample_packet",
+      "expected_deliverable": "Merged PR: Ship a small sample research packet that walks through everything offline.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-31",
+        "Q1-32"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-34",
+      "milestone": "Q1",
+      "wave": "W8",
+      "epic": "LQ-10",
+      "size": "M",
+      "title": "Connect the desktop window to the Rust engine",
+      "objective": "The desktop app needs a bridge to the engine that does the real work. This quest adds the Tauri host and its first commands, so the window can open a workspace and import files through tested Rust code.",
+      "work": [
+        "Add the Tauri 2 host crate in `apps/desktop/src-tauri/` (`Cargo.toml`, `src/main.rs`, `src/commands.rs`, `build.rs`, capabilities) as a workspace member named `lore-desktop`.",
+        "Expose `open_workspace`, `create_workspace`, `import_file` and `list_sources` commands that call `lore-store`; keep the command logic in plain functions with unit tests.",
+        "Disable every Tauri plugin that reaches the network; allow only the dialog and filesystem scopes the commands need.",
+        "Keep the command logic testable without the built frontend; if `tauri::generate_context!` needs `apps/desktop/dist`, make the CI `rust` job build the frontend before testing.",
+        "Install the Linux system libraries Tauri needs in the CI `rust` job."
+      ],
+      "acceptance_criteria": [
+        "`cargo test -p lore-desktop` runs the command tests and passes in CI.",
+        "The capability file grants no network permission (checked by a test that reads it).",
+        "`cargo test --workspace --locked` still passes in CI."
+      ],
+      "scope_paths": [
+        "apps/desktop/src-tauri/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        ".github/workflows/ci.yml"
+      ],
+      "test_command": "cargo test -p lore-desktop",
+      "expected_deliverable": "Merged PR: Connect the desktop window to the Rust engine.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-09",
+        "Q1-14"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-35",
+      "milestone": "Q1",
+      "wave": "W8",
+      "epic": "LQ-10",
+      "size": "M",
+      "title": "Show the workspace library with clear warnings for limited files",
+      "objective": "The first screen a researcher sees lists their sources, and any file that could not be fully read carries a visible, readable warning.",
+      "work": [
+        "Build the workspace picker and library screen in `apps/desktop/src/`: open or create a workspace, import files, list sources with versions and limitation banners.",
+        "Call the engine through a small typed client module that tests can replace with a fake.",
+        "Every control is reachable and usable with the keyboard alone."
+      ],
+      "acceptance_criteria": [
+        "UI tests open a workspace, import a file and see it listed, using only the keyboard.",
+        "A limited source shows a banner naming its limitation reason.",
+        "axe reports no violations on the screen, and tests pass with network and console guards on."
+      ],
+      "scope_paths": [
+        "apps/desktop/src/**",
+        "apps/desktop/tests/**",
+        "apps/desktop/package.json",
+        "apps/desktop/pnpm-lock.yaml"
+      ],
+      "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test",
+      "expected_deliverable": "Merged PR: Show the workspace library with clear warnings for limited files.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-34",
+        "Q1-06"
+      ],
+      "labels": [
+        "quest",
+        "accessibility"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-36",
+      "milestone": "Q1",
+      "wave": "W8",
+      "epic": "LQ-10",
+      "size": "M",
+      "title": "Read a source and see the cited passage highlighted in context",
+      "objective": "Clicking a citation should land the researcher on the exact passage with its surroundings visible. This quest builds the reader for Markdown and PDF, with a pinned local copy of PDF.js and no network.",
+      "work": [
+        "Add a resolve command to the Tauri host, and a reader view that shows Markdown sections and PDF pages.",
+        "Bundle PDF.js locally with an exact version and its worker; never load it from a CDN.",
+        "Highlight the resolved span and scroll to it; show the unresolved reason instead when resolving fails."
+      ],
+      "acceptance_criteria": [
+        "UI tests open a citation and find the highlighted text and its neighbouring lines.",
+        "An unresolved citation shows its reason and no highlight.",
+        "Tests pass with network and console guards on, and the build output contains the PDF.js worker."
+      ],
+      "scope_paths": [
+        "apps/desktop/src/**",
+        "apps/desktop/src-tauri/src/**",
+        "apps/desktop/tests/**",
+        "apps/desktop/package.json",
+        "apps/desktop/pnpm-lock.yaml",
+        "apps/desktop/vite.config.ts"
+      ],
+      "test_command": "pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test && cargo test -p lore-desktop",
+      "expected_deliverable": "Merged PR: Read a source and see the cited passage highlighted in context.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-35",
+        "Q1-18",
+        "Q1-19"
+      ],
+      "labels": [
+        "quest",
+        "accessibility"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-37",
+      "milestone": "Q1",
+      "wave": "W8",
+      "epic": "LQ-10",
+      "size": "M",
+      "title": "Write notes and cite a selected passage with the keyboard",
+      "objective": "This is the daily act of research: select a passage, cite it in a note, keep writing. The note editor inserts a citation for the selected passage without touching any other text.",
+      "work": [
+        "Add note commands to the Tauri host and a note editor pane in the app.",
+        "Selecting text in the reader and pressing a documented shortcut creates a citation and inserts its token at the cursor.",
+        "Saving shows errors from the engine (such as an unknown citation) next to the editor."
+      ],
+      "acceptance_criteria": [
+        "A UI test selects a passage, cites it with the keyboard and saves; the saved body equals the original text plus exactly one token.",
+        "Renaming a note in the UI keeps its links working.",
+        "Tests pass with network and console guards on, and axe reports no violations."
+      ],
+      "scope_paths": [
+        "apps/desktop/src/**",
+        "apps/desktop/src-tauri/src/**",
+        "apps/desktop/tests/**"
+      ],
+      "test_command": "pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test && cargo test -p lore-desktop",
+      "expected_deliverable": "Merged PR: Write notes and cite a selected passage with the keyboard.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-36",
+        "Q1-23"
+      ],
+      "labels": [
+        "quest",
+        "accessibility"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-38",
+      "milestone": "Q1",
+      "wave": "W8",
+      "epic": "LQ-10",
+      "size": "M",
+      "title": "Search and citation health in the desktop app",
+      "objective": "Researchers can search everything from one box and open a health panel that shows which citations need attention, without the panel ever editing their notes.",
+      "work": [
+        "Add search and health commands to the Tauri host, a search panel with origin labels that opens results, and a health panel grouped by status.",
+        "The health panel is read-only: it offers navigation, never edits."
+      ],
+      "acceptance_criteria": [
+        "A UI test searches a phrase and opens a source result and a note result.",
+        "The health panel lists citations under the four statuses with their diagnostics.",
+        "Tests pass with network and console guards on, and axe reports no violations."
+      ],
+      "scope_paths": [
+        "apps/desktop/src/**",
+        "apps/desktop/src-tauri/src/**",
+        "apps/desktop/tests/**"
+      ],
+      "test_command": "pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test && cargo test -p lore-desktop",
+      "expected_deliverable": "Merged PR: Search and citation health in the desktop app.",
+      "difficulty": "medium",
+      "depends_on": [
+        "Q1-37",
+        "Q1-27",
+        "Q1-32"
+      ],
+      "labels": [
+        "quest",
+        "accessibility"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-39",
+      "milestone": "Q1",
+      "wave": "W8",
+      "epic": "LQ-10",
+      "size": "S",
+      "title": "Export and reopen bundles from the desktop app",
+      "objective": "Sharing a workspace becomes one menu action, and opening a bundle from someone else shows exactly why it was refused when it is not safe.",
+      "work": [
+        "Add export and import commands to the Tauri host and menu actions with file dialogs.",
+        "Show the engine's rejection reason when a bundle is refused."
+      ],
+      "acceptance_criteria": [
+        "A UI test exports a bundle and reopens it into a new folder (engine faked where the file dialog cannot run).",
+        "A refused bundle shows its reason, and the target folder stays empty.",
+        "Tests pass with network and console guards on."
+      ],
+      "scope_paths": [
+        "apps/desktop/src/**",
+        "apps/desktop/src-tauri/src/**",
+        "apps/desktop/tests/**"
+      ],
+      "test_command": "pnpm --dir apps/desktop run typecheck && pnpm --dir apps/desktop run test && cargo test -p lore-desktop",
+      "expected_deliverable": "Merged PR: Export and reopen bundles from the desktop app.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-38",
+        "Q1-31"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "Q1-40",
+      "milestone": "Q1",
+      "wave": "W8",
+      "epic": "LQ-10",
+      "size": "S",
+      "title": "Prove the full v0.1 loop end to end and write the release checklist",
+      "objective": "Before calling the first release ready, one test and one written walkthrough must show the whole loop working on a clean machine, offline, keyboard only.",
+      "work": [
+        "Add a UI test that runs the sample research packet through the desktop flow: open, import, cite, write, search, health, export, reopen.",
+        "Write `docs/v0.1-checklist.md` with the manual keyboard walkthrough and the release criteria from the roadmap.",
+        "Link the checklist from the README."
+      ],
+      "acceptance_criteria": [
+        "The end-to-end UI test passes with network and console guards on.",
+        "The checklist covers every point of the v0.1 proof bar in the roadmap.",
+        "`python3 scripts/check_docs.py` passes."
+      ],
+      "scope_paths": [
+        "apps/desktop/tests/**",
+        "docs/v0.1-checklist.md",
+        "README.md"
+      ],
+      "test_command": "pnpm --dir apps/desktop run test && python3 scripts/check_docs.py",
+      "expected_deliverable": "Merged PR: Prove the full v0.1 loop end to end and write the release checklist.",
+      "difficulty": "easy",
+      "depends_on": [
+        "Q1-39",
+        "Q1-33"
+      ],
+      "labels": [
+        "quest",
+        "accessibility"
+      ],
+      "status": "open"
     }
-  ]
+  ],
+  "first_quarter": {
+    "note": "Months 1-3 are planned as small quests (Q1-01..Q1-40) grouped into waves of one to two weeks. Roadmap quests LQ-02..LQ-10 stay as overviews; their work is split into the Q1 quests listed in each one's split_into field. Published quests cannot be edited; clarifications and corrections from review are listed in PROGRESS.md under 'Notes for the published first-quarter quests' and take precedence over these entries.",
+    "waves": [
+      {
+        "id": "W1",
+        "name": "Weeks 1-2: A workspace that survives a crash",
+        "outcome": "A researcher's workspace folder can be created, closed and reopened, and its database and stored files stay intact even if the app is killed mid-write.",
+        "quests": [
+          "Q1-01",
+          "Q1-02",
+          "Q1-03",
+          "Q1-04",
+          "Q1-05",
+          "Q1-06"
+        ]
+      },
+      {
+        "id": "W2",
+        "name": "Weeks 3-4: Markdown sources come in exactly as written",
+        "outcome": "Importing a Markdown file keeps its exact bytes as a fingerprinted version, records its headings with exact positions, and reports clearly when a file cannot be read.",
+        "quests": [
+          "Q1-07",
+          "Q1-08",
+          "Q1-09",
+          "Q1-10",
+          "Q1-11"
+        ]
+      },
+      {
+        "id": "W3",
+        "name": "Weeks 5-6: PDFs come in with honest warnings",
+        "outcome": "Text PDFs keep their page-by-page text, and encrypted, scanned or broken PDFs say exactly what could not be read instead of pretending.",
+        "quests": [
+          "Q1-12",
+          "Q1-13",
+          "Q1-14",
+          "Q1-15"
+        ]
+      },
+      {
+        "id": "W4",
+        "name": "Weeks 7-8: A citation always points at one exact passage",
+        "outcome": "A citation is pinned to one exact passage in one exact version of a source, reopens it with its neighbouring text, and says precisely why when it cannot.",
+        "quests": [
+          "Q1-16",
+          "Q1-17",
+          "Q1-18",
+          "Q1-19",
+          "Q1-20"
+        ]
+      },
+      {
+        "id": "W5",
+        "name": "Week 9: Notes link to evidence and to each other",
+        "outcome": "Notes keep the same identity through edits and renames, their citations and links are saved explicitly, and backlinks can always be rebuilt from the notes.",
+        "quests": [
+          "Q1-21",
+          "Q1-22",
+          "Q1-23",
+          "Q1-24"
+        ]
+      },
+      {
+        "id": "W6",
+        "name": "Week 10: Find anything, offline",
+        "outcome": "One local search box finds passages in sources and notes, labels which is which, and never shows text that has since changed.",
+        "quests": [
+          "Q1-25",
+          "Q1-26",
+          "Q1-27",
+          "Q1-28"
+        ]
+      },
+      {
+        "id": "W7",
+        "name": "Week 11: A workspace you can hand to someone",
+        "outcome": "A whole workspace exports to one checkable bundle file that reopens safely elsewhere, and a health report shows which citations still hold.",
+        "quests": [
+          "Q1-29",
+          "Q1-30",
+          "Q1-31",
+          "Q1-32",
+          "Q1-33"
+        ]
+      },
+      {
+        "id": "W8",
+        "name": "Weeks 12-13: The desktop app does the whole loop",
+        "outcome": "A researcher can do the full loop in the desktop app with the keyboard alone: open a workspace, import, read, cite, write, search, check and export.",
+        "quests": [
+          "Q1-34",
+          "Q1-35",
+          "Q1-36",
+          "Q1-37",
+          "Q1-38",
+          "Q1-39",
+          "Q1-40"
+        ]
+      }
+    ]
+  }
 }
