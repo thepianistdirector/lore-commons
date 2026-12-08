@@ -1,119 +1,111 @@
-> Historical initial outline. The expanded 10-wave, 36-task plan is being reviewed on [Tanduna](https://tanduna.com/projects/lore-commons/roadmap). These original task identities are retained for history; they are not a claim of approved or completed work.
+# Lore Commons Roadmap
 
-# Lore Commons roadmap
+Lore Commons is being built from zero to **end epistemic rot in serious research**. Every item below is ordered by technical dependency and quarterly product outcome — nothing is marked complete until its acceptance criteria are merged and verified on `main`.
 
-This is a proposed plan for a project starting from zero. Every item below is unimplemented. The order expresses dependencies, not dates or delivery promises. No token or developer-time estimates are configured.
+## 12-month north star
 
-## Before implementation
+### What changes for users
 
-- Confirm the first implementation approach and repository structure in a GitHub issue.
-- Convert the selected task into a bounded issue with affected paths, validation commands, and review evidence.
-- Preserve the dependency order unless a maintainer records a reason to change it.
-- Keep task state honest: documentation alone does not complete an implementation task.
+Today, serious research breaks the moment you start writing notes. Investigative journalists, legal analysts, scientists, policy researchers, and engineers read hundreds of PDFs, filings, contracts, and technical specs — then summarize them in note tools or AI chats where **every claim detaches from its source the instant it is typed**. Months later, a document is revised, an editor or opposing counsel challenges a quote, a cloud vendor dies, or a model hallucinates a footnote — and nobody can prove which exact version of which document supported the sentence.
 
-## Wave 1: Sources that stay findable
+**With Lore Commons, every claim in a researcher's body of work is verifiable like compiled code.** One click on any citation reopens the exact highlighted passage inside the immutable source version that produced it — offline, on your own hardware, five years later. Running `lore verify` on a workspace or portable `.lorebundle` dossier checks every citation anchor and SHA-256 source digest deterministically and tells you — honestly, without ever rewriting your prose — which claims are verified, which pin an older version, and which evidence went missing.
 
-**Outcome:** Imported PDF and Markdown sources receive durable identities and citations that reopen exact context.
+### The 12-month target
 
-### LC-01 — Create the local source library
+By Month 12, Lore Commons becomes the **`AGPL-3.0-only` open-source gold standard for verifiable local-first research**: a fast desktop workbench (**Tauri 2 + Rust/SQLite + React/TypeScript/Vite**), a headless verification CLI (`lore verify`), and an open `.lorebundle` dossier format capable of managing **10,000+ documents and 50,000+ notes** completely offline with sub-100ms search, side-by-side source-version diffing, evidence graphs, signed auditable dossier exports, and an opt-in local AI suggestion tray where every proposed claim must pass mechanical anchor verification before a human can accept it (`owner: 2026-12-08-lore-commons-lore-commons-north-star-1bdf7f`, `owner: 2026-12-08-lore-commons-lore-commons-ambition-directiv-0eb448`).
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** No preceding task in this draft plan; repository setup and maintainer scoping still come first.  
-**Goal:** Import bounded PDF and Markdown documents into a local workspace with durable source identity, visible metadata, and extraction status.
+### What must be true to hit this
 
-**Acceptance criteria**
+1. **One deterministic Rust engine (`lore-core` + `lore-store`)** powers both the Tauri desktop app and the headless `lore` CLI — zero duplicated domain logic, zero hidden state.
+2. **Compiler-grade evidence invariants from Day 1:** immutable SHA-256 blobs, strict version-bound typed anchors, transactional SQLite migrations, and hostility-tested bundle verification (corrupt, truncated, mutated, and path-traversal fixtures).
+3. **Performance and accessibility are gated continuously:** large-corpus search/indexing benchmarks and keyboard-first WCAG 2.1 AA flows land with the features, not at Month 11.
+4. **Small, high-leverage quests (`LQ-01`..`LQ-12` and beyond)** let outside contributors ship reviewable vertical slices without fighting framework sprawl.
 
-- [ ] Each imported source keeps its original filename, media type, source identity, and import time.
-- [ ] PDF pages and Markdown headings remain distinguishable in extracted content.
-- [ ] Unsupported or partially readable documents show an exact limitation and never appear fully imported.
-- [ ] Re-importing an unchanged source does not create a second indistinguishable source record.
+## First users and contributors
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+- **First users:** Independent researchers, investigative journalists, legal/policy/technical analysts, and practitioners whose reputation depends on notes that survive hostile fact-checking without cloud or vendor lock-in.
+- **First contributors:** Rust systems engineers, TypeScript/React/PDF.js builders, accessibility/QA testers, and authors of lawful public-domain/CC0 sample investigative dossiers (`owner: 2026-12-08-lore-commons-lore-commons-first-audience-37ab93`).
 
-### LC-02 — Make citations reopen exact context
+## First release (v0.1) proof bar
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** LC-01  
-**Goal:** Define citation anchors for PDF pages and text regions plus Markdown headings and text spans, then reopen them in a source viewer.
+Before calling `v0.1` ready (end of Q1), one person on a local machine with zero accounts, servers, telemetry, or AI models must be able to (`owner: 2026-12-08-lore-commons-lore-commons-v01-proof-d52741`):
 
-**Acceptance criteria**
+1. Create or open a local workspace directory persisted in SQLite with SHA-256 immutable source blobs.
+2. Import lawful PDF and Markdown sources, preserving original bytes, version identity, and explicit limitation banners for encrypted, scanned-only, or malformed files.
+3. Write Markdown notes with stable IDs and insert typed citations that reopen the exact source context (PDF page/text range or Markdown heading/span) with adjacent passages visible.
+4. Inspect a read-only citation-health report flagging `current`, `version_bound`, `missing_source`, and `unresolved` citations without rewriting a single character of user prose.
+5. Search across all sources and notes locally via SQLite FTS5 with explicit `source` vs `note` origin labels and zero stale-index results.
+6. Export a versioned `.lorebundle` archive and reopen it cleanly on another machine, rebuilding all derived indexes automatically.
 
-- [ ] A citation identifies one source version and the smallest supported page, heading, or text-span context.
-- [ ] Opening a citation highlights or focuses the cited context without hiding adjacent source material.
-- [ ] Changed or missing sources produce a visible unresolved citation rather than redirecting to a guess.
-- [ ] Citation labels remain readable and keyboard reachable in notes and search results.
+## Out of scope
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+Explicitly excluded for Year 1 so the local evidence engine reaches uncompromising reliability (`owner: 2026-12-08-lore-commons-lore-commons-out-of-scope-a32a13`):
 
-## Wave 2: Notes that remain grounded
+- Cloud accounts, hosted sync servers, or telemetry.
+- Real-time collaborative editing.
+- Web scraping or live browser clippers.
+- Heavy OCR pipelines for scanned-only PDFs (scanned-only files must surface an explicit limitation state instead).
+- Any AI agent or background automation that edits user notes, alters citations, or fabricates evidence claims.
 
-**Outcome:** Researchers can write connected notes and find relevant source and note passages locally.
+## Milestones
 
-### LC-03 — Build source-linked notes and backlinks
+### Q1 (Months 1–3) — `v0.1`: The Unbreakable Local Workbench
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** LC-02  
-**Goal:** Create a Markdown note editor that inserts citations from selected source context and shows which notes cite a source or another note.
+**What a user can do:** Run Lore Commons offline on macOS, Linux, or Windows; ingest PDF and Markdown sources with immutable per-version identity; write connected Markdown notes with one-click exact-passage citations; inspect citation health; search locally via SQLite FTS5; and export/reopen a portable `.lorebundle` workspace with a bundled CC0 sample research dossier.
 
-**Acceptance criteria**
+**Observable outcomes:**
+- Buildable Rust workspace (`crates/lore-core`, `crates/lore-store`) + Tauri 2 / React / TypeScript / Vite desktop app (`apps/desktop`) verified in CI.
+- Transactional SQLite storage with versioned migrations, content-addressed immutable blobs, and crash/interruption recovery tests.
+- Bounded Markdown and PDF importers with explicit partial/unsupported limitation states.
+- Typed citation anchor engine, authoritative note + derived backlink projection, offline FTS5 search, versioned `.lorebundle` export/reopen, citation-health inspector, lawful sample packet, and keyboard-accessible desktop workbench UI.
 
-- [ ] A researcher can create, edit, rename, and link notes without breaking stable note identity.
-- [ ] Inserting a citation records the selected source anchor and a readable label.
-- [ ] Source and note backlinks update from saved links and never infer a relationship that was not recorded.
-- [ ] Closing and reopening the workspace preserves note text, links, citations, and selection state.
+**Launch quests:** `LQ-01`, `LQ-02`, `LQ-03`, `LQ-04`, `LQ-05`, `LQ-06`, `LQ-07`, `LQ-08`, `LQ-09`, `LQ-10`.
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+### Q2 (Months 4–6) — `v0.3`: Scale, Source-Version Diffing & Proof-Grade Dossiers
 
-### LC-04 — Add local search across sources and notes
+**What a user can do:** Manage **10,000+ documents and 50,000+ notes** with sub-100ms local search; import local HTML snapshots, EPUBs, plain text/CSV/code files, and BibTeX/CSL metadata; when a revised document arrives, review a **side-by-side source-version diff** to explicitly pin, update, or split affected citations (never silent retargeting); and export **self-contained, verifiable Research Dossiers** (static HTML/Markdown/PDF + SHA-256 manifest) that an editor, peer reviewer, or opposing counsel can audit offline.
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** LC-01, LC-03  
-**Goal:** Index extracted source text and saved notes locally, returning results with object type, context, and a direct path to the matched passage.
+**Observable outcomes:**
+- Headless `lore verify` CLI (`crates/lore-cli`) auditing any local workspace or `.lorebundle` with machine-readable JSON exit codes (`0` verified, non-zero on missing/corrupt/unresolved citations).
+- Side-by-side source-version diff & human-guided citation re-verification flow preserving full version history.
+- Additional local-only immutable importers (local HTML snapshot, EPUB, plain text/code) + BibTeX/CSL citation interoperability.
+- Deterministic static Research Dossier exporter with embedded anchor jump links and manifest digest check.
+- Automated large-corpus benchmark suite proving sub-100ms FTS5 queries at 10k sources / 50k notes.
 
-**Acceptance criteria**
+**Launch quests:** `LQ-11` (`lore verify` headless CLI & bundle verifier), `LQ-12` (source-version diff & guided citation re-verification), plus Q2 follow-on quests opened once Q1 merges.
 
-- [ ] Search distinguishes source passages from note passages and labels their origin.
-- [ ] Each result opens the matching note or supported source context.
-- [ ] Index updates after a note edit or source re-import without displaying stale text as current.
-- [ ] No model or network service is required for the first-milestone search path.
+### Q3 (Months 7–9) — `v0.6`: Evidence Graphs, Synthesis & Open Extension Ecosystem
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+**What a user can do:** Inspect an interactive **Evidence Graph & Coverage Matrix** showing which claims depend on a single source, where sources contradict one another, and which sections of key documents remain uncited; automate fact-checking in editorial or research CI pipelines via `lore verify` and public Rust crate `lore-core`; and install community-authored local format importers/exporters constrained by the citation-authority contract.
 
-## Wave 3: Knowledge that travels
+**Observable outcomes:**
+- Interactive Evidence Graph & Source Coverage / Contradiction Matrix derived deterministically from authoritative links and citations.
+- Published `lore-core` library API and documented local importer/exporter extension contract with conformance test harness.
+- Advanced query language over citations, tags, version status, and uncited passages, all running offline on SQLite.
 
-**Outcome:** Workspaces export, reopen, and explain citation problems without losing original evidence or note history.
+### Q4 (Months 10–12) — `v1.0`: The Verifiable Research Standard & Audited Suggestion Boundary
 
-### LC-05 — Export and reopen a portable workspace
+**What a user can do:** Rely on a hardened `v1.0` cross-platform desktop release and open `.lorebundle` v1 specification with long-term migration guarantees and WCAG 2.1 AA keyboard accessibility; and optionally enable a **quarantined, user-triggered AI Suggestion Tray** (local model or user-supplied adapter) that proposes candidate cross-links, counter-evidence pointers, or draft summaries where **every suggested claim is mechanically verified against an existing local source anchor** and never enters a note without explicit human acceptance.
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** LC-01, LC-02, LC-03, LC-04  
-**Goal:** Export sources, notes, links, citations, metadata, and index-rebuild instructions into a documented bundle that can reopen on another local installation.
+**Observable outcomes:**
+- Signed cross-platform `v1.0` releases (macOS, Linux, Windows) with forward/backward migration compatibility tests and documented `.lorebundle` v1 specification.
+- Full WCAG 2.1 AA keyboard-first accessibility audit and zero-network privacy verification in default mode.
+- Opt-in Suggestion Boundary (`crates/lore-suggest`) enforcing read-only workspace access, mechanical anchor verification on every proposal, zero silent prose mutation, and clear provenance labeling.
 
-**Acceptance criteria**
+## Historical outline lineage
 
-- [ ] The bundle format is versioned and contains the records required to rebuild search locally.
-- [ ] Reopening preserves source and note identities, links, citation anchors, and unresolved states.
-- [ ] An incomplete or incompatible bundle fails before replacing an existing workspace.
-- [ ] The export does not imply publication or permission to redistribute imported documents.
+The initial six-task outline (`LC-01` through `LC-06`) is preserved intact without reassigning those IDs. Launch quests use distinct `LQ-01` through `LQ-12` identifiers so each task fits one reviewable PR while keeping external references to `LC-01`..`LC-06` unambiguous:
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
-### LC-06 — Show citation health and teach the workflow
-
-**Status:** Planned; implementation has not started.  
-**Dependencies:** LC-02, LC-03, LC-05  
-**Goal:** Add a citation-health view plus a lawful sample research packet that teaches import, citation, notes, search, export, and recovery.
-
-**Acceptance criteria**
-
-- [ ] The health view distinguishes current, version-bound, missing-source, and unresolved citations.
-- [ ] Health findings never rewrite note text, replace a citation, or claim a source proves the note.
-- [ ] The sample packet uses redistributable sources and can be completed without a model or network service.
-- [ ] Contributor documentation explains how a future importer or optional model adapter must preserve citation authority.
-
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
+| Historical ID | Original scope | Launch quests |
+| --- | --- | --- |
+| `LC-01` | Local source library (PDF + Markdown) | `LQ-01` (skeleton), `LQ-02` (workspace store), `LQ-03` (Markdown importer), `LQ-04` (PDF importer) |
+| `LC-02` | Citations reopening exact context | `LQ-05` (typed anchors & exact-context resolver) |
+| `LC-03` | Source-linked notes and backlinks | `LQ-06` (notes, stable IDs & derived backlinks) |
+| `LC-04` | Local search across sources and notes | `LQ-07` (local SQLite FTS5 search) |
+| `LC-05` | Export and reopen portable workspace | `LQ-08` (versioned `.lorebundle` export & safe reopen) |
+| `LC-06` | Citation health and sample workflow | `LQ-09` (citation health & lawful sample packet), `LQ-10` (Tauri 2 desktop UI) |
+| Post-`v0.1` Q2 bridge | Compiler-grade verification & version diffing | `LQ-11` (`lore verify` headless CLI), `LQ-12` (source-version diff & guided re-verification) |
 
 ## Completion evidence
 
-A task can be marked complete only after its acceptance criteria are demonstrated in the repository, the relevant checks pass, and a human maintainer accepts the pull request. A generated patch, agent report, or local claim is not completion evidence by itself.
+A milestone or quest is complete only when its acceptance criteria are demonstrated by passing repository checks and merged PRs on `main`. See [PROGRESS.md](PROGRESS.md) for current verified status.
