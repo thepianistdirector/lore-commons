@@ -1,18 +1,38 @@
 # Lore Commons
 
-> Turn documents into connected notes whose citations verify like code and always reopen the exact source.
+![Lore Commons: a note card tied by a thread to one highlighted line in a sealed document](docs/assets/cover.png)
 
-Lore Commons is building an open-source, local-first research workbench (`AGPL-3.0-only`, Tauri 2 + Rust/SQLite + React/TypeScript) designed to end epistemic rot for independent researchers, investigative journalists, legal/technical analysts, and developers. In the planned `v0.1` and 12-month workflow, every imported PDF or Markdown document will keep an immutable SHA-256 version identity, every citation will bind to an exact source passage and reopen in one click without silently retargeting when files change, and every workspace will export as a portable `.lorebundle` dossier auditable offline via `lore verify` with zero mandatory cloud accounts, telemetry, or AI services.
+> Prove where every claim in your notes came from.
 
-[Project on Tanduna](https://tanduna.com/projects/lore-commons) · [12-Month Roadmap](ROADMAP.md) · [Progress](PROGRESS.md) · [Contributing](CONTRIBUTING.md)
+**Lore Commons lets you prove where every claim in your notes came from.** You keep your documents and notes in a folder on your own computer. When you quote or cite a document, the citation stays tied to the exact words, in the exact copy of the file you read, forever. One click reopens that passage with the text around it, even years later and with no internet connection. If a document later changes or disappears, Lore Commons tells you plainly instead of quietly pointing somewhere else.
 
-![AI-generated concept reference for Lore Commons](https://tanduna.com/project-references/lore-commons-concept.png)
+Lore Commons is free, open-source software (`AGPL-3.0-only`) for journalists, researchers, lawyers, analysts and students whose work has to survive fact-checking. It runs on your own computer and never needs an account, a cloud service or an AI model.
 
-*Concept reference for what we are building. This is not a screenshot of working software.*
+[Project on Tanduna](https://tanduna.com/projects/lore-commons) · [Roadmap](ROADMAP.md) · [Progress](PROGRESS.md) · [Contributing](CONTRIBUTING.md)
 
 ## Status
 
-**Current phase:** Q1 foundation (pre-`v0.1`). The repository holds the 12-month roadmap, the quest catalog ([`tanduna/quests.json`](tanduna/quests.json)), the contribution skill, and the `LQ-01` build skeleton: a Rust workspace (`crates/lore-core` domain identity types, `crates/lore-store` workspace layout) and a React + TypeScript + Vite shell with Tauri 2 configuration in `apps/desktop`. The Tauri Rust host, storage, importers, citations, search, and bundles are not built yet; they land in `LQ-02` through `LQ-10`. There are no shipped binaries or releases. See [PROGRESS.md](PROGRESS.md) for verified status and [BLOCKERS.md](BLOCKERS.md) for open owner-level items.
+**Today:** the foundation only. There is a tested engine skeleton (`crates/lore-core`, `crates/lore-store`) and an empty desktop window (`apps/desktop`, React + TypeScript + Vite with Tauri 2 configuration). You cannot yet import a document, cite it or write a note. There are no releases. See [PROGRESS.md](PROGRESS.md) for verified status and [BLOCKERS.md](BLOCKERS.md) for open owner-level items.
+
+**Next 3 months:** the first release, planned as 40 small quests in 8 waves:
+
+- **Weeks 1-2: A workspace that survives a crash.** A researcher's workspace folder can be created, closed and reopened, and its database and stored files stay intact even if the app is killed mid-write.
+- **Weeks 3-4: Markdown sources come in exactly as written.** Importing a Markdown file keeps its exact bytes as a fingerprinted version, records its headings with exact positions, and reports clearly when a file cannot be read.
+- **Weeks 5-6: PDFs come in with honest warnings.** Text PDFs keep their page-by-page text, and encrypted, scanned or broken PDFs say exactly what could not be read instead of pretending.
+- **Weeks 7-8: A citation always points at one exact passage.** A citation is pinned to one exact passage in one exact version of a source, reopens it with its neighbouring text, and says precisely why when it cannot.
+- **Week 9: Notes link to evidence and to each other.** Notes keep the same identity through edits and renames, their citations and links are saved explicitly, and backlinks can always be rebuilt from the notes.
+- **Week 10: Find anything, offline.** One local search box finds passages in sources and notes, labels which is which, and never shows text that has since changed.
+- **Week 11: A workspace you can hand to someone.** A whole workspace exports to one checkable bundle file that reopens safely elsewhere, and a health report shows which citations still hold.
+- **Weeks 12-13: The desktop app does the whole loop.** A researcher can do the full loop in the desktop app with the keyboard alone: open a workspace, import, read, cite, write, search, check and export.
+
+**Later:** a command-line checker and side-by-side version comparison (months 4-6), an evidence map (months 7-9) and version 1.0 with a published file format (months 10-12). In 3 years, newsrooms and research teams check every citation before publishing; in 5 years, any published claim can carry its evidence. The full plan is in [ROADMAP.md](ROADMAP.md).
+
+<p>
+  <img src="docs/assets/workbench.png" alt="Illustration of the planned desktop app: a document library, a page with one highlighted passage, and a note with a citation" width="49%">
+  <img src="docs/assets/citation-trace.png" alt="Illustration of a note card tied to one exact line in one of three versions of a document" width="49%">
+</p>
+
+*Illustrations of what we are building, not screenshots of working software. See [docs/assets/IMAGES.md](docs/assets/IMAGES.md).*
 
 ## How to run
 
@@ -35,14 +55,14 @@ python3 -m unittest discover -s tests
 
 ## How to contribute
 
-Claim a quest on **[Tanduna](https://tanduna.com/projects/lore-commons)**, where `LQ-02`..`LQ-12` are published as one dependency-ordered plan, or through the matching GitHub issue labeled `quest`. Either way the work lands as a **GitHub pull request**.
+Pick a quest from the first-quarter plan on **[Tanduna](https://tanduna.com/projects/lore-commons)** (`Q1-01` to `Q1-40`, published in waves) or from the catalog in [`tanduna/quests.json`](tanduna/quests.json). Each quest says why it matters, what to build, how to check it, which files it may touch and which quests must be merged first. The earlier roadmap quests `LQ-02`..`LQ-12` remain as overviews; claim the smaller `Q1-` quests instead.
 
-1. Pick an open quest from the catalog in [`tanduna/quests.json`](tanduna/quests.json) (each has acceptance criteria, scope paths, a test command, and dependencies), from GitHub issues labeled `quest`, or from the [12-Month Roadmap](ROADMAP.md). Start with quests whose dependencies are merged; `LQ-02` is the next open quest.
+1. Start with a quest whose dependencies are merged. `Q1-01`, `Q1-05`, `Q1-06`, `Q1-08`, `Q1-16` and `Q1-22` have no open prerequisites; `Q1-05` and `Q1-22` are good first quests.
 2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the public contribution skill [skills/lore-commons-contribution/SKILL.md](skills/lore-commons-contribution/SKILL.md).
-3. Work on a focused branch with failing-first tests for the task's acceptance criteria.
-4. Run the task's validation commands, record exact observed outputs, and open a pull request linking the GitHub `quest` issue.
+3. Work on a focused branch with failing-first tests for the quest's acceptance criteria.
+4. Run the quest's required commands, record the exact outputs, and open a pull request whose body names the quest (for example `Quest: Q1-01`).
 
-Code, tests, documentation, accessibility audits, and lawful CC0/public-domain sample research dossiers are all welcome.
+Code, tests, documentation, accessibility audits, and original CC0 sample research material are all welcome.
 
 ## License
 
