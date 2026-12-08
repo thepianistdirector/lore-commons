@@ -8,7 +8,20 @@ Verified repository state for `lore-commons`. Only merged, observed outcomes are
 - **License verification:** `gh api repos/thepianistdirector/lore-commons/license --jq .license.spdx_id` returns `AGPL-3.0` (`LICENSE` carries verbatim FSF AGPL-3.0 text).
 - **Owner direction:** Recorded on 2026-12-08 across the 12-month ambitious vision, first users/contributors, `v0.1` proof bar, and Year-1 out-of-scope boundaries (see [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md)).
 - **Application code:** `LQ-01` skeleton only: Rust workspace (`lore-core` identity/anchor types with unit tests, `lore-store` workspace layout) and the `apps/desktop` React + TypeScript + Vite shell with Tauri 2 configuration. The Tauri Rust host crate lands with `LQ-10`. No storage, importers, citations, search, or bundles yet.
-- **Tanduna page:** Synced on 2026-12-08: the project story carries this roadmap, and quests `LQ-02`..`LQ-12` are published as one 8-wave plan (publication `tpub_28c5d4004e2096ca4820c510b379dc9a`, review passed, plan approved), each with acceptance criteria, allowed paths, commands and model requirements. Contributors can claim them on Tanduna or through GitHub issues labeled `quest`.
+- **Tanduna page:** Synced on 2026-12-08. The project story carries a plain-language description and the 3-month, 12-month, 3-year and 5-year roadmap. The first quarter is published as one plan of 40 quests (`Q1-01`..`Q1-40`) in 8 waves (publication `tpub_62edac1a4b73716f49bac414bbfd9a15`, review passed with advisory notes only, plan approved). Each quest has acceptance criteria, allowed paths, commands and model requirements. The earlier coarse plan (`LQ-02`..`LQ-12`, publication `tpub_28c5d4004e2096ca4820c510b379dc9a`) stays published as an overview; claim the `Q1-` quests instead.
+
+## Notes for the published first-quarter quests
+
+Published quests cannot be edited, so these clarifications from the plan review apply to them:
+
+- `LQ-01` is already merged on `main`; quests that list it as a prerequisite can start now.
+- `Q1-02` should discover `crates/lore-store/migrations/*.sql` automatically (for example with `include_dir` or a build script), so later quests can add migrations without editing `migrations.rs`.
+- `Q1-12` should pick a PDF library (or add a dev-dependency) that can also write PDFs, because `Q1-13` and `Q1-33` build PDF fixtures and cannot edit `Cargo.toml`.
+- `Q1-16` and `Q1-29` need no manifest change: `serde` and `serde_json` are already `lore-core` dependencies.
+- `Q1-26` should reuse the `Q1-25` search table for notes; if it needs a new table, say so in the pull request and ask a maintainer to widen the scope.
+- `Q1-05` is documentation-only: its test-first step is the docs check, not a new unit test.
+- `Q1-36`, `Q1-37`, `Q1-38` and `Q1-39`: run `pnpm --dir apps/desktop install --frozen-lockfile` first, and `Q1-36` also runs `pnpm --dir apps/desktop run build` to show the PDF.js worker in the output.
+- `Q1-40`: the proof bar is in [ROADMAP.md](ROADMAP.md) (`First release (v0.1) proof bar`), and its end-to-end test runs the real engine, not a faked one.
 
 ## Quarterly milestone status
 
