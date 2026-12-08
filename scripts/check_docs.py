@@ -107,12 +107,12 @@ def _executable_run_text(workflow_text: str) -> str:
         indent, value = len(match.group(1)), match.group(2).strip()
         if value[:1] in ("|", ">"):
             while i < len(lines) and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip()) > indent):
-                if not lines[i].strip().startswith("#"):
-                    commands.append(lines[i].strip())
+                commands.append(lines[i].strip())
                 i += 1
         else:
             commands.append(value)
-    return "\n".join(commands)
+    # Drop shell comments (a `#` at line start or after whitespace) so a check named only in a comment never counts.
+    return "\n".join(re.sub(r"(^|\s)#.*$", "", c) for c in commands)
 
 
 def check_repo(root: Path) -> list[str]:

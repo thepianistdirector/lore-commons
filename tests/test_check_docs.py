@@ -47,6 +47,7 @@ class CheckDocsTest(unittest.TestCase):
             ci.write_text(
                 "name: ci\non: [pull_request]\njobs:\n  validate:\n    runs-on: ubuntu-latest\n"
                 "    steps:\n      - run: python3 scripts/check_docs.py\n"
+                "      - run: echo skipped # cargo test --workspace\n"
                 "      # - name: Rust\n      #   run: cargo test --workspace\n"
                 "      - name: Desktop\n        run: |\n          # pnpm run typecheck\n"
                 "          echo skipped\n      # - run: pnpm run build\n",
