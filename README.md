@@ -35,7 +35,7 @@ python3 -m unittest discover -s tests
 
 ## How to contribute
 
-Contribute through a **GitHub pull request** today. The quests are also saved on **[Tanduna](https://tanduna.com/projects/lore-commons)**, but as unpublished drafts until the maintainer publishes them; once published you can claim them there too.
+Claim a quest on **[Tanduna](https://tanduna.com/projects/lore-commons)**, where `LQ-02`..`LQ-12` are published as one dependency-ordered plan, or through the matching GitHub issue labeled `quest`. Either way the work lands as a **GitHub pull request**.
 
 1. Pick an open quest from the catalog in [`tanduna/quests.json`](tanduna/quests.json) (each has acceptance criteria, scope paths, a test command, and dependencies), from GitHub issues labeled `quest`, or from the [12-Month Roadmap](ROADMAP.md). Start with quests whose dependencies are merged; `LQ-02` is the next open quest.
 2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the public contribution skill [skills/lore-commons-contribution/SKILL.md](skills/lore-commons-contribution/SKILL.md).

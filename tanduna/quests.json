@@ -356,8 +356,8 @@
     {
       "id": "LQ-12",
       "milestone": "Q2",
-      "title": "Add side-by-side source-version diffing and human-guided citation re-verification",
-      "objective": "When a revised version of an existing source is imported, compute a structural diff against the previously cited version so a human can explicitly keep the old version pinned or rebind an anchor to the new version, never silently retargeting.",
+      "title": "Add structural source-version diffing and a human-guided citation re-verification engine",
+      "objective": "When a revised version of an existing source is imported, compute a structural diff against the previously cited version and expose it through a store API, so a human can explicitly keep the old version pinned or rebind an anchor to the new version, never silently retargeting. The desktop side-by-side diff view is a separate Q2 follow-on quest.",
       "acceptance_criteria": [
         "Comparing two immutable versions of a logical source identifies unchanged, shifted, modified, and removed passages affecting existing citations.",
         "Guided re-verification records an explicit user decision (`keep_pinned` or `rebind_to_version`) with audit timestamp while preserving original version bytes.",
