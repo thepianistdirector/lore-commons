@@ -8,7 +8,7 @@ Verified repository state for `lore-commons`. Only merged, observed outcomes are
 - **License verification:** `gh api repos/thepianistdirector/lore-commons/license --jq .license.spdx_id` returns `AGPL-3.0` (`LICENSE` carries verbatim FSF AGPL-3.0 text).
 - **Owner direction:** Recorded on 2026-12-08 across the 12-month ambitious vision, first users/contributors, `v0.1` proof bar, and Year-1 out-of-scope boundaries (see [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md)).
 - **Application code:** `LQ-01` skeleton only: Rust workspace (`lore-core` identity/anchor types with unit tests, `lore-store` workspace layout) and the `apps/desktop` React + TypeScript + Vite shell with Tauri 2 configuration. The Tauri Rust host crate lands with `LQ-10`. No storage, importers, citations, search, or bundles yet.
-- **Tanduna page:** Not synced. The `tanduna` MCP tools returned Cloudflare error 1102 (worker resource limits) on 2026-12-08; [`tanduna/quests.json`](tanduna/quests.json) is the canonical catalog, ready to load (see [BLOCKERS.md](BLOCKERS.md)).
+- **Tanduna page:** Synced on 2026-12-08: the project story carries this roadmap, and quests `LQ-02`..`LQ-12` exist as Tanduna task drafts with acceptance criteria, allowed paths, commands and planning requirements. They are not published to collaborators yet: publication, the GitHub repository connection and the model requirements need the owner (see [BLOCKERS.md](BLOCKERS.md)). Until then, contribute through GitHub issues labeled `quest`.
 
 ## Quarterly milestone status
 

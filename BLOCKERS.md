@@ -2,14 +2,8 @@
 
 Items that require owner action or an external unlock. Entries are listed newest first and removed once resolved.
 
-## 2026-12-08 — Tanduna MCP unavailable (Cloudflare 1102)
+## 2026-12-08 — Tanduna quests saved as drafts, not yet published
 Task/PR: Launch readiness (Tanduna sync)   Branch: `main`
-Blocked on: `tanduna_projects_search` and `tanduna_projects_get` (slug `lore-commons`) both returned Cloudflare error 1102 "Worker exceeded resource limits" (non-retryable, owner action required) at 14:18Z. The project page, roadmap, and quests cannot be read or published.
-Options: Tanduna maintainers fix the worker, then publish from `tanduna/quests.json` / Publish manually through the web UI.   Recommendation: Fix the worker, then load `tanduna/quests.json` (12 quests, `LQ-01` done).
-Evidence: Cloudflare ray ids `a66c6632bdce2019`, `a66c665e7d7d2019`.
-
-## 2026-12-08 — Live Tanduna quest publishing pending platform MCP access
-Task/PR: Launch readiness (Tanduna sync)   Branch: `main`
-Blocked on: Automated publishing of the project and quest catalog to `tanduna.com` requires Tanduna MCP access to be enabled for this project.
-Options: Keep quests canonical in `tanduna/quests.json` and mirrored to GitHub `quest` issues until live publishing is enabled / Publish manually through the web UI.   Recommendation: Keep `tanduna/quests.json` and GitHub issues synced now and run automated Tanduna publishing once access is active.
-Evidence: Live Tanduna publishing integration is not yet active as of 2026-12-08.
+Blocked on: Quests `LQ-02`..`LQ-12` are saved on Tanduna as maintainer drafts (state `DRAFT`, 11 unpublished) with planning requirements, but Tanduna reports each one `INCOMPLETE`: (1) no GitHub repository is connected (`tanduna_repositories_candidates`: "No repository choice is available. Open /app/projects/new to authorize GitHub"), (2) no permitted or recommended models are set. Publication also requires the web review-and-approval flow.
+Options: Owner connects the GitHub repository in the Tanduna web UI, picks the model policy for contributors, and approves publication / Leave the drafts unpublished and route contributors through GitHub issues.   Recommendation: Connect the repository and publish; GitHub `quest` issues (#5–#15) work meanwhile.
+Evidence: `tanduna_tasks_get_requirements` completeness issues `repository MISSING`, `models.allowed MISSING`, `models.recommended MISSING`, `modelRequirement MISSING` (2026-12-08).
