@@ -11,6 +11,10 @@ permissions:
   pull-requests: read
   statuses: write
 
+concurrency:
+  group: review-bound-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
 jobs:
   verify:
     if: github.event_name != 'issue_comment' || github.event.issue.pull_request
@@ -67,8 +71,7 @@ jobs:
                 { owner, repo, issue_number: prNumber, per_page: 100 }
               );
               const humanOkPattern = new RegExp(
-                `^<!--\\s*human-pr-ok\\s+${headSha}\\s*-->$`,
-                "m"
+                `^<!--\\s*human-pr-ok\\s+${headSha}\\s*-->$`
               );
               const approvedByOwner = comments.some(
                 (c) =>

@@ -134,6 +134,8 @@ def check_repo(root: Path) -> list[str]:
             errors.append(".github/workflows/review-bound.yml must verify rec.base_sha against mergeBaseSha")
         if "human-pr-ok" not in wf_text or "listReviews" in wf_text:
             errors.append(".github/workflows/review-bound.yml must bind human PR approval to revocable issue_comment marker")
+        if "concurrency:" not in wf_text or "cancel-in-progress: false" not in wf_text:
+            errors.append(".github/workflows/review-bound.yml must serialize evaluations per PR with concurrency")
 
     readme_path = root / "README.md"
     if readme_path.is_file():
