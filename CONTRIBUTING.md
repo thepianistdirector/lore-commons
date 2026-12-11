@@ -4,9 +4,9 @@ Welcome! Lore Commons is an open-source, local-first research workbench built un
 
 ## Finding a task
 
-1. Browse open GitHub issues labeled **`quest`** (start with **`good first issue`** if you are new to the codebase) or read the quest catalog in [`tanduna/quests.json`](tanduna/quests.json) and the plan in [ROADMAP.md](ROADMAP.md).
-2. Read [ROADMAP.md](ROADMAP.md) for the milestone context, [PROGRESS.md](PROGRESS.md) for what is already merged, and [skills/lore-commons-contribution/SKILL.md](skills/lore-commons-contribution/SKILL.md) for core evidence invariants.
-3. Check the task's dependencies before starting: do not build on unmerged prerequisites unless you explicitly coordinate in the issue.
+1. Open the [demo sequence and briefs](docs/quests.md). Read the live quest again before work. Verify the revision, claim, base, allowed paths, skill pin, model requirements, checks and merged prerequisites. An empty dependency list can miss prerequisites from another publication.
+2. Check the [open issues](https://github.com/thepianistdirector/lore-commons/issues) and [drafts](https://github.com/thepianistdirector/lore-commons/pulls) for an active writer. If blocked, try the [two-document exercise](docs/pier/README.md) and describe any point where the evidence is ambiguous.
+3. Read the [roadmap](ROADMAP.md), [progress](PROGRESS.md) and [evidence rules](skills/lore-commons-contribution/SKILL.md). Keep test files original and harmless. Never upload private research to a bug report.
 
 ## Pull request workflow
 

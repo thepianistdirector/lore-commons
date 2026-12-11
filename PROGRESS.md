@@ -1,8 +1,18 @@
 # Progress
 
-Verified repository state for `lore-commons`. Only merged, observed outcomes are marked complete.
+## Checked on 11 December 2026
 
-## Current baseline
+[Baseline e1fb9e5](https://github.com/thepianistdirector/lore-commons/commit/e1fb9e5d06f0f84faf012548515dcbea341ed7b1) includes [LQ-01](https://github.com/thepianistdirector/lore-commons/pull/4) and planning through [#19](https://github.com/thepianistdirector/lore-commons/pull/19). The five Rust tests at that revision cover domain values and workspace paths. The frontend typechecks and builds. No native host, persistence pipeline or v0.1 release was present there.
+
+The [public project](https://tanduna.com/projects/lore-commons) showed 36 current quests in 12 waves, zero completed, no claims and 19 available. The page already displays project images and a roadmap. Its six-wave story still describes an earlier plan. Of the original 57 Q1 items, only Q1-51 remains active. The 11 launch quests and Q1-58 through Q1-81 account for the other 35. Start with [LQ-02](https://github.com/thepianistdirector/lore-commons/issues/5). Verify live status before work.
+
+[Ordered briefs](docs/quests.md) reconcile the different plans. A proposed dependency is a review precaution until confirmed on the board. A green local test or draft does not count as a completion. Require merged evidence for every check and verify release artifacts separately.
+
+## Archive from 8 December 2026
+
+The following is a historical record. Its task selection, pending edits and claims about platform capabilities are superseded. Do not apply the archived edits.
+
+## Earlier baseline
 
 - **Repository stage:** Q1 foundation (pre-`v0.1`): contributor docs, governance, quest catalog, and CI, and the `LQ-01` build skeleton merged.
 - **License verification:** `gh api repos/thepianistdirector/lore-commons/license --jq .license.spdx_id` returns `AGPL-3.0` (`LICENSE` carries verbatim FSF AGPL-3.0 text).

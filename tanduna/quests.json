@@ -3,7 +3,7 @@
   "project": "lore-commons",
   "repository": "https://github.com/thepianistdirector/lore-commons",
   "license": "AGPL-3.0-only",
-  "pitch": "Turn documents into connected notes whose citations verify like code and always reopen the exact source.",
+  "pitch": "Trace a note to the exact local passage and see when its source changes.",
   "quests": [
     {
       "id": "LQ-01",
@@ -2473,7 +2473,7 @@
     }
   ],
   "first_quarter": {
-    "note": "The quarter (Dec 8, 2026 to Mar 1, 2027) is planned as 57 small quests in six two-week waves. Q1-01..Q1-40 and Q1-41..Q1-57 are published on Tanduna as two plans; tanduna/quarter-plan.json records the intended six-wave calendar with every Tanduna task id, and the corrections still to apply to published quests once Tanduna can edit and re-plan them. Until then, the published quest text plus the notes in PROGRESS.md and the pending edits in quarter-plan.json are authoritative. Roadmap quests LQ-02..LQ-10 stay as overviews.",
+    "note": "Historical 57-item calendar. Do not claim from this snapshot or replay pending edits. See docs/quests.md for the reconciled sequence and live links.",
     "waves": [
       {
         "id": "W1",
