@@ -1,3 +1,5 @@
+[**Try the offline passage reader**](examples/pier/README.md) · Compare two accounts, revise a source, repair a citation and reopen the exported JSON. This standalone example runs separately from the desktop workbench.
+
 # Lore Commons
 
 ![Lore Commons: a note card tied by a thread to one highlighted line in a sealed document](docs/assets/tanduna/cover.png)

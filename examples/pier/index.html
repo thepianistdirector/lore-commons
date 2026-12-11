@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Lore Commons · Passage notebook</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="reader.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <strong><span aria-hidden="true">❦</span> Lore Commons</strong>
+  <nav aria-label="Notebook">
+    <button id="new">New from files</button>
+    <button id="open">Open notebook</button>
+    <input hidden type="file" id="packet" accept=".json">
+    <button class="primary" id="export">Export notebook ↓</button>
+  </nav>
+</header>
+<main>
+  <p class="eyebrow">Local exercise &nbsp; / &nbsp; Two sources</p>
+  <h1>Where did that claim come from?</h1>
+  <p id="intro">Open a citation. Revise the notice to 09:30 and check the link before you export.</p>
+  <p role="status" id="message"></p>
+  <div class="columns" id="workspace" hidden>
+    <section aria-labelledby="note-label">
+      <h2 id="note-label">Research note</h2>
+      <label for="note">Your conclusion</label>
+      <textarea id="note" rows="5" maxlength="8000"></textarea>
+      <h3>Evidence</h3>
+      <div id="cards"></div>
+      <small>Both accounts travel with your note. A matching passage does not establish that a claim is true.</small>
+    </section>
+    <section aria-label="Document reader" id="reader">
+      <div class="bar">
+        <span class="eyebrow" id="version"></span>
+        <button id="edit">Revise source</button>
+      </div>
+      <h2 id="name"></h2>
+      <div id="revision" hidden>
+        <label for="draft">Edit a new copy. The original stays in the notebook.</label>
+        <textarea id="draft" rows="10"></textarea>
+        <button class="primary" id="save">Save revision</button>
+        <button id="cancel">Cancel</button>
+      </div>
+      <div id="reading">
+        <div id="alert"></div>
+        <p id="tip">Select a numbered line to change the citation.</p>
+        <div id="passage"></div>
+        <div id="action" class="bar">
+          <button class="primary" id="cite"></button>
+          <button id="keep">Keep original</button>
+          <button id="latest">Show latest</button>
+        </div>
+        <details>
+          <summary>Provenance and decisions</summary>
+          <div id="history"></div>
+        </details>
+      </div>
+    </section>
+  </div>
+  <footer>In memory only · Export before closing or opening another notebook. JSON includes every source version. Share only with permission.</footer>
+</main>
+<dialog id="files" aria-labelledby="files-title">
+  <h2 id="files-title">Start with two local documents</h2>
+  <p>Choose two UTF-8 text or Markdown files, each up to 32 KiB and 1,000 lines. The first nonempty line is cited until you choose another.</p>
+  <label>First source <input type="file" id="first" accept=".md,.txt"></label>
+  <label>Second source <input type="file" id="second" accept=".md,.txt"></label>
+  <p role="alert" id="problem"></p>
+  <button class="primary" id="load">Start new notebook</button>
+  <button id="close">Cancel</button>
+</dialog>
+</body>
+</html>

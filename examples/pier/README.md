@@ -1,0 +1,33 @@
+# Where did that claim come from?
+
+Did Alder Pier open at nine? Open a notebook with two original, fictional sources. The visitor notice announces an opening time. The steward records what happened at the gate.
+
+## Run the example
+
+From the repository root on this branch, run the following with Python 3, then open [the local reader](http://127.0.0.1:4162/) in a current browser. Only the example directory is served. Stop with Ctrl+C.
+
+```bash
+python3 -m http.server 4162 --bind 127.0.0.1 --directory examples/pier
+```
+
+## Check the claim
+
+1. Open **[2] Steward log**. Line 7 says the gate was still locked at 09:12. Open **[1] Visitor notice**. The highlighted sentence promised 09:00. An advertised time alone cannot prove an opening.
+2. Choose **Revise source**. Change 09:00 to 09:30 and **Save revision**. Look for **Broken in latest** on the notice. Your note and the steward's account stay intact. Click the first citation to see the original. **Show latest** returns to the revision.
+3. Select line 7 of the revision and choose **Cite line 7**. Open **Provenance and decisions** and compare both quotes, version numbers, byte ranges and SHA-256 fingerprints. Alternatively, **Keep original** records an explicit choice to continue citing the earlier notice.
+4. If you moved the citation, edit your conclusion yourself. Try “The revised notice gives 09:30 [1]. The gate was locked at 09:12 [2]. The exact opening time remains unknown.”
+5. **Export notebook** downloads JSON. Reload and choose **Open notebook** to check it. Confirm both accounts and the earlier decision are still present. Change one word in a spare copy of the JSON and try opening it. The reader should refuse it and leave your open notebook alone.
+
+Use Tab and Enter to activate controls. To try your own harmless files, choose **New from files** and select two local text or Markdown files. Choose each passage by its numbered line. Export before leaving. Nothing is saved automatically.
+
+## What the check means
+
+The exercise stores two whole UTF-8 texts and an editable note in memory. Each citation identifies one logical source, version digest, line, exact quote and zero-based UTF-8 byte interval with an exclusive end. Markdown stays inert. Editing in a browser text area can normalize line endings in a new revision. No source file is overwritten. Only explicit imports and saved revisions enter the notebook. There is no background file watcher.
+
+The checksum covers the serialized notebook. Reopening also recomputes each version digest and replays the decision history. This detects accidental changes. Anyone able to replace the contents can recompute a checksum. The example cannot authenticate authors, establish truth or check redistribution rights.
+
+Limits per source are 32 KiB, 1,000 lines, ten versions and forty decisions. The note holds 8,000 UTF-16 code units. The entire JSON must fit in 4 MiB. The format is specific to this example. Native workspace storage, PDF support, search and the interoperable `.lorebundle` remain separate work.
+
+## Regression checks
+
+With Node.js 22 or later, run `node --test examples/pier/*.test.cjs`. For a browser check, use a test environment with Python Playwright and Chromium installed. With the local reader running, run `python3 examples/pier/check_browser.py` from the repository root.
