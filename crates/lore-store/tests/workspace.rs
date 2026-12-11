@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+use lore_core::{ContentDigest, SourceId};
+use lore_store::{StoreError, WorkspaceLayout, WorkspaceStore, WORKSPACE_SCHEMA_VERSION};
+use rusqlite::Connection;
+use std::fs;
+use tempfile::tempdir;
+
+#[test]
+fn workspace_open_preserves_versions_and_identity() {
+    let root = tempdir().unwrap();
+    let mut db = WorkspaceStore::open(root.path()).unwrap();
+    let id = db.id().to_owned();
+    let source = SourceId::new("notice").unwrap();
+    let first = db.import(&source, b"09:00").unwrap();
+    let second = db.import(&source, b"09:30").unwrap();
+    assert_ne!(first, second);
+    assert_eq!(first, db.import(&source, b"09:00").unwrap());
+    let other = SourceId::new("other").unwrap();
+    assert_ne!(first, db.import(&other, b"09:00").unwrap());
+    drop(db);
+    let reopened = WorkspaceStore::open(root.path()).unwrap();
+    assert_eq!(reopened.id(), id);
+    assert_eq!(
+        reopened.versions(&source).unwrap(),
+        [first.clone(), second.clone()]
+    );
+    assert_eq!(reopened.read(&first).unwrap(), b"09:00");
+    assert_eq!(reopened.read(&second).unwrap(), b"09:30");
+    let sql = Connection::open(root.path().join("lore.db")).unwrap();
+    assert_eq!(
+        sql.query_row("PRAGMA user_version", [], |r| r.get::<_, u32>(0))
+            .unwrap(),
+        WORKSPACE_SCHEMA_VERSION
+    );
+}
+
+#[test]
+fn workspace_open_refuses_future_and_damaged_files_without_reset() {
+    let root = tempdir().unwrap();
+    let path = root.path().join("lore.db");
+    WorkspaceStore::open(root.path()).unwrap();
+    Connection::open(&path)
+        .unwrap()
+        .execute_batch("PRAGMA user_version=99")
+        .unwrap();
+    let before = fs::read(&path).unwrap();
+    assert!(matches!(
+        WorkspaceStore::open(root.path()),
+        Err(StoreError::NewerSchema(99))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), before);
+    for bad in [&before[..70], b"broken database", b""] {
+        fs::write(&path, bad).unwrap();
+        assert!(matches!(
+            WorkspaceStore::open(root.path()),
+            Err(StoreError::Damaged)
+        ));
+        assert_eq!(fs::read(&path).unwrap(), bad);
+    }
+}
+
+#[test]
+fn workspace_open_only_cleans_owned_staging_under_lock() {
+    let root = tempdir().unwrap();
+    let db = WorkspaceStore::open(root.path()).unwrap();
+    let staged = root.path().join("staging/lore-blob.tmp");
+    let unrelated = staged.with_file_name("notes.tmp");
+    fs::write(&staged, "pending").unwrap();
+    fs::write(&unrelated, "keep").unwrap();
+    assert!(matches!(
+        WorkspaceStore::open(root.path()),
+        Err(StoreError::WorkspaceInUse)
+    ));
+    assert!(staged.exists());
+    drop(db);
+    WorkspaceStore::open(root.path()).unwrap();
+    assert!(!staged.exists());
+    assert!(unrelated.exists());
+}
+
+#[test]
+fn generated_blobs_are_never_replaced() {
+    let root = tempdir().unwrap();
+    let db = WorkspaceStore::open(root.path()).unwrap();
+    let layout = WorkspaceLayout::new(root.path());
+    for i in 0..1000u32 {
+        let bytes = i.to_le_bytes().repeat((i % 53 + 1) as usize);
+        let digest = db.store_blob(&bytes).unwrap();
+        assert_eq!(digest, ContentDigest::from_bytes(&bytes));
+        let path = layout.blob_path(&digest);
+        let file = fs::File::open(&path).unwrap();
+        file.set_modified(std::time::UNIX_EPOCH).unwrap();
+        let before = file.metadata().unwrap().modified().unwrap();
+        assert_eq!(db.store_blob(&bytes).unwrap(), digest);
+        assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), before);
+        assert_eq!(fs::read(path).unwrap(), bytes);
+    }
+}
+
+#[test]
+fn never_trust_or_replace_corrupt_bytes() {
+    let root = tempdir().unwrap();
+    let mut db = WorkspaceStore::open(root.path()).unwrap();
+    let source = SourceId::new("notice").unwrap();
+    let version = db.import(&source, b"original").unwrap();
+    let path = WorkspaceLayout::new(root.path()).blob_path(&ContentDigest::from_bytes(b"original"));
+    fs::write(&path, "changed!").unwrap();
+    assert!(matches!(db.read(&version), Err(StoreError::Damaged)));
+    assert!(db.import(&source, b"original").is_err());
+    assert_eq!(fs::read(&path).unwrap(), b"changed!");
+}
+
+#[cfg(unix)]
+#[test]
+fn refuse_redirected_storage() {
+    let root = tempdir().unwrap();
+    let outside = tempdir().unwrap();
+    let db = WorkspaceStore::open(root.path()).unwrap();
+    let target = WorkspaceLayout::new(root.path()).blob_path(&ContentDigest::from_bytes(b"x"));
+    std::os::unix::fs::symlink(outside.path(), target.parent().unwrap()).unwrap();
+    assert!(db.store_blob(b"x").is_err());
+    assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 0);
+}
+
+#[test]
+fn workspace_open_leaves_unrelated_files_alone() {
+    let root = tempdir().unwrap();
+    let file = root.path().join(".lore-init");
+    fs::write(&file, b"unrelated").unwrap();
+    assert!(WorkspaceStore::open(root.path()).is_err());
+    assert_eq!(fs::read(file).unwrap(), b"unrelated");
+}
+
+#[test]
+fn failed_insert_rolls_back_the_logical_source() {
+    let root = tempdir().unwrap();
+    let mut db = WorkspaceStore::open(root.path()).unwrap();
+    let sql = Connection::open(root.path().join("lore.db")).unwrap();
+    sql.execute_batch(
+        "CREATE TRIGGER fail BEFORE INSERT ON source_versions
+        BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+    )
+    .unwrap();
+    let source = SourceId::new("log").unwrap();
+    assert!(db.import(&source, b"unchanged").is_err());
+    assert!(!sql
+        .prepare("SELECT * FROM sources")
+        .unwrap()
+        .exists([])
+        .unwrap());
+    sql.execute_batch("DROP TRIGGER fail").unwrap();
+    let version = db.import(&source, b"unchanged").unwrap();
+    assert_eq!(db.read(&version).unwrap(), b"unchanged");
+}
