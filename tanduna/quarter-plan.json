@@ -4,7 +4,7 @@
   "quarter": "Q1 · Dec 2026–Feb 2027",
   "start": "2026-12-08",
   "end": "2027-03-01",
-  "status": "Intended calendar. Tanduna shows the 57 quests as two published plans until re-plan ships; then this grouping is applied in one step.",
+  "status": "Historical 57-item calendar. Do not claim from this snapshot or replay pending edits. See docs/quests.md for the reconciled sequence and live links.",
   "published_plans": [
     {
       "id": "tpub_62edac1a4b73716f49bac414bbfd9a15",
