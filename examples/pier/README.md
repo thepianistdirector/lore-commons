@@ -22,6 +22,8 @@ Use Tab and Enter to activate controls. To try your own harmless files, choose *
 
 ## What the check means
 
+The packet limit applies after JSON encoding. Edits that would exceed 4 MiB leave the last exportable state intact. A repeated earlier edition stays in history. Choose **Keep original** to retain an earlier citation or reopen an earlier export.
+
 The exercise stores two whole UTF-8 texts and an editable note in memory. Each citation identifies one logical source, version digest, line, exact quote and zero-based UTF-8 byte interval with an exclusive end. Markdown stays inert. Editing in a browser text area can normalize line endings in a new revision. No source file is overwritten. Only explicit imports and saved revisions enter the notebook. There is no background file watcher.
 
 The checksum covers the serialized notebook. Reopening also recomputes each version digest and replays the decision history. This detects accidental changes. Anyone able to replace the contents can recompute a checksum. The example cannot authenticate authors, establish truth or check redistribution rights.
@@ -41,11 +43,13 @@ python3 archive.py passage-notebook.json
 python3 archive.py passage-notebook.json --html > reading-copy.html
 ```
 
-Open the HTML with scripts disabled. Follow [1] and [2], review the highlighted lines, then inspect the retained editions and the decision history. The HTML includes both full texts. Share it only with permission. Keep the original JSON for verification. Exit 0 means the archive checks passed. A citation can still be broken in the latest edition. Exit 2 means the file could not be checked.
+In a note, write `\[2]` for literal text and `[2]` for a notebook link. Open the HTML with scripts disabled. Follow [1] and [2], review the highlighted lines, then inspect the retained editions and the decision history. The HTML includes both full texts. Share it only with permission. Keep the original JSON for verification. Exit 0 means the archive checks passed. A citation can still be broken in the latest edition. Exit 2 means the file could not be checked.
 
 The independent implementation reads the writer's `pier-notebook/1` output. SHA-256 covers the UTF-8 encoding of the compact book object in serialized key order. Each edition digest covers its exact UTF-8 bytes. The reader reconstructs each line anchor, replays decisions in order and compares the current citation with the latest edition. It refuses duplicate keys and unsupported layouts. The script-free copy escapes document and note text. An author who replaces a notebook can replace its checksums too.
 
 ## Inspect one snapshot from a tool
+
+The stdio tools use dotted names. Hosts that restrict tool names may require the CLI instead.
 
 From the repository root, use Node.js 22 or later and a notebook you exported. These commands only read that file. Location numbers in the command line start at one. The saved anchor's version index starts at zero.
 

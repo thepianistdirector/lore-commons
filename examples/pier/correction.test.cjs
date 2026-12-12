@@ -63,3 +63,20 @@ test("no notice for unchanged pins, missing history or withheld material, no par
     assert.doesNotMatch(result.stderr, /Traceback|09:|Restricted/);
   }
 });
+
+test("a move within one edition distinguishes both spans and refuses negative zero",async t=>{
+  const {run,save}=await example(t);
+  const b=await create([{name:"A",text:"A\nA\nB",line:1},{name:"B",text:"Log",line:1}],"");
+  save("one",await pack(b));
+  decide(b.sources[0],2);
+  save("two",await pack(b));
+  decide(b.sources[0],3);
+  save("three",await pack(b));
+  const issued=run("issue","one","two","--source","1");
+  assert.equal(issued.status,0);
+  save("move",issued.stdout);
+  const rows=JSON.parse(run("trace","move","one","two","three").stdout);
+  assert.deepEqual(rows.map(r=>r.citations[0]),["review","replacement cited","same edition"]);
+  save("negative",issued.stdout.replace('"start":0','"start":-0'));
+  assert.equal(run("trace","negative","one").status,2);
+});
