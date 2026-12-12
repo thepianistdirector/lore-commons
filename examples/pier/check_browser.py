@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Exercise the local example on desktop and mobile widths."""
 
-from playwright.sync_api import sync_playwright
+import json
 from shutil import which
+
+from playwright.sync_api import sync_playwright
 
 url = "http://127.0.0.1:4162/"
 with sync_playwright() as p:
@@ -35,6 +37,38 @@ with sync_playwright() as p:
             assert not errors, errors
 
         check()
+        original = loc("#note").input_value()
+        hit("#challenge")
+        loc("#review[open]").wait_for()
+        assert "09:12" in loc("#accounts").inner_text()
+        hit("#bad")
+        assert "opened at 09:00" in loc("#after").inner_text()
+        hit("#reject")
+        assert loc("#note").input_value() == original
+        # Return a proposal as a disconnected client, then edit by hand.
+        proposal = page.evaluate("""async () => (await Evidence.open(await Reader.pack(book)))
+            .call('note.propose', {text:'The opening is disputed [1] [2].'})""")
+        packet = {
+            "name": "proposal.json",
+            "mimeType": "application/json",
+            "buffer": json.dumps(proposal).encode(),
+        }
+        loc("#note").fill("Manual note [1].")
+        loc("#proposal").set_input_files(packet)
+        page.get_by_text("This proposal is stale.", exact=False).wait_for()
+        assert loc("#note").input_value() == "Manual note [1]."
+        loc("#note").fill(original)
+        loc("#proposal").set_input_files(packet)
+        loc("#review[open]").wait_for()
+        hit("#accept")
+        assert loc("#note").input_value() == proposal["text"]
+        hit("#undo")
+        assert loc("#note").input_value() == original
+        loc("#query").fill("locked")
+        loc("#query").press("Enter")
+        hit("#results button:first-child")
+        assert "09:12" in loc("#passage [aria-pressed=true]").inner_text()
+        check()
         hit("#cards button:last-child")
         assert "locked at 09:12" in loc("#passage [aria-pressed=true]").inner_text()
         assert loc("#passage [aria-pressed=true]").evaluate(
@@ -47,6 +81,13 @@ with sync_playwright() as p:
         hit("#save")
         loc("#alert p").wait_for()
         assert "Broken in latest" in loc("#cards").inner_text()
+        assert "09:00" in loc("#compare").inner_text()
+        assert "09:30" in loc("#compare").inner_text()
+        loc("#query").fill("09:00")
+        loc("#query").press("Enter")
+        hit("#results button:first-child")
+        assert "09:00" in loc("#passage [aria-pressed=true]").inner_text()
+        hit("#latest")
         assert "09:12" in loc("#cards").inner_text()
         assert loc("#note").input_value() == note
         check()

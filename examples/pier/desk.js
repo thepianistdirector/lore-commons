@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+"use strict";
+
+const snapshot = async () => Evidence.open(await Reader.pack(book));
+let pendingProposal, undoDraft;
+
+function resetDesk(example) {
+  pendingProposal = undoDraft = null;
+  $("undo").hidden = $("matches").hidden = true;
+  $("query").value = "";
+  $("results").replaceChildren();
+  $("collection").textContent = example ? "Alder Pier  /  Evidence notebook" : "Local notebook  /  Two sources";
+  $("title").textContent = example ? "Did the gate open at nine?" : "Where did that claim come from?";
+}
+
+function compareEditions(source, anchor) {
+  const panel = $("compare");
+  panel.replaceChildren();
+  panel.hidden = source.versions.length < 2;
+  if (panel.hidden) return;
+  const newest = source.versions.length - 1;
+  const earlier = anchor.version === newest ? source.history.findLast(
+    entry => entry.anchor.version < newest)?.anchor : anchor;
+  if (!earlier) return;
+  const old = append(panel, "div", "");
+  const next = append(panel, "div", "");
+  append(old, "strong", "Earlier citation · v" + (earlier.version + 1));
+  append(old, "q", earlier.quote);
+  const rows = Reader.lines(source.versions[newest].text);
+  const line = anchor.version === newest ? anchor.line : earlier.line;
+  append(next, "strong", "Latest · v" + (newest + 1) + " · L" + line);
+  append(next, "q", rows[line-1] || "No text at this line");
+  if (anchor.version === newest) return;
+  const matches = rows.flatMap((row, i) => row === earlier.quote ? [i+1] : []);
+  const hint = !matches.length ? "No exact match. Review the wording."
+    : matches.length > 1 ? "Repeated passage. Check each occurrence."
+    : "Exact wording on line " + matches[0] + ". Check its context.";
+  append(panel, "small", hint);
+}
+
+$("find").onsubmit = async event => {
+  event.preventDefault();
+  if (!$("revision").hidden) return;
+  await run(async () => {
+    const api = await snapshot();
+    const hits = api.call("library.search", {query: $("query").value});
+    $("matches").hidden = false;
+    $("results").replaceChildren();
+    if (!hits.length) append($("results"), "p", "No matching passage in either account.");
+    for (const hit of hits) {
+      const {source, edition, line} = hit.location;
+      const row = append($("results"), "button", hit.name + " · v" + edition + " · L" + line);
+      append(row, "span", hit.quote);
+      row.onclick = () => {
+        $("matches").hidden = true;
+        view(source-1, true, false, hit.location);
+        $("message").textContent = "Showing a search result. The citation is unchanged.";
+      };
+    }
+    if (hits.length === 50) append($("results"), "small", "First 50 results. Refine your search for more.");
+  });
+  if (!$("matches").hidden) ($("results").querySelector("button") || $("dismiss")).focus();
+};
+$("dismiss").onclick = () => {
+  $("matches").hidden = true;
+  $("query").focus();
+};
+
+// Keep common text visible and highlight the minimal contiguous replacement.
+function showDiff(before, after) {
+  const left = Array.from(before), right = Array.from(after);
+  let i = 0, a = left.length, b = right.length;
+  while (i < Math.min(a, b) && left[i] === right[i]) i++;
+  while (a > i && b > i && left[a-1] === right[b-1]) { a--; b--; }
+  for (const [target, text, end, tag] of [["before", left, a, "del"], ["after", right, b, "ins"]]) {
+    const box = $(target);
+    box.textContent = text.slice(0,i).join("");
+    append(box, tag, text.slice(i,end).join(""));
+    box.append(document.createTextNode(text.slice(end).join("")));
+  }
+}
+
+function present(api, proposal, label) {
+  const result = proposal ? api.review(proposal) : api.call("claim.challenge");
+  pendingProposal = proposal;
+  $("review-error").textContent = "";
+  $("origin").textContent = label;
+  $("warnings").replaceChildren();
+  $("accounts").replaceChildren();
+  result.warnings.forEach(warning => append($("warnings"), "p", warning));
+  for (const {anchor, status} of result.accounts) {
+    const card = append($("accounts"), "div", "");
+    append(card, "strong", "[" + anchor.source + "] v" + (anchor.version + 1) + " · L" + anchor.line);
+    append(card, "q", anchor.quote);
+    append(card, "small", status);
+  }
+  $("exercise").hidden = !!proposal || $("intro").hidden ||
+    book.sources.some((s,i) => s.versions.length !== 1 || Reader.resolve(s).line !== sample[i].line);
+  $("changes").hidden = !proposal;
+  if (proposal) showDiff(result.before, result.after);
+  if (!$("review").open) $("review").showModal();
+}
+
+$("challenge").onclick = () => run(async () => present(await snapshot(), null, "Local time check · No model"));
+$("bad").onclick = async () => {
+  const api = await snapshot();
+  const proposal = api.call("note.propose", {text: "The east gate opened at 09:00 [1]."});
+  present(api, proposal, "Deliberately flawed example · Review before accepting");
+  $("reject").focus();
+};
+$("import-proposal").onclick = () => $("proposal").click();
+$("proposal").onchange = () => run(async () => {
+  const file = $("proposal").files[0];
+  $("proposal").value = "";
+  const candidate = JSON.parse(await readFile(file, 65536));
+  present(await snapshot(), candidate, "Returned proposal · Unverified author");
+});
+$("exit-review").onclick = () => $("review").close();
+$("review").onclose = () => { pendingProposal = null; };
+$("reject").onclick = () => {
+  $("review").close();
+  $("message").textContent = "Draft rejected. Your note and citations are unchanged.";
+  $("note").focus();
+};
+$("accept").onclick = async () => {
+  const offered = pendingProposal;
+  try {
+    const api = await snapshot();
+    if (!$("review").open || pendingProposal !== offered) return;
+    // Recheck the complete snapshot at the point of human acceptance.
+    const {before, after} = api.review(offered);
+    undoDraft = {before, after};
+    book.note = $("note").value = after;
+    $("undo").hidden = false;
+    $("review").close();
+    $("note").focus();
+    $("message").textContent = "Draft accepted. The previous note is available until you replace this notebook or accept another draft.";
+  } catch (error) {
+    $("review-error").textContent = error.message;
+  }
+};
+$("undo").onclick = () => {
+  if (!undoDraft) return;
+  if (book.note !== undoDraft.after) {
+    $("message").textContent = "You edited this note. Your later changes are protected. Copy the earlier text below if needed.";
+    const copy = append($("message"), "textarea", "");
+    copy.setAttribute("aria-label", "Earlier text");
+    copy.readOnly = true;
+    copy.value = undoDraft.before;
+    copy.focus();
+    return;
+  }
+  book.note = $("note").value = undoDraft.before;
+  undoDraft = null;
+  $("undo").hidden = true;
+  $("message").textContent = "Earlier note restored. Citations are unchanged.";
+  $("note").focus();
+};

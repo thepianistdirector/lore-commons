@@ -38,13 +38,14 @@ function append(parent, tag, text, className = "") {
   return node;
 }
 
-function view(index, focus = true, latest = false) {
+function view(index, focus = true, latest = false, hit = null) {
   active = index;
   const source = current();
   const anchor = Reader.resolve(source);
-  version = latest ? source.versions.length - 1 : anchor.version;
+  version = hit ? hit.edition - 1 : latest ? source.versions.length - 1 : anchor.version;
   // A new version never inherits the old selection.
-  selected = version === anchor.version ? anchor.line : null;
+  selected = hit ? hit.line : version === anchor.version ? anchor.line : null;
+  $("find").querySelector("button").disabled = false;
   $("revision").hidden = true;
   $("edit").hidden = false;
   $("reading").hidden = false;
@@ -68,7 +69,8 @@ function view(index, focus = true, latest = false) {
       ? "The new version no longer matches the cited bytes. The original is preserved."
       : "The source changed. Check the surrounding text before deciding.", "warning");
   }
-  $("tip").textContent = isLatest
+  compareEditions(source, anchor);
+  $("tip").textContent = hit ? "Search result. Your saved citation has not changed." : isLatest
     ? "Select a line to cite it. Your note stays unchanged."
     : "This is the pinned passage. Show the latest version to choose another line.";
   $("passage").replaceChildren();
@@ -79,6 +81,7 @@ function view(index, focus = true, latest = false) {
     line.append(document.createTextNode(text));
     line.dataset.line = i + 1;
     line.onclick = () => {
+      if (!isLatest) return;
       selected = i + 1;
       selectLine();
     };
@@ -112,6 +115,7 @@ function selectLine() {
 
 function start(next, example = false) {
   book = next;
+  resetDesk(example);
   $("note").value = book.note;
   $("intro").hidden = !example;
   $("workspace").hidden = false;
@@ -143,6 +147,8 @@ async function run(action) {
 $("note").oninput = () => { book.note = $("note").value; };
 $("edit").onclick = () => {
   for (const card of $("cards").children) card.disabled = true;
+  $("matches").hidden = true;
+  $("find").querySelector("button").disabled = true;
   $("draft").value = current().versions.at(-1).text;
   $("revision").hidden = false;
   $("reading").hidden = true;
@@ -152,7 +158,9 @@ $("edit").onclick = () => {
 $("cancel").onclick = () => view(active);
 $("save").onclick = async () => {
   await run(async () => {
-    await Reader.revise(current(), $("draft").value);
+    const original = current().versions.at(-1).text;
+    const edited = $("draft").value;
+    if (original.replace(/\r\n?/g, "\n") !== edited) await Reader.revise(current(), edited);
     view(active, false, true);
     $("message").textContent = label(current());
   });
@@ -205,5 +213,5 @@ $("export").onclick = () => run(async () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   $("message").textContent = "Export prepared. Open the JSON here to check the recorded passages.";
 });
-run(async () => start(await Reader.create(sample,
-  "The posted opening time was 09:00 [1]. The steward found the gate locked at 09:12 [2]. The exact opening time is unknown."), true));
+document.addEventListener("DOMContentLoaded", () => run(async () => start(await Reader.create(sample,
+  "The posted opening time was 09:00 [1]. The steward found the gate locked at 09:12 [2]. The exact opening time is unknown."), true)));
