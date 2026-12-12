@@ -72,3 +72,17 @@ For a compatible MCP client, configure a local stdio command of `node` with thre
 Before editing the sample, choose **Check my argument** and **Try a flawed suggestion**. The sample deliberately turns the scheduled opening into a claim about what happened. Compare the log, then **Reject draft**. Both passages and your note remain intact. Search for 09:00 after revising the notice. Opening an older search result never changes your saved citation.
 
 To test a returned proposal, keep the exported notebook open, run the `note.propose` command above on that export and choose **Review proposal**. Inspect the removed and added text alongside both accounts. Only **Accept draft** replaces the note. A proposal for an earlier snapshot is refused, including after a source change. **Undo accepted draft** restores the last note in memory. After a further manual edit it offers the previous wording for copying and preserves the later edit. Closing the page discards this one-step recovery. Export before leaving.
+
+## Share only what can travel
+
+**Export full notebook** saves everything for editing, including old versions. **Share a selection** creates a separate `pier-exchange/1` JSON reading copy for an independent reviewer. All text starts excluded. Withheld sources leave a numbered position and the SHA-256 of the pinned edition. Their names, content, quotes and history stay out. A fingerprint can identify a known document. Do not send a copy if even that disclosure is restricted.
+
+An included source travels with all its editions. Review its contents and any note you include for passages copied from other works. This tool cannot decide your rights or remove all such references. Changing a selection clears confirmation. Saving does not send anything.
+
+From a folder containing `archive.py` and `pier-exchange.json`, run the following with a new destination name.
+
+```bash
+python3 archive.py pier-exchange.json --extract review
+```
+
+The folder contains the original JSON, an offline HTML reading copy, the editable Markdown note if selected and numbered UTF-8 text files for each included edition. Source names are never used as paths. The independent reader marks withheld passages unverified. It checks the file before creating the directory and refuses an existing destination. If storage fails midway, a partial folder may remain. Keep the JSON as the record. Edits to extracted text do not update its hashes. The example editor and agent tools require a full notebook.

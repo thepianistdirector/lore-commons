@@ -148,9 +148,22 @@ def verify(data):
     book = packet["book"]
     require(digest(compact(book)) == packet["sha256"])
     require(set(book) == {"format", "note", "sources"})
-    require(book["format"] == "pier-notebook/1" and units(book["note"]) <= 8000)
+    require(book["format"] in ("pier-notebook/1", "pier-exchange/1"))
+    selection = book["format"] == "pier-exchange/1"
+    if selection:
+        # A reply binds to the exact selection the writer can reconstruct.
+        require(list(book) == ["format", "note", "sources"])
+    require((selection and book["note"] is None) or units(book["note"]) <= 8000)
     require(isinstance(book["sources"], list) and len(book["sources"]) == 2)
-    checks = [inspect(s, i) for i, s in enumerate(book["sources"], 1)]
+    checks = []
+    for i, source in enumerate(book["sources"], 1):
+        if selection and source.get("withheld") is True:
+            require(list(source) == ["id", "withheld", "digest"])
+            require(type(source["id"]) is int and source["id"] == i)
+            require(re.fullmatch("[0-9a-f]{64}", source["digest"]))
+            checks.append({"status": "Withheld", "digest": source["digest"]})
+        else:
+            checks.append(inspect(source, i))
     return book, {"sha256": packet["sha256"], "citations": checks}
 
 
@@ -170,6 +183,11 @@ mark{background:#ffe698}a{color:#135578}code{font-size:.9rem}</style>
     yield f"<article>{references(note)}</article>"
     yield '<nav><a href="#source-1">First account</a> · <a href="#source-2">Second account</a></nav>'
     for s, result in zip(book["sources"], report["citations"]):
+        if result["status"] == "Withheld":
+            yield f'<section id="source-{s["id"]}"><h2>Withheld · account {s["id"]}</h2>'
+            yield f"<p>Only the pinned fingerprint was shared. Passage unverified.</p><code>{s['digest']}</code>"
+            yield '<p><a href="#note">Back to note</a></p></section>'
+            continue
         a = result["anchor"]
         yield f'<section id="source-{s["id"]}"><h2>{escape(s["name"])}</h2>'
         yield f"<p>{result['status']} · Edition {a['version'] + 1} · Line {a['line']}</p>"
@@ -197,10 +215,31 @@ mark{background:#ffe698}a{color:#135578}code{font-size:.9rem}</style>
     yield f"<p>Notebook SHA-256<br><code>{report['sha256']}</code></p></main></html>"
 
 
+def extract(directory, data, book, report):
+    # Validate before creating anything. Never interpret source names as paths.
+    files = {
+        "archive.json": data,
+        "reading.html": "\n".join(render(book, report)).encode(),
+    }
+    if book["note"] is not None:
+        files["note.md"] = book["note"].encode()
+    for s in book["sources"]:
+        for edition, v in enumerate(s.get("versions", []), 1):
+            files[f"source-{s['id']}-v{edition}.txt"] = v["text"].encode()
+    directory.mkdir(mode=0o700)
+    for name, content in files.items():
+        with (directory / name).open("xb") as output:
+            output.write(content)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="Notebook JSON or - for stdin")
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--extract", type=Path, help="Write editable copies to a new directory"
+    )
+    mode.add_argument(
         "--html", action="store_true", help="Emit a script-free reading copy"
     )
     args = parser.parse_args()
@@ -211,6 +250,8 @@ def main():
             with Path(args.input).open("rb") as stream:
                 data = stream.read(LIMIT + 1)
         book, report = verify(data)
+        if args.extract:
+            extract(args.extract, data, book, report)
         output = "\n".join(render(book, report)) if args.html else compact(report)
         sys.stdout.buffer.write((output + "\n").encode())
     except (

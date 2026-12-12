@@ -37,6 +37,17 @@ with sync_playwright() as p:
             assert not errors, errors
 
         check()
+        hit("#share")
+        assert loc("#download-selection").is_disabled()
+        loc("#permission").check()
+        loc("#include-first").check()
+        assert not loc("#permission").is_checked()
+        loc("#permission").check()
+        with page.expect_download() as copy:
+            hit("#download-selection")
+        text = copy.value.path().read_text(encoding="utf8")
+        assert "Visitor notice" in text and "Steward log" not in text
+        assert "09:12" not in text and json.loads(text)["book"]["note"] is None
         original = loc("#note").input_value()
         hit("#challenge")
         loc("#review[open]").wait_for()

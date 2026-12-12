@@ -174,3 +174,53 @@ $("undo").onclick = () => {
   $("message").textContent = "Earlier note restored. Citations are unchanged.";
   $("note").focus();
 };
+
+function selection() {
+  return {first: $("include-first").checked, second: $("include-second").checked,
+    note: $("include-note").checked};
+}
+
+function previewSelection() {
+  const choices = selection();
+  const summary = $("selection-summary");
+  summary.replaceChildren();
+  book.sources.forEach((source, i) => {
+    const included = i === 0 ? choices.first : choices.second;
+    append(summary, "p", "[" + source.id + "] " + (included
+      ? "Name, full text of all " + source.versions.length + " edition(s), quotes and decision history"
+      : "Withheld · pinned SHA-256 only"));
+  });
+  append(summary, "p", choices.note ? "Complete note included" : "Note withheld");
+  $("selection-note").hidden = !choices.note;
+  $("selection-note").textContent = choices.note ? book.note : "";
+  $("permission").checked = false;
+  $("download-selection").disabled = true;
+}
+
+$("share").onclick = () => {
+  $("select-files").reset();
+  for (const [i,key] of ["first", "second"].entries()) {
+    $("label-" + key).textContent = book.sources[i].name;
+    $("include-" + key).onchange = previewSelection;
+  }
+  $("include-note").onchange = previewSelection;
+  previewSelection();
+  $("sharing").showModal();
+};
+$("permission").onchange = () => { $("download-selection").disabled = !$("permission").checked; };
+$("cancel-selection").onclick = () => $("sharing").close();
+$("select-files").onsubmit = async event => {
+  event.preventDefault();
+  if (!$("permission").checked) return;
+  const flags = selection();
+  try {
+    const data = await Exchange.select(book, flags);
+    if (!$("sharing").open || !$("permission").checked ||
+        JSON.stringify(flags) !== JSON.stringify(selection())) return;
+    downloadJSON("pier-exchange.json", data);
+    $("sharing").close();
+    $("message").textContent = "Reading copy prepared. Use archive.py to verify it. Keep a full notebook for editing.";
+  } catch {
+    $("share-error").textContent = "Copy could not be prepared. Review the selected files.";
+  }
+};
