@@ -74,3 +74,21 @@ test("deduplicate identical revisions and refuse blank sources", async () => {
   await assert.rejects(revise(s, "  "));
   assert.equal(s.versions.length, 1);
 });
+
+test("decisions require real UTC instants before changing history", async () => {
+  const b = await sample();
+  const before = await pack(b);
+  for (const at of ["yesterday", "2026-02-29T00:00:00.000Z", "0000-01-01T00:00:00.000Z", null]) {
+    assert.throws(() => decide(b.sources[0], 1, at));
+    assert.equal(await pack(b), before);
+  }
+  decide(b.sources[0], 1, "2024-02-29T00:00:00.000Z");
+  assert.deepEqual(await unpack(await pack(b)), b);
+});
+
+test("source names must round-trip through UTF-8", async () => {
+  const input = name => create([{name, text:"A", line:1}, {name:"B", text:"B", line:1}], "");
+  await assert.rejects(input("broken\ud800"));
+  const book = await input("𐐀");
+  assert.deepEqual(await unpack(await pack(book)), book);
+});
