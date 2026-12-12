@@ -20,6 +20,7 @@ const Evidence = (() => {
     }),
     tool("claim.challenge", "Inspect both cited accounts for times and wording to check. No truth verdict.", {claim: string(8000)}, []),
     tool("correction.trace", "List recorded decisions and compare each pin to the latest text."),
+    tool("note.excerpt", "Return both exact cited lines as a draft for review. No model required."),
     tool("note.propose", "Return a draft for human review, bound to this snapshot. Never applies it.", {text: string(8000)})
   ];
 
@@ -109,6 +110,10 @@ const Evidence = (() => {
         }
         case "correction.trace": return structuredClone(book.sources.map(trace));
         case "claim.challenge": return structuredClone(challenge(book, args.claim ?? book.note));
+        case "note.excerpt": {
+          const text = book.sources.map(s => "“" + reader.resolve(s).quote + "” [" + s.id + "]").join("\n\n");
+          return call("note.propose", {text});
+        }
         case "note.propose": {
           if (/\[(?![12]\])\d+\]/.test(args.text)) throw new Error("Unknown citation number.");
           return {format: "pier-proposal/1", base, text: args.text};

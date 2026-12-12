@@ -96,6 +96,8 @@ function present(api, proposal, label) {
   }
   $("exercise").hidden = !!proposal || $("intro").hidden ||
     book.sources.some((s,i) => s.versions.length !== 1 || Reader.resolve(s).line !== sample[i].line);
+  $("assist").hidden = !!proposal;
+  $("assist").querySelector("details").open = false;
   $("changes").hidden = !proposal;
   if (proposal) showDiff(result.before, result.after);
   if (!$("review").open) $("review").showModal();
@@ -116,7 +118,50 @@ $("proposal").onchange = () => run(async () => {
   present(await snapshot(), candidate, "Returned proposal · Unverified author");
 });
 $("exit-review").onclick = () => $("review").close();
-$("review").onclose = () => { pendingProposal = null; };
+let generation;
+function stopAssistant() {
+  generation?.abort();
+  generation = null;
+  $("bad").disabled = $("excerpt").disabled = $("generate").disabled = false;
+  $("thinking").textContent = "";
+}
+$("review").onclose = () => {
+  if (!$("review").open) {
+    stopAssistant();
+    pendingProposal = null;
+  }
+};
+$("excerpt").onclick = async () => {
+  try {
+    const api = await snapshot();
+    if (!$("review").open) return;
+    present(api, api.call("note.excerpt"), "Exact excerpts · No model");
+    $("reject").focus();
+  } catch {
+    $("review-error").textContent = "These passages do not fit a two-citation draft. Write your own summary.";
+  }
+};
+$("generate").onclick = async () => {
+  const request = new AbortController();
+  generation = request;
+  const timeout = setTimeout(() => request.abort(), 30000);
+  $("bad").disabled = $("excerpt").disabled = $("generate").disabled = true;
+  $("thinking").textContent = "Waiting for the local model. Close to cancel.";
+  $("review-error").textContent = "";
+  try {
+    const api = await snapshot();
+    const proposal = await Assistant.suggest(api, globalThis.LanguageModel, request.signal);
+    if (generation !== request || !$("review").open) return;
+    present(api, proposal, "On-device AI · Check both citations and the conclusion");
+    $("reject").focus();
+  } catch {
+    if (generation === request && $("review").open)
+      $("review-error").textContent = "No usable local draft. The model may be unavailable or its output failed checks. Try quoting both passages.";
+  } finally {
+    clearTimeout(timeout);
+    if (generation === request) stopAssistant();
+  }
+};
 $("reject").onclick = () => {
   $("review").close();
   $("message").textContent = "Draft rejected. Your note and citations are unchanged.";

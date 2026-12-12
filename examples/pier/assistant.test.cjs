@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+const {test} = require("node:test");
+const assert = require("node:assert/strict");
+const Reader = require("./reader.js");
+const Evidence = require("./operations.js");
+const Assistant = require("./assistant.js");
+
+async function prepare() {
+  const book = await Reader.create([
+    {name:"Secret name", text:"Hidden line\nThe gate opens at 09:00.", line:2},
+    {name:"Log", text:"Gate locked at 09:12.\nOther material.", line:1}
+  ], "It opened on time [1].");
+  await Reader.revise(book.sources[0],"Another version.");
+  return {api:await Evidence.open(await Reader.pack(book)), book};
+}
+
+test("local extractive draft includes both exact passages and leaves the note alone", async () => {
+  const {api,book} = await prepare();
+  const proposal = api.call("note.excerpt");
+  const review = api.review(proposal);
+  assert.equal(review.before, book.note);
+  for (const s of book.sources) assert.ok(review.after.includes(Reader.resolve(s).quote));
+  assert.doesNotMatch(review.after, /Another version|Hidden line/);
+  assert.match(review.after, /\[1\].*\[2\]/s);
+  assert.equal(review.accounts[0].status,"Broken in latest");
+});
+
+test("decline downloads, aborted requests and missing providers without fallback", async () => {
+  const {api} = await prepare();
+  let calls = 0;
+  for (const status of ["unavailable","downloadable","downloading","available"]) {
+    const provider = {availability:async()=>status, create:async()=>calls++};
+    const control = new AbortController();
+    if (status === "available") control.abort();
+    await assert.rejects(Assistant.suggest(api,provider,control.signal));
+  }
+  await assert.rejects(Assistant.suggest(api,undefined,new AbortController().signal));
+  assert.equal(calls,0);
+});
+
+test("constrain model input, reject missing accounts and made-up times, always dispose", async () => {
+  const {api, book} = await prepare();
+  let destroyed = 0;
+  for (const text of ["Maybe [1].","At 08:30 [1] [2].","See [3] [1] [2].","Schedule [1] differs from observation [2]."]) {
+    let input;
+    const provider = {availability: async()=>"available", create: async()=>({
+      prompt: async data => {input = data; return text;}, destroy:()=>destroyed++
+    })};
+    const draft = Assistant.suggest(api,provider,new AbortController().signal);
+    if (text.startsWith("Schedule")) {
+      const proposal = await draft;
+      assert.equal(api.review(proposal).after, text);
+      book.note = "Edited by hand.";
+      const fresh = await Evidence.open(await Reader.pack(book));
+      assert.throws(()=>fresh.review(proposal), /stale/);
+    } else await assert.rejects(draft);
+    assert.match(input,/It opened on time/);
+    assert.match(input,/09:00.*09:12/s);
+    assert.doesNotMatch(input,/Hidden line|Secret name|Another version|Other material/);
+  }
+  assert.equal(destroyed,4);
+});

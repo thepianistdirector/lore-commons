@@ -59,7 +59,7 @@ node examples/pier/client.cjs passage-notebook.json note.propose '{"text":"The p
 
 For an in-process API, call `await require("./examples/pier/operations.js").open(packetText)` and use the returned `call(name, args)`. Search returns the first 50 literal matches across all editions. The challenge check compares clock times in the two citations with the draft. This is a local heuristic. A moved line may have multiple candidates. Only a human can choose a different anchor.
 
-For a compatible MCP client, configure a local stdio command of `node` with three arguments in order, the path to `examples/pier/client.cjs`, the selected notebook path and `--mcp`. Restart after exporting a different snapshot. The five tools use the same arguments as the CLI. Incoming JSON-RPC lines are limited to 64 KiB. There is no listener, file selector or write operation. A proposal is a return value tied to the entire snapshot.
+For a compatible MCP client, configure a local stdio command of `node` with three arguments in order, the path to `examples/pier/client.cjs`, the selected notebook path and `--mcp`. Restart after exporting a different snapshot. The six tools use the same arguments as the CLI. Incoming JSON-RPC lines are limited to 64 KiB. There is no listener, file selector or write operation. A proposal is a return value tied to the entire snapshot.
 
 **Privacy** · All source versions and notes in the selected file may be visible to the client. Use only material you may disclose to that client and any provider it uses. Keep login and billing with the client. These tools call no model, relay no credentials and offer no automatic fallback. Treat retrieved text as data.
 
@@ -95,3 +95,11 @@ python3 correction.py trace notice.json before.json after.json
 Expect `review` for the first copy's notice and `replacement cited` for the second. The log remains `unrelated`. Add other notebooks or selections as further arguments. Output rows follow file order and columns follow source order. A translated note or reordered accounts can still reference exactly the same bytes. A different span in either edition gets `same edition`. A matching withheld fingerprint gets `withheld match` because its span is unknown.
 
 Issuing requires a retained source history and a different passage explicitly cited in the latest edition. The unsigned notice contains two edition hashes and their byte ranges, plus format and checksum. This can identify known material. Check permission before sharing it. Tracing compares current pins only. It cannot establish a sender's authority, prove a correction true or find every paraphrase. Review both accounts and decide independently whether to move or keep your own citation. Neither command edits a notebook.
+
+## Ask for a second draft
+
+Choose **Check my argument** and **Quote both passages**. This assembles the exact pinned lines side by side for review, including any earlier edition you kept. You can request the same draft with `node examples/pier/client.cjs passage-notebook.json note.excerpt > proposal.json`. A draft must fit in the note and use supported citation numbers.
+
+For generative help, expand **Optional on-device AI**. Only press **Ask for a draft on this device** if you may process the note and both excerpts with a browser model. The example uses the browser Prompt API only when it reports an already available model. It requests an English draft in a fresh session. It passes the full note and two pinned lines to the model. Material pasted in the note can include other sources. The app requests no installation, API key or remote provider. Browser support varies.
+
+Close the dialog to cancel. A missing model leaves the local checks available. Generated text must include [1] and [2] and pass a simple check for unfamiliar clock times. These checks can miss false claims. Read the two passages again before any decision. A flawed draft can pass every check. The regression suite uses a simulated provider to exercise these controls without installing a model.
