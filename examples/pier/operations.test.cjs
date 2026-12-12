@@ -139,3 +139,44 @@ test("compare clock sets by account, independent of order, padding and repetitio
     assert.ok(warnings.some(w => w.includes("absent from both")));
   }
 });
+
+test("search reopens a Greek prefix with an original medial sigma", async t => {
+  const b = await Reader.create([
+    {name:"A",text:"First\nΟΣΑ Καφέ",line:2},{name:"B",text:"Other",line:1}
+  ],"");
+  const packet = await Reader.pack(b);
+  const api = await Evidence.open(packet);
+  const args = {query:"ΟΣ"};
+  const hits = api.call("library.search",args);
+  assert.equal(hits.length,1);
+  assert.equal(api.call("passage.open",hits[0].location).quote,"ΟΣΑ Καφέ");
+  assert.deepEqual(api.call("library.search",{query:"ος"}),hits);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),"pier-"));
+  t.after(() => fs.rmSync(dir,{recursive:true,force:true}));
+  const file = path.join(dir,"input.json");
+  fs.writeFileSync(file,packet);
+  const run = (argv,input) => spawnSync(process.execPath,["client.cjs",file,...argv],
+    {cwd:__dirname,input,encoding:"utf8",timeout:5000});
+  assert.deepEqual(JSON.parse(run(["library.search",JSON.stringify(args)]).stdout),hits);
+  const messages = [
+    {id:1,method:"initialize",params:{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"test",version:"1"}}},
+    {method:"notifications/initialized"},
+    {id:2,method:"tools/call",params:{name:"library.search",arguments:args}}
+  ].map(m=>JSON.stringify({jsonrpc:"2.0",...m})).join("\n")+"\n";
+  const reply = run(["--mcp"],messages).stdout.trim().split("\n").map(JSON.parse).find(r=>r.id===2);
+  assert.deepEqual(JSON.parse(reply.result.content[0].text),hits);
+});
+
+test("account times and proposals use the same twelve-hour clock", async () => {
+  const source = "9:00am, 12:01 A.M., 12:15pm, 5:30 p.m.";
+  const b = await Reader.create([{name:"A",text:source,line:1},
+    {name:"B",text:"09:00 00:01 12:15 17:30",line:1}], "9:00AM");
+  const api = await Evidence.open(await Reader.pack(b));
+  const result = api.call("claim.challenge");
+  assert.equal(result.accounts[0].anchor.quote,source);
+  assert.deepEqual(result.accounts[0].times,["09:00","00:01","12:15","17:30"]);
+  assert.doesNotMatch(result.warnings.join(" "),/different times|absent/);
+  for (const claim of ["10:30am", "9:00PM", "10:30 a.m."])
+    assert.match(api.call("claim.challenge",{claim}).warnings.join(" "),/absent/);
+});
