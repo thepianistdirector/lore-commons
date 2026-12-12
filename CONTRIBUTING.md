@@ -20,6 +20,7 @@ Welcome! Lore Commons is an open-source, local-first research workbench built un
 
 Coding agents are welcome for design, implementation, tests, documentation, and review. Follow [AGENTS.md](AGENTS.md) and [AGENT-WORK.md](AGENT-WORK.md):
 
+- Current OpenAI work requires exactly `gpt-6.3-astra` at high effort or higher. Verify effort separately because the family map records IDs only. Keep historical evidence under its original model and revision. Never relabel an earlier run.
 - Agent-built pull requests must include a `Built-by: <model-id>` line in the PR body (matching `.github/review-models.json`) and pass cross-family `review-bound` verification. Human contributor PRs without a `Built-by:` line require the maintainer to confirm the head commit with a `<!-- human-pr-ok <head_sha> -->` comment (editing or deleting it immediately revokes the status).
 - Distinguish what was generated from what was verified in CI or runtime.
 - Report exact commands run and outcomes observed; never claim checks that did not execute.

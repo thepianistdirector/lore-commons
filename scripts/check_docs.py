@@ -75,7 +75,7 @@ REQUIRED_README_SNIPPETS = [
 
 REQUIRED_REVIEW_MODELS = {
     "claude-opus-5-5": "anthropic",
-    "gpt-6.2-astra": "openai",
+    "gpt-6.3-astra": "openai",
     "gemini-4-neon": "google",
 }
 
