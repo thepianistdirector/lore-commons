@@ -117,7 +117,7 @@ $("import-proposal").onclick = () => $("proposal").click();
 $("proposal").onchange = () => run(async () => {
   const file = $("proposal").files[0];
   $("proposal").value = "";
-  const candidate = JSON.parse(await readFile(file, 65536));
+  const candidate = Reader.parsePacket(await readFile(file, 65536));
   present(await snapshot(), candidate, "Returned proposal · Unverified author");
 });
 $("exit-review").onclick = () => $("review").close();
@@ -145,21 +145,25 @@ $("accept").onclick = async () => {
     $("review-error").textContent = error.message;
   }
 };
+function offerEarlierText(reason) {
+  $("message").textContent = reason + " Copy the earlier text below if needed.";
+  const copy = append($("message"), "textarea", "");
+  copy.setAttribute("aria-label", "Earlier text");
+  copy.readOnly = true;
+  copy.value = undoDraft.before;
+  copy.focus();
+}
+
 $("undo").onclick = () => {
   if (!undoDraft) return;
   if (book.note !== undoDraft.after) {
-    $("message").textContent = "You edited this note. Your later changes are protected. Copy the earlier text below if needed.";
-    const copy = append($("message"), "textarea", "");
-    copy.setAttribute("aria-label", "Earlier text");
-    copy.readOnly = true;
-    copy.value = undoDraft.before;
-    copy.focus();
+    offerEarlierText("You edited this note. Your later changes are protected.");
     return;
   }
   try {
     Reader.setNote(book, undoDraft.before);
   } catch (error) {
-    $("message").textContent = error.message;
+    offerEarlierText(error.message + " Your current note and editions are unchanged.");
     return;
   }
   $("note").value = undoDraft.before;

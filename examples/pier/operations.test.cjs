@@ -125,3 +125,17 @@ test("both client entry points refuse a packet BOM and preserve source BOMs",asy
   fs.writeFileSync(file,"\ufeff"+packet);
   for (const op of ["correction.trace","--mcp"]) assert.equal(run(op).status,2);
 });
+
+test("compare clock sets by account, independent of order, padding and repetition", async () => {
+  const schedule = "Open 09:00–17:00.";
+  for (const [second, different] of [
+    [schedule, false], ["17:00, 9:00, 09:00", false], ["Closed.", false],
+    ["Open at 09:00.", true], ["At 09:12.", true]
+  ]) {
+    const b = await Reader.create([schedule, second].map(text => ({name:"Hours",text,line:1})), "At 19:00");
+    const api = await Evidence.open(await Reader.pack(b));
+    const {warnings} = api.call("claim.challenge");
+    assert.equal(warnings.some(w => w.includes("different times")), different, second);
+    assert.ok(warnings.some(w => w.includes("absent from both")));
+  }
+});
