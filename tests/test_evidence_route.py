@@ -52,6 +52,14 @@ class Milestones(unittest.TestCase):
         match = re.search(r"/blob/([a-f0-9]{40})/examples/pier/README.md", readme)
         self.assertIsNotNone(match)
         self.assertIn(match.group(1), progress)
+        shell = readme.split("### Break and repair the citation", 1)[1].split("```bash", 1)[1].split("```", 1)[0]
+        self.assertIn(f"reader={match.group(1)}", shell)
+        self.assertIn('git fetch --no-tags --depth=1 origin "$reader"', shell)
+        self.assertIn('git checkout --detach "$reader"', shell)
+        guard = 'test "$(git rev-parse HEAD)" = "$reader"'
+        self.assertLess(shell.index(guard), shell.index("python3 -m http.server"))
+        self.assertIn("set -e", shell)
+        self.assertNotIn("--branch", shell)
         for step in ("Reject draft", "Broken in latest", "archive.py", "Share a selection"):
             self.assertIn(step, readme)
         for number in range(24, 32):

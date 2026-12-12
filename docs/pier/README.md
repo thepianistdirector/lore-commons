@@ -1,6 +1,6 @@
 # What changes when a source changes?
 
-These two fictional documents were written for Lore Commons. Use a disposable folder. The commands below use a POSIX shell from the repository root and never edit the examples.
+These two fictional documents were written for Lore Commons. Use a disposable folder. Run these commands from the repository root in a POSIX shell with `mktemp` and GNU `sha256sum`. If your system provides Perl’s `shasum` instead, replace each `sha256sum` with `shasum -a 256`, including the checks. The commands leave the examples untouched.
 
 ```bash
 case_dir=$(mktemp -d)
