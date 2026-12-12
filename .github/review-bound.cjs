@@ -96,11 +96,14 @@ async function corrections(rec,models,ancestor) {
   }
 }
 
+const evidenceMarker = body => typeof body === "string" && /^<!--\s*(review-bound|human-pr-ok)/i.test(body.trim());
+
 function ownerComments(comments,owner) {
   assert(Number.isSafeInteger(owner.id) && owner.type === "User" && text(owner.login));
   const originals = comments.filter(c => c.user?.id === owner.id &&
     c.user.type === "User" && c.user.login === owner.login);
-  const records = originals.filter(c => /^<!--\s*(review-bound|human-pr-ok)/i.test(c.body.trim()));
+  assert(originals.every(c => typeof c.body === "string"));
+  const records = originals.filter(c => evidenceMarker(c.body));
   let prior = 0, time = 0;
   for (const c of records) {
     assert(Number.isSafeInteger(c.id) && c.id > prior && text(c.created_at) &&
@@ -109,6 +112,88 @@ function ownerComments(comments,owner) {
     prior = c.id;
   }
   return records.map(c=>({id:c.id,body:c.body.trim(),created:c.created_at}));
+}
+
+// GitHub omits deleted comments from listComments. The timeline tells us when
+// a comment disappeared, but not its contents. An owner or unknown deletion
+// can only invalidate evidence, never identify a reviewer or grant a vote.
+async function lastDeletion(github,repo,number,owner) {
+  const query = `query($owner:String!, $repo:String!, $number:Int!, $cursor:String) {
+    repository(owner:$owner, name:$repo) {
+      pullRequest(number:$number) {
+        timelineItems(first:100, after:$cursor, itemTypes:[COMMENT_DELETED_EVENT]) {
+          nodes { ... on CommentDeletedEvent {
+            createdAt deletedCommentAuthor { __typename ... on User { databaseId } }
+          } }
+          pageInfo { hasNextPage endCursor }
+        }
+      }
+    }
+  }`;
+  let cursor=null, newest=0;
+  const seen = new Set();
+  for (;;) {
+    const result=await github.graphql(query,{...repo,number,cursor});
+    const {nodes,pageInfo}=result.repository.pullRequest.timelineItems;
+    assert(Array.isArray(nodes) && typeof pageInfo.hasNextPage === "boolean");
+    for (const {createdAt,deletedCommentAuthor:author} of nodes) {
+      const time=Date.parse(createdAt);
+      assert(text(createdAt) && Number.isFinite(time));
+      if (!Number.isSafeInteger(author?.databaseId) || author.databaseId === owner.id)
+        newest=Math.max(newest,time);
+    }
+    if (!pageInfo.hasNextPage) return newest;
+    cursor=pageInfo.endCursor;
+    assert(text(cursor) && !seen.has(cursor));
+    seen.add(cursor);
+  }
+}
+
+// A deletion can reach the workflow before the timeline reflects it. Save a
+// denial-only checkpoint in the existing failure status. An edit that erases
+// the review marker has the same effect as deleting the comment.
+function removedRecord(context,owner) {
+  const {action,comment,changes}=context.payload;
+  if (context.eventName!=="issue_comment" || comment?.user?.id!==owner.id) return 0;
+  if ((action==="deleted" && evidenceMarker(comment.body)) ||
+      (action==="edited" && evidenceMarker(changes?.body?.from))) {
+    assert(Number.isSafeInteger(comment.id) && comment.id>0);
+    return comment.id;
+  }
+  return 0;
+}
+
+function checkpoint(number,removed,comments) {
+  if (removed) return ` [pr-${number} ${removed} removed]`;
+  if (!comments?.length) return "";
+  // A missing objection in the middle also changes the prefix digest.
+  return ` [pr-${number} ${comments.at(-1).id} ${hash(JSON.stringify(comments))}]`;
+}
+
+async function withdrawalFloor(github,repo,number,head,owner,comments,removed) {
+  const statuses=await github.paginate(github.rest.repos.listCommitStatusesForRef,
+    {...repo,ref:head,per_page:100});
+  assert(Array.isArray(statuses));
+  let floor=removed;
+  for (const s of statuses) {
+    if (s.context!=="review-bound" || s.state!=="failure" ||
+        s.creator?.login!=="github-actions[bot]") continue;
+    const stamp=/\[pr-(\d+) (\d+) (removed|[a-f0-9]{64})\]$/.exec(s.description);
+    if (!stamp) {
+      assert(!s.description?.includes("[pr-"+number+" "));
+      continue;
+    }
+    if (stamp[1]!==String(number)) continue;
+    const id=Number(stamp[2]);
+    assert(Number.isSafeInteger(id) && id>0);
+    if (id>floor && (stamp[3]==="removed" ||
+        hash(JSON.stringify(comments.filter(c=>c.id<=id)))!==stamp[3])) floor=id;
+  }
+  const deletedAt=await lastDeletion(github,repo,number,owner);
+  for (const c of comments) {
+    if (Date.parse(c.created)<=deletedAt) floor=Math.max(floor,c.id);
+  }
+  return floor;
 }
 
 async function currentReceipt({trusted,pr,mergeBaseSha,models,ancestor,authorInfo,target}) {
@@ -160,20 +245,46 @@ function bound(row, b, revision=b.head, base=b.mergeBaseSha) {
     (row.target_sha === undefined || row.target_sha === b.target);
 }
 
+// An earlier ordinary round can establish that history is well formed. It
+// never supplies a vote or authorizes an audit for malformed current evidence.
+function priorRound(row,models) {
+  assert(sha(row.base_sha) && digest(row.pr_body_sha256) &&
+    (row.target_sha===undefined || sha(row.target_sha)) &&
+    Number.isInteger(row.round) && row.round>=1 && row.round<=3);
+  const reviewer=family(models,row.reviewer_model,row.effort);
+  if (row.author_model==="external") assert(row.author_effort===undefined);
+  else {
+    const author=family(models,row.author_model,row.author_effort);
+    if (row.verdict==="APPROVE") assert(author!==reviewer);
+  }
+  const positive=["APPROVE","CLEAR"].includes(row.verdict);
+  assert(positive || ["CHANGES","NEEDS_EVIDENCE","FINDINGS","REVOKED"].includes(row.verdict));
+  const findings=row.findings===undefined ? [] : row.findings;
+  assert(Array.isArray(findings) && findings.every(text) &&
+    (row.verdict==="REVOKED" || (findings.length===0)===positive));
+}
+
 function ordinary(records,b) {
   const votes = new Set();
-  for (const {row} of records) {
+  let current=false;
+  for (const {id,row} of records) {
     assert(sha(row.head_sha) && !row.kind && !row.mode && row.verdict !== "BUILDER_FIXED");
     if (row.head_sha !== b.head) continue;
+    current=true;
     // Reject unknown identities and withdrawals even when effort is missing.
     const provider = family(b.models,row.reviewer_model,row.effort);
     assert(provider !== b.authorInfo.provider);
-    if (bound(row,b) && row.verdict === "APPROVE" &&
+    if (id>b.floor && bound(row,b) && row.verdict === "APPROVE" &&
         (row.findings === undefined || (Array.isArray(row.findings) && !row.findings.length)))
       votes.add(provider);
     else votes.delete(provider);
   }
-  return votes.size >= 2;
+  if (!current) {
+    for (const {row} of records) priorRound(row,b.models);
+    return missing;
+  }
+  assert(votes.size >= 2);
+  return "Verified two independent approvals";
 }
 
 // The repository is public. Read only this public GitHub run without expanding
@@ -276,19 +387,20 @@ async function grouped(records,b) {
 }
 
 async function decide(comments,b) {
-  const trusted = comments.map(c=>c.body);
+  const trusted = comments.filter(c=>c.id>b.floor).map(c=>c.body);
   const records = comments.filter(c=>!c.body.startsWith("<!-- human-pr-ok "));
   if (records.some(c=>c.body.startsWith(marker))) {
-    assert(records.length === 1);
+    assert(records.length === 1 && records[0].id>b.floor);
     return currentReceipt({...b,trusted});
   }
   if (b.authorInfo.model === "external")
     assert(trusted.includes("<!-- human-pr-ok "+b.head+" -->"));
   const rows = records.map(parseRecord);
-  if (rows.some(({row})=>row.mode || row.kind)) return grouped(rows,b);
-  if (!rows.length) return missing;
-  assert(ordinary(rows,b));
-  return "Verified two independent approvals";
+  if (rows.some(({row})=>row.mode || row.kind)) {
+    assert(rows.every(r=>r.id>b.floor));
+    return grouped(rows,b);
+  }
+  return ordinary(rows,b);
 }
 
 async function consume({github,context,core,models,groupedReviews,request=fetch}) {
@@ -319,21 +431,25 @@ async function consume({github,context,core,models,groupedReviews,request=fetch}
   const readOwner = async () => ownerComments(await list(issues.listComments,{issue_number:number}),owner);
   const invalid = "Missing, stale or invalid owner evidence";
   let description=invalid, target, mergeBaseSha, passed=false;
+  let removed=0, comments;
   try {
+    removed=removedRecord(context,owner);
     assert(sha(trusted) && owner.login === repo.owner && pr.number === number &&
       pr.base.repo.full_name === project && await branch(main) === trusted);
     target = await branch(pr.base.ref);
     assert(sha(target));
     mergeBaseSha = await compare(target,head);
     assert(sha(mergeBaseSha));
-    const comments = await readOwner();
-    const result = await decide(comments,{pr,head,repo,project,owner,models,archive:groupedReviews,
+    comments = await readOwner();
+    const readFloor=()=>withdrawalFloor(github,repo,number,head,owner,comments,removed);
+    const floor=await readFloor();
+    const result = await decide(comments,{pr,head,repo,project,owner,models,floor,archive:groupedReviews,
       authorInfo:declaration(pr,models,owner),mergeBaseSha,target,compare,repos,request,
       ancestor:async (a,b)=>await compare(a,b)===a});
     const candidates = await matching(head);
     assert(candidates.length === 1 && candidates[0].number === number);
     assert(await branch(main) === trusted && await branch(pr.base.ref) === target &&
-      JSON.stringify(comments) === JSON.stringify(await readOwner()));
+      floor === await readFloor() && JSON.stringify(comments) === JSON.stringify(await readOwner()));
     assert(text(result));
     description = result;
     passed = result !== missing;
@@ -347,6 +463,7 @@ async function consume({github,context,core,models,groupedReviews,request=fetch}
     passed = false;
     description = invalid;
   }
+  if (description===invalid) description+=checkpoint(number,removed,comments);
   const state = passed ? "success" : "failure";
   await repos.createCommitStatus({...repo,sha:head,context:"review-bound",state,description,
     target_url:"https://github.com/"+project+"/actions/runs/"+context.runId+

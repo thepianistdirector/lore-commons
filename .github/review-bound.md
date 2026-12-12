@@ -21,6 +21,14 @@ Only original, unedited repository-owner comments qualify. Preserve objections a
 - For separate v1 records, start with `<!-- review-bound v1 -->` on its own line, followed by exactly one fenced `json` object. Use full `head_sha`, actual merge base `base_sha`, `pr_body_sha256` (lowercase SHA-256 of the trimmed UTF-8 description), `author_model`, `author_effort` and integer `round` from 1 through 3. Include `reviewer_model`, `effort`, `verdict` and a `findings` array of stable IDs. For external work omit author effort, set the model to `external` and require the separate owner `<!-- human-pr-ok <head_sha> -->` comment. Ordinary approval requires two distinct independent reviewer families with `APPROVE` and no findings. A later objection withdraws the affected vote.
 - The existing [v2 owner receipt](../CONTRIBUTING.md#owner-evidence) remains available for ordinary work. It also requires the current body digest and target SHA. Its correction route still needs both current independent approvals. Neither format can turn a supplementary result into a vote.
 
+## Withdrawals and later rounds
+
+Keep review comments in place. A visible objection withdraws that family’s vote. If the owner deletes a comment or GitHub cannot identify its author, the timeline cannot prove what was removed. Evidence at or before that deletion no longer qualifies. When an edit hides a review or previously observed evidence disappears, the reader also checks the comment IDs and digests recorded in earlier failure statuses on that head. These checks can only invalidate evidence. If GitHub cannot supply the history, verification fails.
+
+For ordinary work, retain the record and obtain fresh independent endorsements under the existing round limits. Removing an objection cannot restore the earlier votes. Do not start another round when the review budget is exhausted.
+
+On a new head, well-formed ordinary v1 records for earlier commits contribute zero votes. With only those records present, the consumer reports `Need two independent cross-family approvals` as a failing status. That response permits the existing preflight checks to proceed. Invalid evidence and outstanding objections on the current head still block preflight.
+
 ## Historical evidence only
 
 The historical route adapts the [Build Commons contract at 83ac4e3](https://github.com/thepianistdirector/build-commons/blob/83ac4e327a241276479d77bacda5b25272d54f85/.github/review-bound.md). No remote code is loaded. The trusted `groupedReviews` object pins one candidate, PR #21, with a technical approval and supplemental findings. It cannot use direct clearance. The policy PR is excluded. An empty archive, a digest alone or an unsupported builder declaration cannot qualify.
