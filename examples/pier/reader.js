@@ -15,6 +15,11 @@ const Reader = (() => {
     return Array.from(new Uint8Array(result), b => b.toString(16).padStart(2, "0")).join("");
   }
 
+  function validateName(name) {
+    check(typeof name === "string" && name.length > 0 && name.length <= 255 && name.isWellFormed(),
+      "Use a valid source name of up to 255 UTF-16 code units.");
+  }
+
   function validateText(text) {
     check(typeof text === "string" && text.trim() && !text.includes("\0") &&
       text.isWellFormed() && byteCount(text) <= 32768 && lines(text).length <= 1000,
@@ -94,6 +99,9 @@ const Reader = (() => {
   }
 
   function decide(source, line, at = new Date().toISOString()) {
+    check(typeof at === "string" && /^[0-9]{4}-/.test(at) && !at.startsWith("0000-") &&
+      Number.isFinite(Date.parse(at)) && new Date(at).toISOString() === at,
+      "Use an exact UTC decision time with milliseconds.");
     const reviewed = source.versions.length - 1;
     const keep = line === null;
     check(source.history.length < 40, "This exercise holds forty decisions per document.");
@@ -105,7 +113,7 @@ const Reader = (() => {
   async function create(files, note) {
     check(files.length === 2);
     const sources = await Promise.all(files.map(async ({ name, text, line }, i) => {
-      check(typeof name === "string" && name.length > 0 && name.length <= 255);
+      validateName(name);
       const source = { id: i + 1, name, versions: [], history: [] };
       await revise(source, text);
       decide(source, line);
@@ -164,14 +172,13 @@ const Reader = (() => {
       book.note.length <= 8000 && Array.isArray(book.sources) && book.sources.length === 2);
     for (const [i, original] of book.sources.entries()) {
       const { name, versions, history } = original;
-      check(typeof name === "string" && name.length > 0 && name.length <= 255);
+      validateName(name);
       check(Array.isArray(versions) && versions.length > 0 && versions.length <= 10);
       check(Array.isArray(history) && history.length > 0 && history.length <= 40);
       const source = { id: i + 1, name, versions: [], history: [] };
       for (const [v, snapshot] of versions.entries()) {
         await revise(source, snapshot.text);
         for (const item of history.filter(h => h.reviewed === v)) {
-          check(typeof item.at === "string" && new Date(item.at).toISOString() === item.at);
           decide(source, item.action === "keep" ? null : item.anchor.line, item.at);
         }
         check(source.history.length > 0);

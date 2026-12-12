@@ -21,7 +21,7 @@ const Exchange = (() => {
     return reader.pack({format:"pier-exchange/1", note:includeNote ? copy.note : null, sources});
   }
   async function review(book, text) {
-    const packet = JSON.parse(text);
+    const packet = reader.parsePacket(text);
     const r = packet.reply;
     const validText = (s, n) => typeof s === "string" && s.trim() && s.isWellFormed() &&
       !s.includes("\0") && s.length <= n;

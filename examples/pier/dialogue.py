@@ -7,7 +7,17 @@ import re
 import sys
 from pathlib import Path
 
-from archive import LIMIT, compact, digest, render, require, unique, units, verify
+from archive import (
+    LIMIT,
+    compact,
+    digest,
+    nonblank,
+    render,
+    require,
+    unique,
+    units,
+    verify,
+)
 
 POSITIONS = ("dispute", "question", "support", "translation")
 
@@ -33,7 +43,7 @@ def checked(packet, base, included):
     require(re.fullmatch("[a-z]{2,3}", reply["language"]))
     for key, limit in (("by", 80), ("text", 8000)):
         value = reply[key]
-        require(value.strip() and "\0" not in value and units(value) <= limit)
+        require(nonblank(value) and "\0" not in value and units(value) <= limit)
     return reply
 
 

@@ -87,3 +87,20 @@ test("the same language options and equivalent times reach draft review", async 
   const result=await Assistant.suggest(api,provider,new AbortController().signal);
   assert.match(result.text,/9:00/);
 });
+
+test("a literal reference cannot stand in for a model citation", async () => {
+  const {api} = await prepare();
+  for (const [text, valid] of [
+    ["Schedule \\[1], observation \\[2].", false],
+    ["Schedule [1], observation \\[2].", false],
+    ["Schedule \\[1], observation [2].", false],
+    ["Literal \\[1], schedule [1], observation [2].", true]
+  ]) {
+    const provider = {availability:async() => "available", create:async() => ({
+      prompt:async() => text, destroy() {}
+    })};
+    const result = Assistant.suggest(api,provider,new AbortController().signal);
+    if (valid) assert.equal((await result).text, text);
+    else await assert.rejects(result, /Missing citation/);
+  }
+});

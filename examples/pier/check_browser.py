@@ -240,6 +240,45 @@ with sync_playwright() as p:
         hit("#keep")
         assert "Kept original" in loc("#cards").inner_text()
         check()
+        # A shorter accepted draft can free space for another source edition.
+        # Fill the notebook with escaped control characters, then use that space.
+        page.evaluate(r"""async () => {
+            const long = "x" + "\v".repeat(32000);
+            const b = await Reader.create(["Notice", "Log"].map(name =>
+              ({name, text:long, line:1})), "A".repeat(8000));
+            for (let i=1; i<5; i++) for (const s of b.sources) {
+              await Reader.revise(s, i+long);
+              Reader.decide(s,1);
+            }
+            await Reader.revise(b.sources[0], "5"+long);
+            const free = Reader.maxPacket - new Blob([await Reader.pack(b)]).size;
+            await Reader.revise(b.sources[1], "z"+"\v".repeat(Math.floor((free-2000)/6)));
+            start(b);
+        }""")
+        short = page.evaluate("""async () => (await Evidence.open(await Reader.pack(book)))
+            .call('note.propose', {text:'Compare both [1] [2].'})""")
+        loc("#proposal").set_input_files({
+            **packet, "buffer": json.dumps(short).encode()
+        })
+        loc("#review[open]").wait_for()
+        hit("#accept")
+        loc("#review").wait_for(state="hidden")
+        accepted = loc("#note").input_value()
+        assert len(accepted) < 100
+        hit("#edit")
+        loc("#draft").fill("B" * 5000)
+        hit("#save")
+        page.wait_for_function("book.sources[0].versions.at(-1).text === 'B'.repeat(5000)")
+        hit("#undo")
+        earlier = loc("#message textarea")
+        assert earlier.is_visible() and earlier.evaluate("e => e.readOnly")
+        assert earlier.input_value() == "A" * 8000
+        assert loc("#note").input_value() == accepted
+        assert page.evaluate("""async () => {
+            const saved = await Reader.unpack(await Reader.pack(book));
+            return saved.note === book.note && saved.sources[0].versions.at(-1).text === "B".repeat(5000);
+        }""")
+        check()
         print(w, "OK", errors)
         page.close()
     b.close()
