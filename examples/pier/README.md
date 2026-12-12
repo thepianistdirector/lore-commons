@@ -103,3 +103,17 @@ Choose **Check my argument** and **Quote both passages**. This assembles the exa
 For generative help, expand **Optional on-device AI**. Only press **Ask for a draft on this device** if you may process the note and both excerpts with a browser model. The example uses the browser Prompt API only when it reports an already available model. It requests an English draft in a fresh session. It passes the full note and two pinned lines to the model. Material pasted in the note can include other sources. The app requests no installation, API key or remote provider. Browser support varies.
 
 Close the dialog to cancel. A missing model leaves the local checks available. Generated text must include [1] and [2] and pass a simple check for unfamiliar clock times. These checks can miss false claims. Read the two passages again before any decision. A flawed draft can pass every check. The regression suite uses a simulated provider to exercise these controls without installing a model.
+
+## Return a disagreement without the app
+
+A second reader can question a claim, support it, dispute it or offer a translation. Keep `dialogue.py` next to `archive.py`. Use a reading copy from **Share a selection**. In an empty folder with those three files, try the following.
+
+```bash
+printf '%s\n' 'The notice [1] cannot tell us when the gate opened. Can we check the log [2]?' > question.txt
+python3 dialogue.py reply pier-exchange.json question.txt --by "Second reader" --language en --position question > reply.json
+python3 dialogue.py read pier-exchange.json reply.json > discussion.html
+```
+
+Open the HTML offline. Follow [2] to see the log or the explicit gap. Add up to 20 distinct replies to the read command before the redirection. They appear alongside the original note when included. Use a public label, a two- or three-letter language code and one of `question`, `support`, `dispute` or `translation`. Labels are self-reported. Check that you may share your words, which can themselves quote restricted material.
+
+The response contains your text, label, language, position, selection flags and checksums. The author can choose **Read response** in the original notebook. The reader reconstructs the same selection before displaying your response. An included passage or note changed since export will block the comparison. Excluded text outside that selection does not bind the response. Keep the original selection and replies together. The editor never merges responses into your note or adds them to the full notebook.

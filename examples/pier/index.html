@@ -46,6 +46,8 @@
       <div class="bar tools">
         <button id="challenge" class="primary">Check my argument</button>
         <button id="import-proposal">Review proposal</button>
+        <button id="open-reply">Read response</button>
+        <input id="reply" type="file" accept=".json" hidden>
         <input id="proposal" type="file" accept=".json" hidden>
       </div>
       <h3>Cited evidence</h3>
@@ -105,6 +107,14 @@
   <p id="origin" class="eyebrow"></p>
   <div id="warnings"></div>
   <div id="accounts"></div>
+  <div id="response" hidden>
+    <h3>Your current note</h3>
+    <p id="response-note" dir="auto"></p>
+    <h3 id="response-by"></h3>
+    <p id="response-body" dir="auto"></p>
+    <p id="response-scope"></p>
+    <small>Keep this response with the original selection. It stays separate from the note.</small>
+  </div>
   <div id="changes" hidden>
     <h3>Your note</h3><div id="before"></div>
     <h3>Proposed text</h3><div id="after"></div>

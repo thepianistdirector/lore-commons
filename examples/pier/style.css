@@ -94,3 +94,5 @@ h3 { margin-top: 1.6rem; }
 #selection-summary,#selection-note { background: #f4f2ea; padding: .3rem .8rem; font-size: .95rem; }
 #selection-note { max-height: 9rem; overflow: auto; white-space: pre-wrap; }
 button:disabled { cursor: not-allowed; opacity: .6; }
+#response { overflow-wrap: anywhere; }
+#response-body,#response-note { white-space: pre-wrap; font: 1.18rem/1.5 Georgia,serif; }
