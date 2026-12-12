@@ -47,10 +47,15 @@ function driver(comments,options={}) {
   const context={repo:{owner:owner.login,repo:"lore-commons"},runId:123,sha:deployed,
     eventName:"issue_comment",payload:{repository:{owner,default_branch:"main"},
       issue:{number:7,pull_request:{}},comment:comment("updated")}};
-  const github={rest:{
+  const github={
+    graphql:async()=>({repository:{pullRequest:{timelineItems:{
+      nodes:[],pageInfo:{hasNextPage:false}
+    }}}}),
+    rest:{
     pulls:{get:async()=>({data:pr}),list:async()=>{}},
     issues:{listComments:async()=>{}},
     repos:{
+      listCommitStatusesForRef:async()=>{},
       getBranch:async({branch})=>({data:{commit:{sha:branch==="main"?deployed:tip}}}),
       compareCommitsWithBasehead:async({basehead})=>{
         const [from,to]=basehead.split("...");
@@ -59,7 +64,12 @@ function driver(comments,options={}) {
       },
       createCommitStatus:async status=>calls.push(status)
     }
-  },paginate:async fn=>fn===github.rest.pulls.list ? [pr] : comments};
+  },paginate:async fn=>{
+    if (fn===github.rest.pulls.list) return [pr];
+    if (fn===github.rest.repos.listCommitStatusesForRef)
+      return calls.map(s=>({...s,creator:{login:"github-actions[bot]"}})).reverse();
+    return comments;
+  }};
   return {context,github,calls,models:options.models||models,core:{setFailed:()=>{}}};
 }
 async function state(comments,options) {
@@ -177,7 +187,7 @@ test("an owner edit or deletion revokes the status and a changed base blocks it"
   await consume(drift);
   assert.equal(drift.calls[0].state,"failure");
 });
-test("preflight requires deployed code, supported independent models and a working receipt path",()=>{
+function planFixture(){
   const {preflight}=require("../scripts/review-preflight.cjs");
   const repo="thepianistdirector/lore-commons";
   const args=["7",author+":high",opus+":high",gemini+":high"];
@@ -200,6 +210,10 @@ test("preflight requires deployed code, supported independent models and a worki
   for(const file of [workflowPath,".github/workflows/review-metadata.yml","scripts/review-preflight.cjs",".github/review-bound.cjs",".github/review-models.json"])
     data["/contents/"+file+"?ref="+deployed]={content:Buffer.from(read(file)).toString("base64")};
   const run=(options={},inputs=args)=>preflight(inputs,key=>({...data,...options})[key]);
+  return {run,data,args};
+}
+test("preflight requires deployed code, supported independent models and a working receipt path",()=>{
+  const {run,data,args}=planFixture();
   assert.equal(run().base_sha,base);
   for (const change of [{locked:true},{body:built(author)+"!"},{body:built(author).replace("high","xhigh")}])
     assert.throws(()=>run({"/pulls/7":{...data["/pulls/7"],...change}}));
@@ -471,4 +485,115 @@ test("inaccessible or inconclusive public CI evidence never qualifies",async()=>
   for (const request of [async()=>{throw new Error("offline")},async()=>({ok:false}),
       async()=>({ok:true,json:async()=>({})})])
     assert.equal(await exercise(true,undefined,(c,d)=>d.request=request),"failure");
+});
+
+const {consume,missing}=require("../.github/review-bound.cjs");
+const ballot=(model,extra={})=>packet({
+  head_sha:head,base_sha:base,round:1,author_model:author,author_effort:"high",
+  pr_body_sha256:hash(built(author)),effort:"high",verdict:"APPROVE",
+  reviewer_model:model,findings:[],...extra
+});
+const objection=()=>ballot(opus,{verdict:"CHANGES",findings:["A"]});
+const freshVotes=()=>[ballot(opus),ballot(gemini)];
+async function evaluate(d){
+  const count=d.calls.length;
+  await consume(d);
+  assert.equal(d.calls.length,count+1);
+  return d.calls.at(-1);
+}
+function wakeFromCI(d){
+  d.context.eventName="workflow_run";
+  d.context.payload.workflow_run={event:"pull_request",head_sha:head};
+}
+test("F1 removing an observed objection cannot restore old approvals on a later run",async()=>{
+  const comments=freshVotes(),d=driver(comments);
+  assert.equal((await evaluate(d)).state,"success");
+  comments.push(objection());
+  assert.equal((await evaluate(d)).state,"failure");
+  comments.pop();
+  wakeFromCI(d);
+  assert.equal((await evaluate(d)).state,"failure");
+  comments.push(ballot(opus));
+  assert.equal((await evaluate(d)).state,"failure");
+  comments.push(ballot(gemini));
+  assert.equal((await evaluate(d)).state,"success");
+});
+test("F1 a deletion or an edit hiding a withdrawal blocks replay across notifications",async()=>{
+  for (const action of ["deleted","edited"]) {
+    const d=driver(freshVotes()),removed=objection();
+    Object.assign(d.context.payload,{action,comment:removed});
+    if (action==="edited") {
+      d.context.payload.changes={body:{from:removed.body}};
+      d.context.payload.comment={...removed,body:"No public review here"};
+    }
+    assert.equal((await evaluate(d)).state,"failure");
+    wakeFromCI(d);
+    assert.equal((await evaluate(d)).state,"failure");
+  }
+});
+test("F1 a missed owner deletion on another timeline page requires newer evidence",async()=>{
+  const comments=freshVotes(),d=driver(comments);
+  const later="2026-12-12T00:01:00Z";
+  const deletion={createdAt:later,deletedCommentAuthor:{__typename:"User",databaseId:owner.id}};
+  d.github.graphql=async (query,args)=>{
+    assert.match(query,/COMMENT_DELETED_EVENT/);
+    assert.equal(args.number,7);
+    const second=args.cursor==="next";
+    return {repository:{pullRequest:{timelineItems:{
+      nodes:second?[deletion]:[{...deletion,deletedCommentAuthor:{__typename:"User",databaseId:76}}],
+      pageInfo:{hasNextPage:!second,endCursor:second?null:"next"}
+    }}}};
+  };
+  assert.equal((await evaluate(d)).state,"failure");
+  const time="2026-12-12T00:02:00Z";
+  comments.push(...freshVotes().map(c=>({...c,created_at:time,updated_at:time})));
+  assert.equal((await evaluate(d)).state,"success");
+});
+test("F1 unavailable deletion history or status history cannot authorize evidence",async()=>{
+  for(const unavailable of ["timeline","statuses"]){
+    const d=driver(freshVotes());
+    if(unavailable==="timeline") d.github.graphql=async()=>({repository:null});
+    else {
+      const list=d.github.paginate;
+      d.github.paginate=async(fn,args)=>{
+        if(fn===d.github.rest.repos.listCommitStatusesForRef) throw new Error("offline");
+        return list(fn,args);
+      };
+    }
+    assert.equal((await evaluate(d)).state,"failure");
+  }
+});
+test("F1 a visible objection still allows a fresh independent endorsement",async()=>{
+  assert.equal(await state([...freshVotes(),objection(),ballot(opus,{round:2})]),"success");
+});
+test("F2 preserved earlier v1 evidence permits preflight without a current vote",async()=>{
+  const history=[ballot(opus,{head_sha:previous}),ballot(gemini,{
+    head_sha:previous,verdict:"CHANGES",findings:["A"]})];
+  const d=driver(history);
+  const status=await evaluate(d);
+  assert.equal(status.state,"failure");
+  assert.equal(status.description,missing);
+  const {run}=planFixture();
+  const key="/commits/"+head+"/statuses?per_page=100";
+  assert.equal(run({[key]:[{...status,creator:{login:"github-actions[bot]"}}]}).head_sha,head);
+  history.push(ballot(gemini));
+  assert.equal((await evaluate(d)).state,"failure");
+  history.push(ballot(opus));
+  assert.equal((await evaluate(d)).state,"success");
+});
+test("F2 malformed history and current objections cannot look like a clean preflight",async()=>{
+  const {run}=planFixture();
+  for(const changes of [
+    {head_sha:previous,base_sha:"bad"},{head_sha:previous,effort:"low"},
+    {head_sha:previous,verdict:"UNKNOWN"},{head_sha:previous,pr_body_sha256:"bad"},
+    {head_sha:previous,verdict:"CHANGES",findings:[]},{head_sha:previous,round:0},
+    {head_sha:previous,reviewer_model:"alias"},{verdict:"CHANGES",findings:["A"]},
+    {pr_body_sha256:hash("stale")},{effort:"medium"}
+  ]){
+    const status=await evaluate(driver([ballot(opus,changes)]));
+    assert.equal(status.state,"failure");
+    assert.notEqual(status.description,missing);
+    assert.throws(()=>run({["/commits/"+head+"/statuses?per_page=100"]:
+      [{...status,creator:{login:"github-actions[bot]"}}]}));
+  }
 });
