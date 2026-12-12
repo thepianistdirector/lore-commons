@@ -14,7 +14,9 @@
 
 > The [posted opening time was 09:00](docs/pier/notice.md#east-gate). The [steward found the gate locked at 09:12](docs/pier/log.md#east-gate). The exact opening time is unknown.
 
-[Change the notice and check your note](docs/pier/README.md). A link can still open after the sentence behind it has changed.
+**Try the interactive draft.** [Open the reader guide at the tested revision](https://github.com/thepianistdirector/lore-commons/blob/86294d0ddd2c29faf0a5fedf2fafbdaaf8f23793/examples/pier/README.md). From a checkout of [PR #23](https://github.com/thepianistdirector/lore-commons/pull/23), run `python3 -m http.server 4162 --bind 127.0.0.1 --directory examples/pier` and open the local address. Change 09:00 to 09:30, see **Broken in latest**, then keep the original or cite the new line. Edit your note and reopen the exported JSON. This standalone exercise keeps your work in memory until export.
+
+Prefer a shell? [Change the notice and check your note](docs/pier/README.md). A link can still open after the sentence behind it has changed.
 
 ## Status
 
@@ -42,7 +44,7 @@ To inspect the frontend, run `pnpm --dir apps/desktop run dev` and open the loca
 
 ## How to contribute
 
-Start with [workspace recovery, LQ-02](https://github.com/thepianistdirector/lore-commons/issues/5). Check for an active writer first. A useful small test puts a staged file under one writer's lock and proves a second opener leaves it alone. Prefer documentation? Follow the pier exercise and flag the first step where you cannot identify the cited version.
+Try reviewing [the workspace recovery draft](https://github.com/thepianistdirector/lore-commons/pull/21) for [LQ-02](https://github.com/thepianistdirector/lore-commons/issues/5). Run `cargo test -p lore-store workspace_open` on that branch. Check what happens with a staged file under one writer’s lock. Can a second opener disturb it? Prefer documentation? Follow the pier exercise and flag the first step where you cannot identify the cited version.
 
 Read [the contribution guide](CONTRIBUTING.md) and [the ordered briefs](docs/quests.md) before picking a task. Check the live claim and prerequisites even if the board says Ready.
 

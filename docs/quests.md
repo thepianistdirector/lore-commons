@@ -4,13 +4,17 @@
 
 On 11 December 2026 the board counted 12 waves across four publications. This reading order groups their 36 active tasks by what a reader can test. Dates and IDs on the board stay intact. The original 40 were cancelled, one of the next 17 survives (Q1-51), and all 11 launch and 24 later quests remain open. Keep the [old calendar](../tanduna/quarter-plan.json) and [catalogue](../tanduna/quests.json) for history only.
 
-**Before starting**, follow the title link. Recheck the revision, claim, pinned skill, permitted models, allowed paths and acceptance workflow. Use the current main after prerequisites merge. The first check is a suggested failing test or manual check. All published criteria, commands, path limits and review gates still apply. Record the test count and output. A zero-match filter is a blocker.
+**Before starting**, follow the title link. Recheck the revision, claim, pinned skill, permitted models, allowed paths and acceptance workflow. Use the current main after prerequisites merge. The first check is a suggested failing test or manual check. All published criteria, commands, path limits and review gates still apply. Record the test count and output. A zero-match filter is a blocker. Use the size shown by the live Gauntlet and explain any overage in a Size justification section. Lockfiles and generated files are excluded from that count.
 
-**After** includes published prerequisites plus necessary cross-plan work. Added prerequisites are proposals because separate publications can show a task as ready before the relevant API exists. Only LQ-02 has everything it needs at the baseline. The desktop host, editor and search controls have separate owners. LQ-08 owns the format implementation and Q1-51 documents it. LQ-12 records decisions and Q1-72 presents them. Reuse those contracts instead of duplicating them.
+**Shared exclusions** apply to every brief. Leave `LICENSE`, `.github/workflows/review-bound.yml` and `.github/review-models.json` alone. The published network policy is restricted. Use only permitted paths and local checks. For a Tanduna submission, confirm the claim and link the exact quest URL on its own `Quest:` line. The current model list requires high effort and names Opus 5.5, GPT-6.2 Astra and Gemini 4 Neon.
+
+**After** includes published prerequisites plus necessary cross-plan work. The written briefs contain cross-plan requirements missing from the board. The few additional ordering suggestions below anticipate integration checks, including LQ-11 for Q1-75 and LQ-07 for searchable imports. They do not change published requirements. Only LQ-02 has everything it needs at the baseline. The desktop host, editor and search controls have separate owners. LQ-08 owns the format implementation and Q1-51 documents it. LQ-12 records decisions and Q1-72 presents them. Reuse those contracts instead of duplicating them.
 
 ## 1. Keep the original through a crash
 
 ### [LQ-02](https://tanduna.com/projects/lore-commons/quests/tsk_e0721f5ddc5ad6e1d496360e9627cc30) · Keep a research workspace in one folder that survives crashes, upgrades and power loss
+
+**Budget** 2000 lines. Use WAL and foreign keys. Sync and rename staged blobs under a single writer lock.
 
 **After** LQ-01 (merged)
 
@@ -38,6 +42,8 @@ python3 scripts/check_docs.py
 
 ### [LQ-03](https://tanduna.com/projects/lore-commons/quests/tsk_9e49441e78a587a81f0ef65c7d6089e5) · Import Markdown documents byte for byte, with every section mapped and every limit stated
 
+**Budget** 1500 lines.
+
 **After** LQ-02
 
 **First check** Start with repeated headings, CRLF and a multibyte word. Slice the original byte buffer at every reported boundary.
@@ -60,6 +66,8 @@ python3 scripts/check_docs.py
 ```
 
 ### [LQ-04](https://tanduna.com/projects/lore-commons/quests/tsk_f7e32b5e668796b5a7d92a64d4445d48) · Import PDFs with page-by-page text, and say exactly what could not be read
+
+**Budget** 1500 lines.
 
 **After** LQ-02
 
@@ -86,6 +94,8 @@ python3 scripts/check_docs.py
 
 ### [LQ-05](https://tanduna.com/projects/lore-commons/quests/tsk_89e06229eae87bb41167373ec2d438de) · Cite one exact passage in one exact version, and reopen it with its context or the reason it cannot
 
+**Budget** 1800 lines.
+
 **After** LQ-03, LQ-04
 
 **First check** Save two identical quotes at different offsets. Corrupt the first span and require an explicit failure even when the second still matches.
@@ -108,6 +118,8 @@ python3 scripts/check_docs.py
 ```
 
 ### [LQ-06](https://tanduna.com/projects/lore-commons/quests/tsk_d0749529abf391018690710a771b7962) · Write notes in plain Markdown that cite sources and link to each other, with backlinks that rebuild themselves
+
+**Budget** 1400 lines.
 
 **After** LQ-05
 
@@ -134,6 +146,8 @@ python3 scripts/check_docs.py
 
 ### [LQ-07](https://tanduna.com/projects/lore-commons/quests/tsk_e18a03d1f0fe1257a59dbb87defb51ad) · Search every source and note offline, with results that never show stale text
 
+**Budget** 1400 lines.
+
 **After** LQ-03, LQ-06
 
 **First check** Remove a unique word from a note and query before and after rebuilding FTS5. Require identical results.
@@ -159,6 +173,8 @@ python3 scripts/check_docs.py
 
 ### [LQ-08](https://tanduna.com/projects/lore-commons/quests/tsk_cd0e22a639ebf516516f2f8049c2679a) · Hand a whole workspace to someone as one self-checking .lorebundle file, and refuse every unsafe one
 
+**Budget** 1600 lines.
+
 **After** LQ-06, LQ-07
 
 **First check** Round-trip two conflicting citations and one absent source. Compare IDs, anchors and unresolved state after reopen.
@@ -182,6 +198,8 @@ python3 scripts/check_docs.py
 
 ### [Q1-51](https://tanduna.com/projects/lore-commons/quests/tsk_85897611b89a589163171d9fcda8635c) · Publish the .lorebundle v0 specification so any tool can read and check a researcher's shared file
 
+**Budget** 300 lines. The text says M but the Gauntlet shows S. Use its 300-line limit.
+
 **After** LQ-08
 
 **First check** Make a field checklist from the merged manifest. Decode the example against it and match each refusal code.
@@ -202,6 +220,8 @@ python3 scripts/check_docs.py
 ```
 
 ### [LQ-09](https://tanduna.com/projects/lore-commons/quests/tsk_0dc8fa2071323dc8d9f863d9cd1da630) · Check every citation before publishing, and learn the whole loop from a sample investigation
+
+**Budget** 600 lines.
 
 **After** LQ-05, LQ-08
 
@@ -227,6 +247,8 @@ python3 scripts/check_docs.py
 
 ### [LQ-10](https://tanduna.com/projects/lore-commons/quests/tsk_4018ce04a36e4deb6169057f6f5470eb) · Open a workspace in the desktop app, see the library, and read any source with the cited passage highlighted
 
+**Budget** 2500 lines. Reserve the editor and search controls for the follow-up tasks despite the broader saved deliverable.
+
 **After** LQ-07, LQ-08, LQ-09
 
 **First check** Focus the library with the keyboard and open a limited PDF. Verify the warning is announced and the cited region is visible.
@@ -250,7 +272,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-58](https://tanduna.com/projects/lore-commons/quests/tsk_4a2f67a56e1a3dabbc7049154ff8405c) · Write notes in the desktop app and cite a selected passage without leaving the keyboard
 
-**After** LQ-10
+**Budget** 1200 lines.
+
+**After** LQ-06, LQ-10
 
 **First check** Select the second repeated phrase and insert a citation at the cursor. Compare the rest of the note byte for byte.
 
@@ -273,7 +297,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-59](https://tanduna.com/projects/lore-commons/quests/tsk_c0cccd5e6f1d29122ab7123b00c7fe2c) · Search, check citation health, and share bundles from the desktop app
 
-**After** LQ-10
+**Budget** 1200 lines.
+
+**After** LQ-07, LQ-08, LQ-09, LQ-10
 
 **First check** Drive a labelled search result into the reader. Try an unsafe bundle and check the active workspace is unchanged.
 
@@ -294,6 +320,8 @@ python3 scripts/check_docs.py
 ```
 
 ### [Q1-60](https://tanduna.com/projects/lore-commons/quests/tsk_0cf7f331fbdb488c2a54d454194f407f) · Make the desktop app comfortable for screen-reader, low-vision and keyboard-only researchers
+
+**Budget** 600 lines.
 
 **After** Q1-58, Q1-59
 
@@ -317,6 +345,8 @@ python3 scripts/check_docs.py
 
 ### [Q1-62](https://tanduna.com/projects/lore-commons/quests/tsk_912b3a5f6126448a4e53715ce3b81383) · Write the guide that takes a new researcher from download to a first verified citation in ten minutes
 
+**Budget** 600 lines.
+
 **After** Q1-58, Q1-59, LQ-09
 
 **First check** Time a clean run from the sample packet to a reopened quote and record the first ambiguous instruction.
@@ -338,6 +368,8 @@ python3 scripts/check_docs.py
 ```
 
 ### [Q1-63](https://tanduna.com/projects/lore-commons/quests/tsk_6b52f36cde27ee740e447708d06dcaa8) · Let testers install the desktop app on Linux, macOS and Windows, with every shipped licence checked
+
+**Budget** 600 lines.
 
 **After** LQ-10
 
@@ -361,7 +393,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-64](https://tanduna.com/projects/lore-commons/quests/tsk_4adb1ee02496435988473f38f5013d9b) · Prove the first release works end to end on a clean machine, offline and keyboard only
 
-**After** Q1-58, Q1-59, Q1-60, Q1-63, Q1-62
+**Budget** 600 lines.
+
+**After** Q1-58, Q1-59, Q1-60, Q1-63
 
 **First check** Follow the clean-install checklist with the network disabled. Record a blocker for any step that requires the mouse.
 
@@ -385,6 +419,8 @@ python3 scripts/check_docs.py
 
 ### [LQ-11](https://tanduna.com/projects/lore-commons/quests/tsk_5f99d7b5b710ac9bc969adccfc9dfb1a) · Check any workspace or shared bundle from the command line with `lore verify`
 
+**Budget** 600 lines.
+
 **After** LQ-08, LQ-09
 
 **First check** Change one byte in a disposable copy. Check the exit status, deterministic JSON and unchanged input hashes.
@@ -406,6 +442,8 @@ python3 scripts/check_docs.py
 ```
 
 ### [LQ-12](https://tanduna.com/projects/lore-commons/quests/tsk_1fc9338f435f129ef5e506b3d07fbcad) · When a cited document is revised, show what changed under each citation and let the researcher decide
+
+**Budget** 1200 lines.
 
 **After** LQ-05, LQ-09
 
@@ -429,7 +467,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-72](https://tanduna.com/projects/lore-commons/quests/tsk_d8d80c96091f94caf6c9ee7ba42cfb2d) · Compare two versions of a document side by side and decide, citation by citation, whether to keep or move
 
-**After** LQ-12, Q1-58
+**Budget** 1200 lines.
+
+**After** LQ-12, LQ-10
 
 **First check** Tab between versions and choose Keep for one citation and Move for another. Compare IDs and decision history.
 
@@ -451,7 +491,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-71](https://tanduna.com/projects/lore-commons/quests/tsk_d45af31ab2e7f7e2440d60788890a974) · Export notes as a self-contained research dossier an editor can audit offline
 
-**After** LQ-11
+**Budget** 1200 lines.
+
+**After** LQ-09, LQ-11
 
 **First check** Export a note containing literal HTML. Disable scripts, follow its footnote and tamper with a file before verification.
 
@@ -472,6 +514,8 @@ python3 scripts/check_docs.py
 ```
 
 ### [Q1-79](https://tanduna.com/projects/lore-commons/quests/tsk_9cf77ca63acf8ec1968271796a1ff5a9) · Let an editor review a shared bundle read-only, without importing it into their own workspace
+
+**Budget** 600 lines.
 
 **After** Q1-59
 
@@ -496,7 +540,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-81](https://tanduna.com/projects/lore-commons/quests/tsk_1c6aed2e4fae7d10be710354bbbab8b6) · Keep every saved version of a note, so a researcher can show what a note said when it was published
 
-**After** Q1-58, LQ-08
+**Budget** 600 lines.
+
+**After** Q1-58, LQ-06, LQ-08
 
 **First check** Save two conflicting revisions. Restore the first and verify that a third revision preserves both predecessors.
 
@@ -521,7 +567,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-66](https://tanduna.com/projects/lore-commons/quests/tsk_74430beb26cba6ea8e77c655ec403e89) · Import plain-text files such as transcripts, logs and court records, and cite them by line
 
-**After** LQ-07
+**Budget** 600 lines.
+
+**After** LQ-02, LQ-05, LQ-07
 
 **First check** Cite a pair of UTF-16 lines across a newline and look up the exact range after reopening.
 
@@ -543,7 +591,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-67](https://tanduna.com/projects/lore-commons/quests/tsk_793d134b3fd086888dedc8e6b0603d24) · Import saved web pages as offline, citable sources that never call the network
 
-**After** LQ-07
+**Budget** 1200 lines.
+
+**After** LQ-02, LQ-05, LQ-07
 
 **First check** Use a saved page with an inert remote image and a script-only block. Assert zero connections and an honest limitation.
 
@@ -565,7 +615,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-68](https://tanduna.com/projects/lore-commons/quests/tsk_66da45f81b327559931af46b1d2402c1) · Import EPUB books and reports and cite them by chapter and paragraph
 
-**After** Q1-67
+**Budget** 1200 lines. If sharing the HTML extractor, wait for Q1-67.
+
+**After** LQ-02, LQ-05, LQ-07
 
 **First check** Create a two-chapter EPUB with repeated paragraphs and verify the second chapter is addressed unambiguously.
 
@@ -586,6 +638,8 @@ python3 scripts/check_docs.py
 ```
 
 ### [Q1-69](https://tanduna.com/projects/lore-commons/quests/tsk_0f3872361ed932212886c1b46b29585c) · Bring in a reference library from Zotero or BibTeX and link each reference to its source
+
+**Budget** 1200 lines.
 
 **After** LQ-02
 
@@ -609,7 +663,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-70](https://tanduna.com/projects/lore-commons/quests/tsk_5150f7cbf012776372ca096c0cc0e106) · Copy any citation as a formatted reference in APA, Chicago or another CSL style
 
-**After** Q1-69, Q1-58
+**Budget** 600 lines.
+
+**After** Q1-69, LQ-10
 
 **First check** Format one page citation in two styles and compare both clipboard representations with fixtures.
 
@@ -632,7 +688,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-65](https://tanduna.com/projects/lore-commons/quests/tsk_83e484f73cb3a55bc1fa5242bc520e3d) · Import a whole folder of evidence at once, with a report on every file
 
-**After** LQ-10
+**Budget** 1200 lines.
+
+**After** LQ-03, LQ-04, LQ-10
 
 **First check** Cancel a mixed folder import after one file. Reopen and compare the report with committed rows and blobs.
 
@@ -656,7 +714,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-73](https://tanduna.com/projects/lore-commons/quests/tsk_2fadb9e50bcfa02770dc411c68318c60) · Fuzz every file reader so no PDF, page, book or bundle can crash or hang the app
 
-**After** LQ-08, Q1-66, Q1-67, Q1-68, Q1-69
+**Budget** 1200 lines. Exercise additional readers as they merge.
+
+**After** LQ-03, LQ-04, LQ-08
 
 **First check** Seed each merged reader with its smallest valid file plus a truncated copy. Replay each failure under a resource bound.
 
@@ -678,7 +738,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-74](https://tanduna.com/projects/lore-commons/quests/tsk_92c6b68db8890582195ed160f5634031) · Import, search, cite and read documents in Arabic, Hebrew, Chinese, Japanese and Korean
 
-**After** LQ-10
+**Budget** 1200 lines.
+
+**After** LQ-07, LQ-10
 
 **First check** Resolve a mixed RTL and combining-mark range and compare exact bytes to the visible selection.
 
@@ -703,6 +765,8 @@ python3 scripts/check_docs.py
 
 ### [Q1-61](https://tanduna.com/projects/lore-commons/quests/tsk_1622be10791c76cc9e744e553ec939b2) · Keep import and search fast at 10,000 sources and 50,000 notes, measured in CI
 
+**Budget** 600 lines.
+
 **After** LQ-07
 
 **First check** Generate the same corpus twice with a fixed seed and compare bytes before timing queries. Record the machine and missed targets.
@@ -726,7 +790,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-75](https://tanduna.com/projects/lore-commons/quests/tsk_e841798198edf835eab9926dc904039c) · Cite a table, chart, signature or stamp by drawing a box on the PDF page
 
-**After** LQ-11, Q1-58
+**Budget** 1200 lines.
+
+**After** LQ-05, LQ-09, LQ-10, LQ-11, Q1-58
 
 **First check** Cite one rectangle and check its position at three zoom levels. Reject an out-of-page rectangle.
 
@@ -750,7 +816,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-76](https://tanduna.com/projects/lore-commons/quests/tsk_9de4ec1178d68d9ba4da5167762a70fb) · Highlight passages while reading and turn any highlight into a citation later
 
-**After** Q1-58
+**Budget** 1200 lines.
+
+**After** LQ-05, LQ-07, LQ-10, Q1-58
 
 **First check** Highlight a repeated line, reopen a bundle and insert the second occurrence into a note. Compare anchors.
 
@@ -774,7 +842,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-77](https://tanduna.com/projects/lore-commons/quests/tsk_ee7b530a489364e1a0c3156724610fa3) · Organise sources and notes with tags and saved filters
 
-**After** Q1-59
+**Budget** 600 lines.
+
+**After** LQ-07, LQ-10
 
 **First check** Tag a note, merge two tags and reopen a saved exclusion filter. Compare results and unchanged note bytes.
 
@@ -797,7 +867,9 @@ python3 scripts/check_docs.py
 
 ### [Q1-78](https://tanduna.com/projects/lore-commons/quests/tsk_b63b5a44caabe9a65fcc57f0cc7a296d) · See, for every source, which passages your notes cite and which you have never used
 
-**After** Q1-58
+**Budget** 600 lines.
+
+**After** LQ-06, LQ-10
 
 **First check** Cite only the middle of three sections, rebuild coverage and compare exact gaps with the fixture.
 
@@ -819,6 +891,8 @@ python3 scripts/check_docs.py
 ```
 
 ### [Q1-80](https://tanduna.com/projects/lore-commons/quests/tsk_654b2d6c03ef720605e308a4ccb851c6) · Use the desktop app in Spanish, with every screen ready for more languages
+
+**Budget** 600 lines. Include screenshots of three screens in Spanish.
 
 **After** Q1-58, Q1-59
 

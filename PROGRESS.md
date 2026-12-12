@@ -8,6 +8,10 @@ The [public project](https://tanduna.com/projects/lore-commons) showed 36 curren
 
 [Ordered briefs](docs/quests.md) reconcile the different plans. A proposed dependency is a review precaution until confirmed on the board. A green local test or draft does not count as a completion. Require merged evidence for every check and verify release artifacts separately.
 
+## Draft evidence
+
+The [storage draft](https://github.com/thepianistdirector/lore-commons/pull/21) exercises SQLite, immutable blobs and interrupted writes. The [standalone reader draft](https://github.com/thepianistdirector/lore-commons/pull/23) demonstrates exact lines, revision decisions and JSON round trips. These are independent experiments. Neither is a release or a completed Tanduna quest. Check the current heads, CI, eligible authorship and independent reviews before integration.
+
 ## Archive from 8 December 2026
 
 The following is a historical record. Its task selection, pending edits and claims about platform capabilities are superseded. Do not apply the archived edits.
