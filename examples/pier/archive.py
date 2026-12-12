@@ -63,6 +63,18 @@ def passage(source, version, line):
     }
 
 
+def references(text):
+    # A backslash quotes a literal numeric reference in Markdown.
+    def link(match):
+        if match[1]:
+            return match[0][1:]
+        if match[2] in ("1", "2"):
+            return f'<a href="#source-{match[2]}">{match[0]}</a>'
+        return match[0]
+
+    return re.sub(r"(\\?)\[([0-9]+)\]", link, escape(text))
+
+
 def inspect(source, number):
     require(set(source) == {"id", "name", "versions", "history"})
     require(type(source["id"]) is int and source["id"] == number)
@@ -138,9 +150,9 @@ font:1.15rem/1.6 Georgia,serif;overflow-wrap:anywhere}small,nav{font:1rem/1.6 sy
 article{white-space:pre-wrap}section{border-top:1px solid #aaa;margin-top:2rem}
 mark{background:#ffe698}a{color:#135578}code{font-size:.9rem}</style>
 <main id="note"><h1>Evidence notebook</h1>
-<small>Saved passages checked against this file. Authorship and truth require separate review.</small>"""
-    note = re.sub(r"\[([12])\]", r'<a href="#source-\1">[\1]</a>', escape(book["note"]))
-    yield f"<article>{note}</article>"
+<small>Only included passages were checked. Authorship and truth require separate review.</small>"""
+    note = book["note"] if book["note"] is not None else "Note withheld"
+    yield f"<article>{references(note)}</article>"
     yield '<nav><a href="#source-1">First account</a> · <a href="#source-2">Second account</a></nav>'
     for s, result in zip(book["sources"], report["citations"]):
         a = result["anchor"]

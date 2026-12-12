@@ -140,8 +140,18 @@ async function run(action) {
   }
 }
 
-$("note").oninput = () => { book.note = $("note").value; };
+$("note").oninput = () => {
+  try {
+    Reader.setNote(book, $("note").value);
+  } catch (error) {
+    $("note").value = book.note;
+    $("message").textContent = error.message + " Your last edit was not saved.";
+  }
+};
 $("edit").onclick = () => {
+  const source = current();
+  version = source.versions.length - 1;
+  $("version").textContent = `Source ${source.id} · Version ${version + 1} of ${source.versions.length}`;
   for (const card of $("cards").children) card.disabled = true;
   $("draft").value = current().versions.at(-1).text;
   $("revision").hidden = false;
