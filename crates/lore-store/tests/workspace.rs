@@ -49,7 +49,7 @@ fn workspace_open_refuses_future_and_damaged_files_without_reset() {
         Err(StoreError::NewerSchema(99))
     ));
     assert_eq!(fs::read(&path).unwrap(), before);
-    for bad in [&before[..70], b"broken database", b""] {
+    for bad in [&before[..4096], &before[..70], b"broken database", b""] {
         fs::write(&path, bad).unwrap();
         assert!(matches!(
             WorkspaceStore::open(root.path()),
@@ -83,8 +83,15 @@ fn generated_blobs_are_never_replaced() {
     let root = tempdir().unwrap();
     let db = WorkspaceStore::open(root.path()).unwrap();
     let layout = WorkspaceLayout::new(root.path());
-    for i in 0..1000u32 {
-        let bytes = i.to_le_bytes().repeat((i % 53 + 1) as usize);
+    // Reproducible generated cases with independent lengths and contents.
+    let mut seed = 173u64;
+    let mut next = || {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+        (seed >> 32) as usize
+    };
+    for _ in 0..1000 {
+        let len = next() % 4096;
+        let bytes: Vec<u8> = (0..len).map(|_| next() as u8).collect();
         let digest = db.store_blob(&bytes).unwrap();
         assert_eq!(digest, ContentDigest::from_bytes(&bytes));
         let path = layout.blob_path(&digest);
@@ -164,4 +171,38 @@ fn workspace_open_uses_wal_across_reopens() {
             .unwrap();
         assert_eq!(mode, "wal");
     }
+}
+
+fn directory_bytes(
+    root: &std::path::Path,
+) -> std::collections::BTreeMap<std::ffi::OsString, Vec<u8>> {
+    fs::read_dir(root)
+        .unwrap()
+        .map(|e| e.unwrap())
+        .filter(|e| e.path().is_file())
+        .map(|e| (e.file_name(), fs::read(e.path()).unwrap()))
+        .collect()
+}
+
+#[test]
+fn workspace_open_does_not_adopt_lookalike_lock_and_staging() {
+    let root = tempdir().unwrap();
+    for name in [".lore.lock", ".lore-init", ".lore-init-journal"] {
+        fs::write(root.path().join(name), b"unrelated").unwrap();
+    }
+    let before = directory_bytes(root.path());
+    let refused = WorkspaceStore::open(root.path()).is_err();
+    assert!(directory_bytes(root.path()) == before);
+    assert!(refused);
+}
+
+#[test]
+fn workspace_open_distinguishes_nonempty_from_damaged() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join(".DS_Store"), b"metadata").unwrap();
+    assert!(matches!(
+        WorkspaceStore::open(root.path()),
+        Err(StoreError::NotEmpty)
+    ));
+    assert_eq!(directory_bytes(root.path()).len(), 1);
 }

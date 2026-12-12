@@ -14,6 +14,7 @@ const MAX_BYTES: usize = 128 * 1024 * 1024;
 #[derive(Debug)]
 pub enum StoreError {
     WorkspaceInUse,
+    NotEmpty,
     WalUnavailable,
     NewerSchema(i64),
     Damaged,
@@ -78,10 +79,66 @@ fn connect(path: &Path) -> Result<Connection> {
         OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NOFOLLOW,
     )?;
     conn.execute_batch(
-        "PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;",
+        "PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;
+         PRAGMA fullfsync=ON; PRAGMA checkpoint_fullfsync=ON;",
     )?;
     Ok(conn)
 }
+
+fn inspect(root: &Path, path: &Path) -> Result<String> {
+    if path.metadata()?.len() < 100 {
+        return Err(StoreError::Damaged);
+    }
+    for sidecar in ["lore.db-journal", "lore.db-shm", "lore.db-wal"] {
+        regular(&root.join(sidecar))?;
+    }
+    // SQLite may recover a journal or checkpoint a WAL even on close.
+    // Only read the original files. Rebuild shared memory in private.
+    let mut scratch = tempfile::Builder::new();
+    scratch.prefix("lore-inspect-");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        scratch.permissions(fs::Permissions::from_mode(0o700));
+    }
+    let scratch = scratch.tempdir()?;
+    for name in ["lore.db", "lore.db-wal", "lore.db-journal"] {
+        let file = root.join(name);
+        if regular(&file)? {
+            let mut copy = File::create_new(scratch.path().join(name))?;
+            io::copy(&mut File::open(file)?, &mut copy)?;
+        }
+    }
+    let conn = connect(&scratch.path().join("lore.db"))?;
+    let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    if version > WORKSPACE_SCHEMA_VERSION.into() {
+        return Err(StoreError::NewerSchema(version));
+    }
+    if version != i64::from(WORKSPACE_SCHEMA_VERSION)
+        || conn.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))? != "ok"
+    {
+        return Err(StoreError::Damaged);
+    }
+    let id: String = conn
+        .query_row("SELECT id FROM workspace WHERE singleton=1", [], |r| {
+            r.get(0)
+        })
+        .map_err(|_| StoreError::Damaged)?;
+    if id.len() != 32 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(StoreError::Damaged);
+    }
+    conn.prepare(
+        "SELECT v.sequence,v.id,v.sha256,v.byte_count,v.imported_at,s.id
+             FROM source_versions v JOIN sources s ON s.id=v.source_id",
+    )
+    .map_err(|_| StoreError::Damaged)?;
+    if conn.prepare("PRAGMA foreign_key_check")?.exists([])? {
+        return Err(StoreError::Damaged);
+    }
+    Ok(id)
+}
+
+const INIT_OWNER: &[u8] = b"Lore Commons workspace initialization v1\n";
 
 fn initialize(layout: &WorkspaceLayout) -> Result<()> {
     let root = layout.root();
@@ -105,13 +162,21 @@ fn initialize(layout: &WorkspaceLayout) -> Result<()> {
         tx.execute_batch(migration)?;
         tx.pragma_update(None, "user_version", i + 1)?;
     }
+    #[cfg(test)]
+    checkpoint("migration");
     tx.commit()?;
     conn.close().map_err(|(_, e)| e)?;
+    #[cfg(test)]
+    checkpoint("before-rename");
     fs::rename(staged, layout.database_path())?;
+    #[cfg(test)]
+    checkpoint("after-rename");
     sync_dir(root)
 }
 
 /// Single-writer local folder. Drop the handle to release the lock.
+/// Opening needs temporary space for the database and its journals.
+/// Process interruption tests do not certify durability after physical power loss.
 /// Only v1 exists. Unknown older formats require an explicit future migration.
 pub struct WorkspaceStore {
     layout: WorkspaceLayout,
@@ -128,66 +193,53 @@ impl WorkspaceStore {
         directory(root)?;
         let layout = WorkspaceLayout::new(root.canonicalize()?);
         let lock_path = root.join(".lore.lock");
-        // Only a folder we initialized may contain interrupted staging data.
-        if !regular(&lock_path)?
-            && !regular(&layout.database_path())?
-            && fs::read_dir(root)?.next().is_some()
-        {
-            return Err(StoreError::Damaged);
+        let path = layout.database_path();
+        let existing_lock = regular(&lock_path)?;
+        if !existing_lock {
+            if regular(&path)? {
+                // Even adding a lock would change an incompatible folder.
+                inspect(root, &path)?;
+            } else if fs::read_dir(root)?.next().is_some() {
+                return Err(StoreError::NotEmpty);
+            }
         }
-        let lock = File::options()
-            .create(true)
-            .truncate(false)
+        let mut lock = File::options()
+            .create_new(!existing_lock)
             .read(true)
             .write(true)
-            .open(lock_path)?;
+            .open(&lock_path)?;
         lock.try_lock().map_err(|e| match e {
             fs::TryLockError::WouldBlock => StoreError::WorkspaceInUse,
             fs::TryLockError::Error(e) => StoreError::Io(e),
         })?;
-        let path = layout.database_path();
         if !regular(&path)? {
+            if existing_lock {
+                let mut marker = Vec::new();
+                (&lock)
+                    .take(INIT_OWNER.len() as u64 + 1)
+                    .read_to_end(&mut marker)?;
+                if marker != INIT_OWNER {
+                    return Err(StoreError::NotEmpty);
+                }
+            } else {
+                lock.write_all(INIT_OWNER)?;
+                lock.sync_all()?;
+            }
             sync_dir(layout.root())?;
             initialize(&layout)?;
         }
-        if path.metadata()?.len() < 100 {
-            return Err(StoreError::Damaged);
-        }
-        for sidecar in ["lore.db-journal", "lore.db-shm", "lore.db-wal"] {
-            regular(&root.join(sidecar))?;
-        }
+        let id = inspect(root, &path)?;
         let conn = connect(&path)?;
-        let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-        if version > WORKSPACE_SCHEMA_VERSION.into() {
-            return Err(StoreError::NewerSchema(version));
-        }
-        if version != i64::from(WORKSPACE_SCHEMA_VERSION)
-            || conn.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))? != "ok"
-        {
-            return Err(StoreError::Damaged);
-        }
-        let id: String = conn
-            .query_row("SELECT id FROM workspace WHERE singleton=1", [], |r| {
-                r.get(0)
-            })
-            .map_err(|_| StoreError::Damaged)?;
-        if id.len() != 32 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return Err(StoreError::Damaged);
-        }
-        conn.prepare(
-            "SELECT v.sequence,v.id,v.sha256,v.byte_count,v.imported_at,s.id
-             FROM source_versions v JOIN sources s ON s.id=v.source_id",
-        )
-        .map_err(|_| StoreError::Damaged)?;
-        if conn.prepare("PRAGMA foreign_key_check")?.exists([])? {
-            return Err(StoreError::Damaged);
-        }
+        #[cfg(test)]
+        checkpoint("before-wal");
         // Switch only after checking compatibility. Never change the journal
         // mode of an unsupported workspace.
         let mode: String = conn.query_row("PRAGMA journal_mode=WAL", [], |r| r.get(0))?;
         if mode != "wal" {
             return Err(StoreError::WalUnavailable);
         }
+        #[cfg(test)]
+        checkpoint("after-wal");
         for dir in [layout.staging_dir(), layout.blobs_dir()] {
             fs::create_dir_all(&dir)?;
             directory(&dir)?;
@@ -304,5 +356,62 @@ impl WorkspaceStore {
             return Err(StoreError::Damaged);
         }
         self.verified(&digest, size)
+    }
+}
+
+#[cfg(test)]
+fn checkpoint(phase: &str) {
+    if std::env::var("LORE_TEST_STOP_AT").as_deref() == Ok(phase) {
+        println!("reached {phase}");
+        std::io::stdout().flush().unwrap();
+        loop {
+            std::thread::park();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{BufRead, BufReader};
+    use std::process::{Command, Stdio};
+
+    #[test]
+    fn interrupt_creation() {
+        if let Some(root) = std::env::var_os("LORE_TEST_INIT_ROOT") {
+            WorkspaceStore::open(root).unwrap();
+            return;
+        }
+        for phase in [
+            "migration",
+            "before-rename",
+            "after-rename",
+            "before-wal",
+            "after-wal",
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let mut child = Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "store::tests::interrupt_creation", "--nocapture"])
+                .env("LORE_TEST_INIT_ROOT", root.path())
+                .env("LORE_TEST_STOP_AT", phase)
+                .stdout(Stdio::piped())
+                .spawn()
+                .unwrap();
+            let reached = BufReader::new(child.stdout.take().unwrap())
+                .lines()
+                .any(|s| s.unwrap().contains(&format!("reached {phase}")));
+            let _ = child.kill();
+            let exit = child.wait().unwrap();
+            assert!(reached && !exit.success(), "{phase}");
+            let store = WorkspaceStore::open(root.path()).unwrap();
+            assert!(!root.path().join(".lore-init").exists());
+            for pragma in ["fullfsync", "checkpoint_fullfsync"] {
+                assert!(store
+                    .conn
+                    .pragma_query_value(None, pragma, |r| r.get::<_, bool>(0))
+                    .unwrap());
+            }
+            println!("Interrupted {phase} and reopened a checked workspace");
+        }
     }
 }
