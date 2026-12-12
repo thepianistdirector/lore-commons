@@ -76,3 +76,14 @@ test("an escaped literal reference stays text beside a real citation", async () 
   assert.doesNotMatch(note, /#source-2/);
   assert.match(note, /#source-1/);
 });
+
+test("exchange preserves nonblank controls and refuses signed positions or reordered keys", async () => {
+  const make = text => create([{name:"A",text,line:1},{name:"B",text:"B",line:1}], "");
+  const b = await make("A");
+  const signed = (await pack(b)).replace('"start":0', '"start":-0');
+  assert.equal(run(signed).status, 2);
+  const {text,digest} = b.sources[0].versions[0];
+  b.sources[0].versions[0] = {digest,text};
+  assert.equal(run(await pack(b)).status, 2);
+  assert.equal(run(await pack(await make("\u0085"))).status, 0);
+});
