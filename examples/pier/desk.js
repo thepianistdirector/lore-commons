@@ -80,8 +80,10 @@ function showDiff(before, after) {
   }
 }
 
-function present(api, proposal, label) {
-  const result = proposal ? api.review(proposal) : api.call("claim.challenge");
+function present(api, label, proposal) {
+  // Only a call without a proposal requests an ordinary check. Every JSON
+  // value supplied by an import, including null, must pass review first.
+  const result = proposal === undefined ? api.call("claim.challenge") : api.review(proposal);
   pendingProposal = proposal;
   $("review-error").textContent = "";
   $("origin").textContent = label;
@@ -103,13 +105,13 @@ function present(api, proposal, label) {
   if (!$("review").open) $("review").showModal();
 }
 
-$("challenge").onclick = () => run(async () => present(await snapshot(), null, "Local time check · No model"));
+$("challenge").onclick = () => run(async () => present(await snapshot(), "Local time check · No model"));
 $("bad").onclick = async () => {
   try {
     const api = await snapshot();
     if (!$("review").open) return;
     const proposal = api.call("note.propose", {text: "The east gate opened at 09:00 [1]."});
-    present(api, proposal, "Deliberately flawed example · Review before accepting");
+    present(api, "Deliberately flawed example · Review before accepting", proposal);
     $("reject").focus();
   } catch (error) {
     $("review-error").textContent = error.message;
@@ -120,7 +122,7 @@ $("proposal").onchange = () => run(async () => {
   const file = $("proposal").files[0];
   $("proposal").value = "";
   const candidate = Reader.parsePacket(await readFile(file, 65536));
-  present(await snapshot(), candidate, "Returned proposal · Unverified author");
+  present(await snapshot(), "Returned proposal · Unverified author", candidate);
 });
 $("exit-review").onclick = () => $("review").close();
 let generation;
@@ -140,7 +142,7 @@ $("excerpt").onclick = async () => {
   try {
     const api = await snapshot();
     if (!$("review").open) return;
-    present(api, api.call("note.excerpt"), "Exact excerpts · No model");
+    present(api, "Exact excerpts · No model", api.call("note.excerpt"));
     $("reject").focus();
   } catch {
     $("review-error").textContent = "These passages do not fit a two-citation draft. Write your own summary.";
@@ -157,7 +159,7 @@ $("generate").onclick = async () => {
     const api = await snapshot();
     const proposal = await Assistant.suggest(api, globalThis.LanguageModel, request.signal);
     if (generation !== request || !$("review").open) return;
-    present(api, proposal, "On-device AI · Check both citations and the conclusion");
+    present(api, "On-device AI · Check both citations and the conclusion", proposal);
     $("reject").focus();
   } catch {
     if (generation === request && $("review").open)
