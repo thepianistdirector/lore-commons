@@ -72,7 +72,11 @@ const Evidence = (() => {
     });
     const distinct = new Set(accounts.flatMap(a => a.times));
     const warnings = [];
-    if (distinct.size > 1) warnings.push("The accounts mention different times. Check what each time describes.");
+    const [first, second] = accounts.map(a => a.times);
+    if (first.length && second.length &&
+        (first.length !== second.length || first.some(time => !second.includes(time)))) {
+      warnings.push("The accounts mention different times. Check what each time describes.");
+    }
     if (times(claim).some(t => !distinct.has(t))) warnings.push("A time in this draft is absent from both cited lines.");
     if (accounts.some(a => a.status !== "Current")) warnings.push("At least one citation points to an earlier edition.");
     if (!warnings.length) warnings.push("Read both accounts. Matching words alone cannot establish a conclusion.");
