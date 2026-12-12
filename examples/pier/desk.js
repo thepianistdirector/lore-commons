@@ -107,10 +107,15 @@ function present(api, proposal, label) {
 
 $("challenge").onclick = () => run(async () => present(await snapshot(), null, "Local time check · No model"));
 $("bad").onclick = async () => {
-  const api = await snapshot();
-  const proposal = api.call("note.propose", {text: "The east gate opened at 09:00 [1]."});
-  present(api, proposal, "Deliberately flawed example · Review before accepting");
-  $("reject").focus();
+  try {
+    const api = await snapshot();
+    if (!$("review").open) return;
+    const proposal = api.call("note.propose", {text: "The east gate opened at 09:00 [1]."});
+    present(api, proposal, "Deliberately flawed example · Review before accepting");
+    $("reject").focus();
+  } catch (error) {
+    $("review-error").textContent = error.message;
+  }
 };
 $("import-proposal").onclick = () => $("proposal").click();
 $("proposal").onchange = () => run(async () => {
@@ -176,8 +181,9 @@ $("accept").onclick = async () => {
     if (!$("review").open || pendingProposal !== offered) return;
     // Recheck the complete snapshot at the point of human acceptance.
     const {before, after} = api.review(offered);
+    Reader.setNote(book, after);
     undoDraft = {before, after};
-    book.note = $("note").value = after;
+    $("note").value = after;
     $("undo").hidden = false;
     $("review").close();
     $("note").focus();
@@ -197,7 +203,13 @@ $("undo").onclick = () => {
     copy.focus();
     return;
   }
-  book.note = $("note").value = undoDraft.before;
+  try {
+    Reader.setNote(book, undoDraft.before);
+  } catch (error) {
+    $("message").textContent = error.message;
+    return;
+  }
+  $("note").value = undoDraft.before;
   undoDraft = null;
   $("undo").hidden = true;
   $("message").textContent = "Earlier note restored. Citations are unchanged.";

@@ -63,3 +63,19 @@ test("do not transplant dissent to a different selection, revision or note",asyn
   await Reader.revise(b.sources[0],"Opening postponed.");
   await assert.rejects(Exchange.review(b,reply));
 });
+
+test("reply inclusion flags have one order and replies cannot repeat by reordering fields",async t=>{
+  const {b,run,reply,save}=await fixture(t);
+  const r=JSON.parse(reply).reply;
+  async function encode(value) {
+    return JSON.stringify({reply:value,sha256:JSON.parse(await Reader.pack(value)).sha256});
+  }
+  const shuffled=await encode({...r,included:{note:true,second:false,first:true}});
+  save("shuffled",shuffled);
+  assert.equal(run("read","copy","shuffled").status,2);
+  await assert.rejects(Exchange.review(b,shuffled));
+  const reordered=await encode(Object.fromEntries(Object.entries(r).reverse()));
+  save("again",reordered);
+  assert.equal(run("read","copy","again").status,0);
+  assert.equal(run("read","copy","reply","again").status,2);
+});

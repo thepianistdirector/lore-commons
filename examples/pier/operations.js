@@ -62,7 +62,8 @@ const Evidence = (() => {
   }
 
   function times(text) {
-    return [...new Set(text.match(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g) || [])];
+    const values = text.match(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g) || [];
+    return [...new Set(values.map(value => value.padStart(5, "0")))];
   }
 
   function challenge(book, claim) {
@@ -111,11 +112,14 @@ const Evidence = (() => {
         case "correction.trace": return structuredClone(book.sources.map(trace));
         case "claim.challenge": return structuredClone(challenge(book, args.claim ?? book.note));
         case "note.excerpt": {
-          const text = book.sources.map(s => "“" + reader.resolve(s).quote + "” [" + s.id + "]").join("\n\n");
+          const text = book.sources.map(s => {
+            const literal = reader.resolve(s).quote.replace(/\[\d+\]/g, "\\$&");
+            return "“" + literal + "” [" + s.id + "]";
+          }).join("\n\n");
           return call("note.propose", {text});
         }
         case "note.propose": {
-          if (/\[(?![12]\])\d+\]/.test(args.text)) throw new Error("Unknown citation number.");
+          if (/(?<!\\)\[(?![12]\])\d+\]/.test(args.text)) throw new Error("Unknown citation number.");
           return {format: "pier-proposal/1", base, text: args.text};
         }
       }

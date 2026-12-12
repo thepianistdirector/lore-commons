@@ -140,9 +140,19 @@ with sync_playwright() as p:
         loc("#proposal").set_input_files(packet)
         loc("#review[open]").wait_for()
         hit("#accept")
+        loc("#review").wait_for(state="hidden")
         assert loc("#note").input_value() == proposal["text"]
         hit("#undo")
         assert loc("#note").input_value() == original
+        loc("#proposal").set_input_files(packet)
+        loc("#review[open]").wait_for()
+        hit("#accept")
+        loc("#review").wait_for(state="hidden")
+        loc("#note").fill("Independent correction.")
+        hit("#undo")
+        assert loc("#note").input_value() == "Independent correction."
+        assert loc("#message textarea").input_value() == original
+        loc("#note").fill(original)
         loc("#query").fill("locked")
         loc("#query").press("Enter")
         hit("#results button:first-child")
@@ -166,6 +176,10 @@ with sync_playwright() as p:
         loc("#query").press("Enter")
         hit("#results button:first-child")
         assert "09:00" in loc("#passage [aria-pressed=true]").inner_text()
+        hit("#edit")
+        assert "Version 2 of 2" in loc("#version").text_content()
+        assert "09:30" in loc("#draft").input_value()
+        hit("#cancel")
         hit("#latest")
         assert "09:12" in loc("#cards").inner_text()
         assert loc("#note").input_value() == note
@@ -198,6 +212,12 @@ with sync_playwright() as p:
             }
         )
         page.get_by_text("Notebook checksum failed.").wait_for()
+        assert "09:30" in loc("#note").input_value()
+        loc("#packet").set_input_files({
+            "name": "bom.json", "mimeType": "application/json",
+            "buffer": ("\ufeff" + content).encode()
+        })
+        page.get_by_text("Invalid notebook JSON.").wait_for()
         assert "09:30" in loc("#note").input_value()
         hit("#new")
         for id in ["first", "second"]:
