@@ -98,3 +98,30 @@ test("same immutable snapshot through the CLI and MCP with bounded inputs", asyn
   assert.notEqual(run(["--mcp"],"X".repeat(70000)).status,0);
   assert.notEqual(run(["note.apply"]).status,0);
 });
+
+test("equivalent times agree while the original spelling survives", async () => {
+  const b = await Reader.create([
+    {name:"A",text:"9:00",line:1}, {name:"B",text:"09:00",line:1}
+  ],"At 9:00.");
+  const api = await Evidence.open(await Reader.pack(b));
+  const result = api.call("claim.challenge");
+  assert.equal(result.accounts[0].anchor.quote, "9:00");
+  assert.doesNotMatch(result.warnings.join(" "), /different times|absent/);
+  assert.match(api.call("claim.challenge",{claim:"At 10:00."}).warnings.join(" "), /absent/);
+});
+
+test("both client entry points refuse a packet BOM and preserve source BOMs",async t=>{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),"pier-"));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file = path.join(dir,"book.json");
+  const b = await Reader.create([
+    {name:"A",text:"\ufeff9:00",line:1},{name:"B",text:"Log",line:1}
+  ],"Time [1]");
+  const packet = await Reader.pack(b);
+  const run = operation => spawnSync(process.execPath,["client.cjs",file,operation],
+    {cwd:__dirname,input:"",encoding:"utf8",timeout:5000});
+  fs.writeFileSync(file,packet);
+  assert.equal(JSON.parse(run("correction.trace").stdout)[0].anchor.quote,"\ufeff9:00");
+  fs.writeFileSync(file,"\ufeff"+packet);
+  for (const op of ["correction.trace","--mcp"]) assert.equal(run(op).status,2);
+});

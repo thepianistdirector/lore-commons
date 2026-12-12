@@ -61,7 +61,8 @@ const Evidence = (() => {
   }
 
   function times(text) {
-    return [...new Set(text.match(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g) || [])];
+    const values = text.match(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g) || [];
+    return [...new Set(values.map(value => value.padStart(5, "0")))];
   }
 
   function challenge(book, claim) {
