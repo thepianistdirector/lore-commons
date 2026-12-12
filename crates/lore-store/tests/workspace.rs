@@ -226,3 +226,55 @@ fn workspace_open_rejects_unowned_or_ambiguous_partial_locks() {
         assert_eq!(directory_bytes(root.path()), before);
     }
 }
+
+#[test]
+fn workspace_open_refuses_inconsistent_version_identities_without_changes() {
+    for edit in [
+        "UPDATE source_versions SET id='wrong-version'",
+        "UPDATE source_versions SET sha256=replace(hex(zeroblob(32)), '0', 'z')",
+        "UPDATE source_versions SET sha256=hex(zeroblob(32))",
+        "UPDATE sources SET id=' '; UPDATE source_versions SET source_id=' '",
+    ] {
+        let root = tempdir().unwrap();
+        let mut store = WorkspaceStore::open(root.path()).unwrap();
+        store
+            .import(&SourceId::new("notice").unwrap(), b"09:00")
+            .unwrap();
+        drop(store);
+        let conn = Connection::open(root.path().join("lore.db")).unwrap();
+        conn.execute_batch(&format!(
+            "BEGIN; PRAGMA defer_foreign_keys=ON; {edit}; COMMIT;"
+        ))
+        .unwrap();
+        let integrity: String = conn
+            .query_row("PRAGMA integrity_check", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(integrity, "ok");
+        assert!(!conn
+            .prepare("PRAGMA foreign_key_check")
+            .unwrap()
+            .exists([])
+            .unwrap());
+        drop(conn);
+        let before = directory_bytes(root.path());
+        assert!(
+            matches!(WorkspaceStore::open(root.path()), Err(StoreError::Damaged)),
+            "{edit}"
+        );
+        assert_eq!(directory_bytes(root.path()), before);
+    }
+}
+
+#[test]
+fn workspace_open_preserves_metadata_added_during_interrupted_creation() {
+    let root = tempdir().unwrap();
+    fs::create_dir(root.path().join(".lore-creating-v1")).unwrap();
+    fs::write(root.path().join(".lore.lock"), b"Lore").unwrap();
+    fs::write(root.path().join(".DS_Store"), b"unrelated").unwrap();
+    let before = directory_bytes(root.path());
+    assert!(matches!(
+        WorkspaceStore::open(root.path()),
+        Err(StoreError::NotEmpty)
+    ));
+    assert_eq!(directory_bytes(root.path()), before);
+}

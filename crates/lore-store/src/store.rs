@@ -14,6 +14,8 @@ const MAX_BYTES: usize = 128 * 1024 * 1024;
 #[derive(Debug)]
 pub enum StoreError {
     WorkspaceInUse,
+    /// Unexpected entries, including Finder metadata added during creation.
+    /// Preserve them and move them aside before resuming initialization.
     NotEmpty,
     WalUnavailable,
     NewerSchema(i64),
@@ -127,11 +129,23 @@ fn inspect(root: &Path, path: &Path) -> Result<String> {
     if id.len() != 32 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err(StoreError::Damaged);
     }
-    conn.prepare(
-        "SELECT v.sequence,v.id,v.sha256,v.byte_count,v.imported_at,s.id
-             FROM source_versions v JOIN sources s ON s.id=v.source_id",
-    )
-    .map_err(|_| StoreError::Damaged)?;
+    // SQLite can validate the relationship but not the derived version key.
+    // Check every row in the private copy before opening the original database.
+    let mut versions = conn
+        .prepare(
+            "SELECT s.id, v.sha256, v.id, v.sequence, v.byte_count, v.imported_at
+         FROM source_versions v JOIN sources s ON s.id = v.source_id",
+        )
+        .map_err(|_| StoreError::Damaged)?;
+    let mut rows = versions.query([])?;
+    while let Some(row) = rows.next()? {
+        let text = |index: usize| row.get::<_, String>(index).map_err(|_| StoreError::Damaged);
+        let source = SourceId::new(text(0)?).map_err(|_| StoreError::Damaged)?;
+        let digest = ContentDigest::parse(text(1)?).map_err(|_| StoreError::Damaged)?;
+        if SourceVersionId::from_source_and_digest(&source, &digest).as_str() != text(2)? {
+            return Err(StoreError::Damaged);
+        }
+    }
     if conn.prepare("PRAGMA foreign_key_check")?.exists([])? {
         return Err(StoreError::Damaged);
     }
