@@ -2,7 +2,11 @@
 """Exercise the local example on desktop and mobile widths."""
 
 import json
+import subprocess
+import sys
+from pathlib import Path
 from shutil import which
+from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
 
@@ -49,6 +53,46 @@ with sync_playwright() as p:
         assert "Visitor notice" in text and "Steward log" not in text
         assert "09:12" not in text and json.loads(text)["book"]["note"] is None
         original = loc("#note").input_value()
+        with TemporaryDirectory() as tmp:
+            comment = Path(tmp) / "reply.txt"
+            comment.write_text(
+                "The schedule [1] alone proves little. Check [2].", encoding="utf8"
+            )
+            cmd = [sys.executable, "-B", str(Path(__file__).with_name("dialogue.py"))]
+            reply = Path(tmp) / "reply.json"
+            reply.write_bytes(
+                subprocess.check_output(
+                    cmd
+                    + [
+                        "reply",
+                        str(copy.value.path()),
+                        str(comment),
+                        "--by",
+                        "Reader",
+                        "--language",
+                        "en",
+                        "--position",
+                        "dispute",
+                    ]
+                )
+            )
+            loc("#reply").set_input_files(reply)
+            loc("#response").wait_for()
+            assert "dispute" in loc("#response-by").text_content()
+            assert "[2] withheld" in loc("#response-scope").inner_text()
+            assert loc("#accept").is_hidden()
+            hit("#exit-review")
+            assert loc("#note").input_value() == original
+            html = subprocess.check_output(
+                cmd + ["read", str(copy.value.path()), str(reply)]
+            )
+            offline = b.new_page(java_script_enabled=False)
+            offline.set_content(html.decode("utf8"))
+            offline.locator('article a[href="#source-2"]').click()
+            assert offline.url.endswith("#source-2")
+            assert "Withheld" in offline.locator("#source-2").inner_text()
+            assert "09:12" not in offline.content()
+            offline.close()
         hit("#challenge")
         loc("#review[open]").wait_for()
         assert "09:12" in loc("#accounts").inner_text()

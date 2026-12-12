@@ -167,7 +167,7 @@ def verify(data):
     return book, {"sha256": packet["sha256"], "citations": checks}
 
 
-def render(book, report):
+def render(book, report, responses=()):
     """Render untrusted material as text, always using generated link IDs."""
     yield """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -182,6 +182,11 @@ mark{background:#ffe698}a{color:#135578}code{font-size:.9rem}</style>
     note = book["note"] if book["note"] is not None else "Note withheld"
     yield f"<article>{references(note)}</article>"
     yield '<nav><a href="#source-1">First account</a> · <a href="#source-2">Second account</a></nav>'
+    if responses:
+        yield "<h2>Independent responses</h2><small>Self-reported authors. Check each interpretation.</small>"
+    for reply in responses:
+        yield f"<h3>{escape(reply['by'])} · {escape(reply['position'])}</h3>"
+        yield f'<article lang="{escape(reply["language"])}">{references(reply["text"])}</article>'
     for s, result in zip(book["sources"], report["citations"]):
         if result["status"] == "Withheld":
             yield f'<section id="source-{s["id"]}"><h2>Withheld · account {s["id"]}</h2>'

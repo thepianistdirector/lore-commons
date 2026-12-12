@@ -86,6 +86,8 @@ function present(api, label, proposal) {
   const result = proposal === undefined ? api.call("claim.challenge") : api.review(proposal);
   pendingProposal = proposal;
   $("review-error").textContent = "";
+  $("response").hidden = true;
+  $("response-body").textContent = "";
   $("origin").textContent = label;
   $("warnings").replaceChildren();
   $("accounts").replaceChildren();
@@ -269,3 +271,20 @@ $("select-files").onsubmit = async event => {
     $("share-error").textContent = "Copy could not be prepared. Review the selected files.";
   }
 };
+
+$("open-reply").onclick = () => $("reply").click();
+$("reply").onchange = () => run(async () => {
+  const file = $("reply").files[0];
+  $("reply").value = "";
+  const reply = await Exchange.review(book, await readFile(file, 65536));
+  present(await snapshot(), "Response to a matching selection · Unverified author");
+  $("exercise").hidden = $("assist").hidden = true;
+  $("response").hidden = false;
+  $("response-note").textContent = book.note;
+  $("response-by").textContent = reply.by + " · " + reply.position;
+  $("response-body").textContent = reply.text;
+  $("response-body").lang = reply.language;
+  const parts = ["first","second","note"].map((key,i) =>
+    (i < 2 ? "[" + (i+1) + "]" : "Note") + (reply.included[key] ? " included" : " withheld"));
+  $("response-scope").textContent = "Shared with the reader · " + parts.join(" · ");
+});
