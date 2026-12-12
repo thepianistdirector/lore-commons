@@ -20,7 +20,8 @@ const Assistant = (() => {
       signal.throwIfAborted();
       const text = await session.prompt(JSON.stringify({note:claim, passages}), {signal});
       signal.throwIfAborted();
-      if (typeof text !== "string" || !text.includes("[1]") || !text.includes("[2]"))
+      // A backslash makes the following numeric reference literal in the archive.
+      if (typeof text !== "string" || !/(?<!\\)\[1\]/.test(text) || !/(?<!\\)\[2\]/.test(text))
         throw new Error("Missing citation");
       const allowed = new Set(accounts.flatMap(a => a.times));
       for (const time of text.match(/\b\d{1,2}:\d\d\b/g) || []) {
