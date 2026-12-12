@@ -17,7 +17,7 @@ function snapshot(file) {
       used += n;
     }
     if (used > maxPacket) throw new Error();
-    return new TextDecoder("utf-8", {fatal: true}).decode(raw.subarray(0, used));
+    return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(raw.subarray(0, used));
   } finally {
     fs.closeSync(fd);
   }
