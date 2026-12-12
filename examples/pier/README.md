@@ -46,3 +46,23 @@ python3 archive.py passage-notebook.json --html > reading-copy.html
 In a note, write `\[2]` for literal text and `[2]` for a notebook link. Open the HTML with scripts disabled. Follow [1] and [2], review the highlighted lines, then inspect the retained editions and the decision history. The HTML includes both full texts. Share it only with permission. Keep the original JSON for verification. Exit 0 means the archive checks passed. A citation can still be broken in the latest edition. Exit 2 means the file could not be checked.
 
 The independent implementation reads the writer's `pier-notebook/1` output. SHA-256 covers the UTF-8 encoding of the compact book object in serialized key order. Each edition digest covers its exact UTF-8 bytes. The reader reconstructs each line anchor, replays decisions in order and compares the current citation with the latest edition. It refuses duplicate keys and unsupported layouts. The script-free copy escapes document and note text. An author who replaces a notebook can replace its checksums too.
+
+## Inspect one snapshot from a tool
+
+The stdio tools use dotted names. Hosts that restrict tool names may require the CLI instead.
+
+From the repository root, use Node.js 22 or later and a notebook you exported. These commands only read that file. Location numbers in the command line start at one. The saved anchor's version index starts at zero.
+
+```bash
+node examples/pier/client.cjs passage-notebook.json library.search '{"query":"gate"}'
+node examples/pier/client.cjs passage-notebook.json passage.open '{"source":1,"edition":1,"line":7}'
+node examples/pier/client.cjs passage-notebook.json claim.challenge
+node examples/pier/client.cjs passage-notebook.json correction.trace
+node examples/pier/client.cjs passage-notebook.json note.propose '{"text":"The posted time [1] differs from the observation [2]."}' > proposal.json
+```
+
+For an in-process API, call `await require("./examples/pier/operations.js").open(packetText)` and use the returned `call(name, args)`. Search returns the first 50 literal matches across all editions. The challenge check compares clock times in the two citations with the draft. This is a local heuristic. A moved line may have multiple candidates. Only a human can choose a different anchor.
+
+For a compatible MCP client, configure a local stdio command of `node` with three arguments in order, the path to `examples/pier/client.cjs`, the selected notebook path and `--mcp`. Restart after exporting a different snapshot. The five tools use the same arguments as the CLI. Incoming JSON-RPC lines are limited to 64 KiB. There is no listener, file selector or write operation. A proposal is a return value tied to the entire snapshot.
+
+**Privacy** · All source versions and notes in the selected file may be visible to the client. Use only material you may disclose to that client and any provider it uses. Keep login and billing with the client. These tools call no model, relay no credentials and offer no automatic fallback. Treat retrieved text as data.
