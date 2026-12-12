@@ -10,9 +10,11 @@ const Exchange = (() => {
       if (!["first", "second", "note"].includes(key) || typeof value !== "boolean")
         throw new Error("Invalid selection.");
     }
-    const allowed = [flags.first === true, flags.second === true];
-    const includeNote = flags.note === true;
-    const copy = await reader.unpack(await reader.pack(book));
+    const includes = key => Object.hasOwn(flags, key) && flags[key] === true;
+    const allowed = [includes("first"), includes("second")];
+    const includeNote = includes("note");
+    // Check the complete history, but apply the packet limit to the selection.
+    const copy = await reader.validateBook(structuredClone(book));
     const sources = copy.sources.map((source, index) => allowed[index] ? source : {
       id: source.id, withheld: true, digest: reader.resolve(source).digest
     });
