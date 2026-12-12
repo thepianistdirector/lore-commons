@@ -11,7 +11,7 @@ These instructions apply to the whole `lore-commons` repository.
 
 ## Engineering and evidence rules
 
-- Before launching any audit, run `node scripts/review-preflight.cjs <PR> <builder>:<effort> <reviewer>:<effort> <reviewer>:<effort>` from the trusted default branch. Stop if the check is absent or fails. It verifies the deployed consumer, model support and receipt path. It grants no approval.
+- Before requesting or spending a review round, follow the [evidence contract](.github/review-bound.md) and run `node scripts/review-preflight.cjs <PR> <builder>:<effort> <reviewer>:<effort> <reviewer>:<effort>` from the trusted default branch. Stop if the check is absent or fails. It verifies the deployed consumer, model support and receipt path. It grants no approval.
 
 - Keep status honest: do not claim that an unmerged feature, desktop app, or release already exists. Distinguish `planned`, `implemented`, `checked locally`, `reviewed`, `merged`, and `released`.
 - Work from a scoped GitHub issue or Tanduna quest (`LQ-01`..`LQ-12` in [ROADMAP.md](ROADMAP.md)) with explicit acceptance criteria, scope paths, and validation commands.

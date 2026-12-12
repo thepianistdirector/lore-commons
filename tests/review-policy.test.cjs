@@ -11,10 +11,16 @@ const head = "a".repeat(40), base = "b".repeat(40), tip = "c".repeat(40);
 const previous = "d".repeat(40), deployed = "e".repeat(40);
 const author = "gpt-6.3-astra", old = "gpt-6.2-astra";
 const opus = "claude-opus-5-5", gemini = "gemini-4-neon";
-const owner = {login:"owner",id:42,type:"User"};
+const owner = {login:"thepianistdirector",id:42,type:"User"};
 const marker = "<!-- review-bound v2 -->";
-const comment = (body,user=owner) => ({user,body});
-const record = data => comment(marker+"\n" + JSON.stringify(data));
+const project="thepianistdirector/lore-commons";
+const built = model => "Built-by: "+model+"\nBuilt-by-effort: high";
+const hash = body => require("node:crypto").createHash("sha256").update(body.trim()).digest("hex");
+let sequence=0;
+const comment = (body,user=owner) => ({user,body,id:++sequence,
+  created_at:"2026-12-12T00:00:00Z",updated_at:"2026-12-12T00:00:00Z"});
+const record = data => comment(marker+"\n" + JSON.stringify({
+  pr_body_sha256:hash(data.author_model ? built(data.author_model) : ""),target_sha:tip,...data}));
 function review(model, verdict="APPROVE", findings=[]) {
   return {reviewer_model:model, reviewer_effort:"high", verdict, findings};
 }
@@ -35,18 +41,20 @@ function fixed() {
 }
 
 function driver(comments,options={}) {
-  const calls=[], pr={number:7,state:"open",base:{sha:tip},head:{sha:head},
-    body:"Built-by: gpt-6.3-astra\nAPPROVE", ...options.pr};
-  const context={repo:{owner:"owner",repo:"lore-commons"},runId:123,sha:deployed,
+  const calls=[], pr={number:7,state:"open",user:owner,
+    base:{sha:tip,ref:"stack",repo:{full_name:project}},head:{sha:head,repo:{full_name:project}},
+    body:built(author), ...options.pr};
+  const context={repo:{owner:owner.login,repo:"lore-commons"},runId:123,sha:deployed,
     eventName:"issue_comment",payload:{repository:{owner,default_branch:"main"},
       issue:{number:7,pull_request:{}},comment:comment("updated")}};
   const github={rest:{
     pulls:{get:async()=>({data:pr}),list:async()=>{}},
     issues:{listComments:async()=>{}},
     repos:{
+      getBranch:async({branch})=>({data:{commit:{sha:branch==="main"?deployed:tip}}}),
       compareCommitsWithBasehead:async({basehead})=>{
         const [from,to]=basehead.split("...");
-        if (from===tip && to===head) return {data:{merge_base_commit:{sha:base}}};
+        if (from===tip) return {data:{merge_base_commit:{sha:base}}};
         return {data:{merge_base_commit:{sha:options.unrelated?tip:from}}};
       },
       createCommitStatus:async status=>calls.push(status)
@@ -63,7 +71,7 @@ async function state(comments,options) {
   return d.calls[0].state;
 }
 const check = (data,opts={}) => state([record(data)],{
-  pr:{body:"Built-by: "+data.author_model}, ...opts
+  pr:{body:built(data.author_model)}, ...opts
 });
 
 test("only default-branch events and code enter the status job",()=>{
@@ -128,7 +136,7 @@ test("three rounds preserve real dissent and require independent current sign-of
 test("a human marker is revocable and cannot substitute for an agent receipt",async()=>{
   const human=record({pr:7,head_sha:head,base_sha:base,route:"HUMAN",evidence_id:"0123456789abcdef"});
   const ok=comment("<!-- human-pr-ok "+head+" -->");
-  assert.equal(await state([human,ok],{pr:{body:""}}),"success");
+  assert.equal(await state([human,ok],{pr:{body:"",user:{...owner,id:77}}}),"success");
   for(const comments of [[human],[ok],[human,record(receipt()),ok],[human,comment("edited")]])
     assert.equal(await state(comments),"failure");
 });
@@ -175,25 +183,38 @@ test("preflight requires deployed code, supported independent models and a worki
   const args=["7",author+":high",opus+":high",gemini+":high"];
   const workflowPath=".github/workflows/review-bound.yml";
   const data={
-    "":{default_branch:"main",owner},
+    "":{default_branch:"main",owner,permissions:{push:true}},
+    "user":owner,
+    "/branches/stack":{commit:{sha:tip}},
     "/commits/main":{sha:deployed},
     "/actions/workflows/review-bound.yml":{id:23,state:"active",path:workflowPath},
-    "/pulls/7":{state:"open",head:{sha:head},base:{sha:tip},body:"Built-by: "+author},
+    "/pulls/7":{state:"open",number:7,locked:false,user:owner,head:{sha:head},
+      base:{ref:"stack",repo:{full_name:repo}},body:built(author)},
     ["/compare/"+tip+"..."+head]:{merge_base_commit:{sha:base}},
     "/issues/7/comments?per_page=1":[],
     ["/commits/"+head+"/statuses?per_page=100"]:[{context:"review-bound",state:"failure",
-      creator:{login:"github-actions[bot]"},target_url:"https://github.com/"+repo+"/actions/runs/123#pr-7-"+base}],
+      description:"Need two independent cross-family approvals",creator:{login:"github-actions[bot]"},target_url:"https://github.com/"+repo+"/actions/runs/123#pr-7-"+base+"-"+tip+"-"+hash(built(author))}],
     "/actions/runs/123":{id:123,path:workflowPath,workflow_id:23,head_sha:deployed,
       event:"workflow_run",status:"completed",conclusion:"failure"}
   };
-  for(const file of [workflowPath,".github/review-bound.cjs",".github/review-models.json"])
+  for(const file of [workflowPath,".github/workflows/review-metadata.yml","scripts/review-preflight.cjs",".github/review-bound.cjs",".github/review-models.json"])
     data["/contents/"+file+"?ref="+deployed]={content:Buffer.from(read(file)).toString("base64")};
   const run=(options={},inputs=args)=>preflight(inputs,key=>({...data,...options})[key]);
   assert.equal(run().base_sha,base);
+  for (const change of [{locked:true},{body:built(author)+"!"},{body:built(author).replace("high","xhigh")}])
+    assert.throws(()=>run({"/pulls/7":{...data["/pulls/7"],...change}}));
+  assert.throws(()=>run({user:{id:99}}));
+  assert.throws(()=>run({"":{...data[""],permissions:{push:false}}}));
+  assert.throws(()=>run({},["7","external",...args.slice(2)]));
   for(const key of Object.keys(data)) assert.throws(()=>run({[key]:null}),key);
   const statuses="/commits/"+head+"/statuses?per_page=100";
   const current=data[statuses][0];
-  for (const change of [{creator:{login:"unrelated"}},{state:"pending"},
+  const external={...data["/pulls/7"],user:{id:99,type:"User"},body:"External"};
+  const extPlan=["7","external",...args.slice(2)];
+  const ext={...current,target_url:current.target_url.replace(hash(built(author)),hash(external.body))};
+  assert.equal(run({"/pulls/7":external,[statuses]:[ext]},extPlan).base_sha,base);
+  assert.throws(()=>run({"/pulls/7":{...external,user:owner},[statuses]:[ext]},extPlan));
+  for (const change of [{description:"Invalid receipt"},{creator:{login:"unrelated"}},{state:"pending"},
       {target_url:current.target_url.replace("#pr-7","#pr-8")},
       {target_url:current.target_url.replace(base,tip)}])
     assert.throws(()=>run({[statuses]:[{...current,...change},current]}));
@@ -221,7 +242,7 @@ test("workflow entrypoint loads only the two trusted files and propagates failur
     await run(local,d.github,d.context,{setFailed:message=>failures.push(message)});
     assert.equal(d.calls[0].state,comments.length?"success":"failure");
     assert.equal(failures.length,comments.length?0:1);
-    assert.match(d.calls[0].target_url,new RegExp("#pr-7-"+base+"$"));
+    assert.match(d.calls[0].target_url,new RegExp("#pr-7-"+base+"-"+tip+"-"+hash(built(author))+"$"));
   }
   assert.equal(loads.length,4);
 });
@@ -246,4 +267,208 @@ test("missing workflow PR lists are resolved by exact live head, never by branch
   d.context.payload.workflow_run.head_sha=previous;
   await require("../.github/review-bound.cjs").consume(d);
   assert.equal(d.calls.length,1);
+});
+
+// Only synthetic identities, histories and receipts are evaluated below.
+const packet = row => comment("<!-- review-bound v1 -->\n```json\n"+JSON.stringify(row)+"\n```");
+function historical(fixed=true) {
+  const digest="8".repeat(64), quota="9".repeat(64);
+  const pin={candidate:head,base,reviewed:fixed?previous:head,round:3,digest,
+    opus:"APPROVE",astra:fixed?"FINDINGS":"CLEAR"};
+  const archive={repository:project,pulls:{7:pin},quotaEvidence:quota,sources:{}};
+  const common={head_sha:head,base_sha:base,author_model:author,author_effort:"high",
+    pr_body_sha256:hash(built(author)),round:3,evidence_sha256:digest};
+  const final={...common,repo:project,pull_number:7,target_sha:tip,mode:"neon-quota-outage",
+    quota_evidence_sha256:quota,kind:"grouped_review",verdict:"RECORDED"};
+  const rows=[],rounds=[];
+  for (const round of fixed?[1,2,3]:[3]) {
+    const revision=fixed?[null,"1".repeat(40),"2".repeat(40),previous][round]:head;
+    const pair={...common,round,head_sha:revision};
+    archive.sources[round]={opus:String(2*round-1).repeat(64),astra:String(2*round).repeat(64)};
+    const technical=rows.length+1;
+    rounds.push({round,head_sha:revision,base_sha:base,technical,supplementary:technical+1});
+    rows.push({...pair,review_id:archive.sources[round].opus,reviewer_model:opus,effort:"high",
+      verdict:round===3?"APPROVE":"CHANGES",findings:round===3?[]:["A"]});
+    rows.push({...pair,review_id:archive.sources[round].astra,reviewer_model:author,effort:"high",
+      verdict:fixed?"FINDINGS":"CLEAR",findings:fixed?["B"]:[]});
+  }
+  if (fixed) Object.assign(final,{kind:"builder_correction",verdict:"BUILDER_FIXED",rounds,
+    reviewed_parent:previous,check_run_id:101,checks:"Regression and CI passed",
+    fixes:["A","B"].map(id=>({id,finding:"Invalid input",correction:"Check field",test:"node --test",
+      before:"FAIL accepted input",after:"PASS rejected input"}))});
+  else Object.assign(final,{technical:1,supplementary:2});
+  const commit={sha:head,parents:[{sha:previous}]};
+  const run={id:101,event:"pull_request",path:".github/workflows/ci.yml",head_sha:head,
+    repository:{full_name:project},head_repository:{full_name:project},status:"completed",
+    conclusion:"success",pull_requests:[{number:7,head:{sha:head}}]};
+  return {rows,final,archive,commit,run};
+}
+async function exercise(fixed,mutate=()=>{},change=()=>{}){
+  const f=historical(fixed);
+  mutate(f);
+  const comments=[...f.rows,f.final].map((r,i)=>({...packet(r),id:i+1}));
+  const d=driver(comments);
+  d.groupedReviews=f.archive;
+  d.github.rest.repos.getCommit=async({ref})=>({data:ref===head?f.commit:null});
+  d.request=async (url,options)=>{
+    assert.equal(url,"https://api.github.com/repos/"+project+"/actions/runs/101");
+    assert.equal(options.redirect,"error");
+    assert.equal(options.headers,undefined);
+    return {ok:true,json:async()=>f.run};
+  };
+  change(comments,d);
+  await require("../.github/review-bound.cjs").consume(d);
+  assert.equal(d.calls.length,1);
+  return d.calls[0].state;
+}
+test("the deployed registry keeps historical identities separate and pins one correction",()=>{
+  const policy=JSON.parse(read(".github/review-models.json"));
+  assert.equal(policy.historicalModels[old],"openai");
+  assert.equal(policy.models[old],undefined);
+  const archive=policy.groupedReviews;
+  assert.equal(archive.repository,"thepianistdirector/lore-commons");
+  assert.deepEqual(Object.keys(archive.pulls),["21"]);
+  assert.equal(hash(JSON.stringify(archive)),"6f76382ec59ec0423a2ecd7151de3ba3eec02729de540c71867ddc2bfed51eac");
+});
+test("a pinned direct pair or a verified correction can qualify, never the digest alone",async()=>{
+  for (const fixed of [true,false]){
+    assert.equal(await exercise(fixed),"success");
+    for(const mutate of [
+      f=>f.archive={},f=>f.archive.repository="another/repo",f=>f.archive.pulls[7].candidate=tip,
+      f=>f.archive.pulls[7].reviewed=tip,f=>f.archive.pulls[7].base=tip,
+      f=>f.final.evidence_sha256="1".repeat(64),f=>f.final.target_sha=base,
+      f=>f.final.pr_body_sha256=hash("stale"),f=>f.final.quota_evidence_sha256="",
+      f=>f.final.author_effort="low",f=>f.final.pull_number=32,f=>f.final.mode="unknown",
+      f=>f.rows[0].review_id="0".repeat(64),f=>f.rows[1].effort="medium",
+      f=>f.rows[0].reviewer_model=author,f=>f.rows[1].reviewer_model=old,
+      f=>f.rows.at(-1).verdict="UNVERIFIED",f=>f.rows.at(-1).verdict="APPROVE",
+      f=>f.rows.at(-2).verdict="CHANGES",f=>f.rows.at(-2).findings=["unresolved"],
+      f=>f.rows.at(-1).pr_body_sha256=hash("different"),
+    ]) assert.equal(await exercise(fixed,mutate),"failure",String(mutate));
+    for(const change of [
+      c=>c[0].user={...owner,id:9}, c=>c[0].updated_at="edited",c=>c[0].body+="\nextra",
+      c=>c[0].body="<!-- review-bound v1 -->\n{",c=>c.splice(0,1),
+      c=>c.push(packet({verdict:"REVOKED"})),c=>c.push(comment("<!-- review-bound v1 -->")),
+      c=>c.splice(-2,0,packet({verdict:"CHANGES",reviewer_model:opus,head_sha:previous})),
+      (c,d)=>d.github.paginate=async fn=>fn===d.github.rest.pulls.list?
+        [{number:7,head:{sha:head}},{number:8,head:{sha:head}}]:c,
+    ]) assert.equal(await exercise(fixed,undefined,change),"failure",String(change));
+  }
+});
+test("all findings, original round order, parent and repository CI are required",async()=>{
+  for (const mutate of [
+    f=>f.final.rounds.pop(),f=>f.final.rounds[0].technical=2,f=>f.rows[1].findings=[],
+    f=>f.rows[2].head_sha=previous,f=>f.rows[2].base_sha=tip,f=>f.rows[3].verdict="UNVERIFIED",
+    f=>f.rows[3].review_id=f.rows[1].review_id,f=>f.final.fixes.pop(),
+    f=>f.final.fixes[1].id="A",f=>f.final.fixes[0].before=f.final.fixes[0].after,
+    f=>f.final.fixes[0].test="",f=>f.final.reviewed_parent=base,f=>f.commit.parents.push({sha:base}),
+    f=>f.commit.parents[0].sha=head,f=>f.run.conclusion="failure",f=>f.run.status="queued",
+    f=>f.run.path="other.yml",f=>f.run.event="push",f=>f.run.pull_requests[0].number=8,
+    f=>f.run.head_repository.full_name="fork/repo",f=>f.run.repository.full_name="fork/repo",
+    f=>f.run.head_sha=previous,f=>f.run.id=44,f=>f.final.checks=""
+  ]) assert.equal(await exercise(true,mutate),"failure",String(mutate));
+});
+test("revocation between two otherwise correctly referenced results still wins",async()=>{
+  for(const fixed of [false,true]){
+    assert.equal(await exercise(fixed,f=>{
+      const step=fixed?f.final.rounds.at(-1):f.final;
+      f.rows.splice(-1,0,{...f.rows.at(-2),verdict:"CHANGES",findings:["withdrawn"]});
+      step.supplementary++;
+    }),"failure");
+  }
+});
+test("ordinary owner votes are bound to body and effort and a later objection withdraws them",async()=>{
+  const row={head_sha:head,base_sha:base,round:1,author_model:author,author_effort:"high",
+    pr_body_sha256:hash(built(author)),effort:"high",verdict:"APPROVE",reviewer_model:opus,findings:[]};
+  const votes=()=>[packet(row),packet({...row,reviewer_model:gemini})];
+  assert.equal(await state(votes()),"success");
+  for (const change of [{verdict:"CHANGES",effort:undefined},{verdict:"REVOKED",reviewer_model:"unknown"},
+      {verdict:"APPROVE",findings:["open"]},{effort:"medium"}])
+    assert.equal(await state([...votes(),packet({...row,...change})]),"failure");
+  assert.equal(await state([...votes(),record(receipt())]),"failure");
+  for(const body of [built(author)+"!",built(author).replace("high","xhigh"),"Built-by: gpt-6", ""])
+    assert.equal(await state(votes(),{pr:{body}}),"failure");
+  assert.equal(await state([packet(row),packet({...row,reviewer_model:author})]),"failure");
+});
+test("metadata notifications have no checkout or permissions",()=>{
+  const notice=read(".github/workflows/review-metadata.yml");
+  assert.match(notice,/types: \[edited\]/);
+  assert.match(notice,/permissions: \{\}/);
+  assert.doesNotMatch(notice,/uses:|checkout|script:|write|\$\{\{/);
+  assert.match(workflow,/workflows: \[ci, Review metadata\]/);
+  assert.doesNotMatch(workflow,/pull_request_target|download-artifact|head_sha|head_ref/);
+  assert.deepEqual(workflow.match(/^\s+\S+: write$/gm),["  statuses: write"]);
+});
+test("neither the policy PR nor an external author can authorize an archived pair",async()=>{
+  for(const fixed of [false,true]){
+    assert.equal(await exercise(fixed,f=>{
+      f.final.pull_number=32;
+      f.archive.pulls[32]=f.archive.pulls[7];
+      f.run.pull_requests[0].number=32;
+    },(c,d)=>{
+      d.context.payload.issue.number=32;
+      const get=d.github.rest.pulls.get;
+      d.github.rest.pulls.get=async()=>({data:{...(await get()).data,number:32}});
+      d.github.paginate=async fn=>fn===d.github.rest.pulls.list?[{number:32,head:{sha:head}}]:c;
+    }),"failure");
+    assert.equal(await exercise(fixed,undefined,(c,d)=>{
+      const get=d.github.rest.pulls.get;
+      d.github.rest.pulls.get=async()=>({data:{...(await get()).data,user:{...owner,id:77}}});
+    }),"failure");
+  }
+});
+test("stale target, changed default, closed PR and edited owner metadata fail closed",async()=>{
+  for (const branch of ["main","stack"]) {
+    const d=driver([record(receipt())]);
+    const get=d.github.rest.repos.getBranch;
+    let count=0;
+    d.github.rest.repos.getBranch=async args=>args.branch===branch && ++count>1 ?
+      {data:{commit:{sha:previous}}}:get(args);
+    await require("../.github/review-bound.cjs").consume(d);
+    assert.deepEqual(d.calls.map(c=>c.state),["failure"]);
+  }
+  const d=driver([record(receipt())]);
+  const get=d.github.rest.pulls.get;
+  let reads=0;
+  d.github.rest.pulls.get=async()=>++reads===1?get():{data:{state:"closed"}};
+  await require("../.github/review-bound.cjs").consume(d);
+  assert.equal(d.calls.length,0);
+  assert.equal(await state([{...record(receipt()),updated_at:"edited"}]),"failure");
+  assert.equal(await check({...receipt(),target_sha:base}),"failure");
+  assert.equal(await check({...receipt(),pr_body_sha256:hash("other")}),"failure");
+});
+test("external work requires independent votes and a separate owner marker in v1",async()=>{
+  const vote={head_sha:head,base_sha:base,round:1,author_model:"external",findings:[],
+    pr_body_sha256:hash("External"),effort:"high",verdict:"APPROVE"};
+  const approvals=[packet({...vote,reviewer_model:opus}),packet({...vote,reviewer_model:gemini})];
+  const comments=[...approvals,comment("<!-- human-pr-ok "+head+" -->")];
+  const options={pr:{body:"External",user:{...owner,id:88}}};
+  assert.equal(await state(comments,options),"success");
+  assert.equal(await state(approvals,options),"failure");
+  assert.equal(await state(comments,{pr:{body:"External"}}),"failure");
+  assert.equal(await state(comments,{pr:{...options.pr,body:built(author)}}),"failure");
+});
+test("a correction cannot use two passing outputs or reuse one observation",async()=>{
+  for (const change of [{before:"PASS still passing"},{after:"FAIL still failing"},
+      {before:"FAIL same",after:"PASS same"},{after:"PASS"}])
+    assert.equal(await exercise(true,f=>Object.assign(f.final.fixes[0],change)),"failure");
+});
+test("the Lore Commons correction cannot substitute unrelated early rounds",async()=>{
+  // Inject a synthetic archive with arbitrary ancestors but internally consistent IDs.
+  const result=await exercise(true,f=>{
+    f.final.pull_number=21;
+    f.archive.pulls[21]=f.archive.pulls[7];
+    f.run.pull_requests[0].number=21;
+  },(c,d)=>{
+    d.context.payload.issue.number=21;
+    const get=d.github.rest.pulls.get;
+    d.github.rest.pulls.get=async()=>({data:{...(await get()).data,number:21}});
+    d.github.paginate=async fn=>fn===d.github.rest.pulls.list?[{number:21,head:{sha:head}}]:c;
+  });
+  assert.equal(result,"failure");
+});
+test("inaccessible or inconclusive public CI evidence never qualifies",async()=>{
+  for (const request of [async()=>{throw new Error("offline")},async()=>({ok:false}),
+      async()=>({ok:true,json:async()=>({})})])
+    assert.equal(await exercise(true,undefined,(c,d)=>d.request=request),"failure");
 });

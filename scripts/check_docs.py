@@ -21,6 +21,8 @@ REQUIRED_FILES = [
     ".github/review-models.json",
     ".github/workflows/review-bound.yml",
     ".github/review-bound.cjs",
+    ".github/review-bound.md",
+    ".github/workflows/review-metadata.yml",
     "scripts/review-preflight.cjs",
     "tests/review-policy.test.cjs",
 ]
@@ -151,14 +153,14 @@ def check_repo(root: Path) -> list[str]:
         wf_text = workflow_path.read_text(encoding="utf-8")
         lines = {line.strip() for line in wf_text.splitlines()}
         for rule in (
-            "workflow_run:", "workflows: [ci]", "types: [completed]",
+            "workflow_run:", "workflows: [ci, Review metadata]", "types: [completed]",
             "issue_comment:", "types: [created, edited, deleted]",
             "ref: ${{ github.sha }}", "persist-credentials: false",
             "sparse-checkout-cone-mode: false", "/.github/review-bound.cjs", "/.github/review-models.json",
             "concurrency:", "cancel-in-progress: false",
             "const {consume} = require('./.github/review-bound.cjs');",
-            "const {models} = require('./.github/review-models.json');",
-            "await consume({github, context, core, models});",
+            "const {models, groupedReviews} = require('./.github/review-models.json');",
+            "await consume({github, context, core, models, groupedReviews});",
         ):
             if rule not in lines:
                 errors.append(f".github/workflows/review-bound.yml missing required line: {rule}")
