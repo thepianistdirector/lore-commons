@@ -150,12 +150,15 @@ def verify(data):
     require(set(book) == {"format", "note", "sources"})
     require(book["format"] in ("pier-notebook/1", "pier-exchange/1"))
     selection = book["format"] == "pier-exchange/1"
+    if selection:
+        # A reply binds to the exact selection the writer can reconstruct.
+        require(list(book) == ["format", "note", "sources"])
     require((selection and book["note"] is None) or units(book["note"]) <= 8000)
     require(isinstance(book["sources"], list) and len(book["sources"]) == 2)
     checks = []
     for i, source in enumerate(book["sources"], 1):
         if selection and source.get("withheld") is True:
-            require(set(source) == {"id", "withheld", "digest"})
+            require(list(source) == ["id", "withheld", "digest"])
             require(type(source["id"]) is int and source["id"] == i)
             require(re.fullmatch("[0-9a-f]{64}", source["digest"]))
             checks.append({"status": "Withheld", "digest": source["digest"]})
