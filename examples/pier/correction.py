@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from archive import LIMIT, compact, digest, require, unique, verify
+from archive import LIMIT, compact, digest, require, unique, unsigned, verify
 
 
 def read(path, limit=LIMIT):
@@ -39,7 +39,7 @@ def issue(before, after, number):
 
 
 def parse(data):
-    packet = json.loads(data.decode("utf-8"), object_pairs_hook=unique)
+    packet = json.loads(data.decode("utf-8"), object_pairs_hook=unique, parse_int=unsigned)
     require(set(packet) == {"change", "sha256"})
     change = packet["change"]
     require(digest(compact(change)) == packet["sha256"])

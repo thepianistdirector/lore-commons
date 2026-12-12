@@ -93,8 +93,10 @@ def main():
                     read(path, 65536).decode("utf-8"), object_pairs_hook=unique
                 )
                 responses.append(checked(packet, base, included))
-                require(packet["sha256"] not in seen)
-                seen.add(packet["sha256"])
+                # Verify the wire checksum first. Field order cannot create a new voice.
+                identity = json.dumps(responses[-1], sort_keys=True)
+                require(identity not in seen)
+                seen.add(identity)
             output = "\n".join(render(book, report, responses))
         sys.stdout.buffer.write((output + "\n").encode())
         return 0

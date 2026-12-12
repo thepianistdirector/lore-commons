@@ -24,10 +24,16 @@ const Reader = (() => {
   function passage(source, version, line) {
     const snapshot = source.versions[version];
     check(snapshot && Number.isInteger(line) && line >= 1);
-    const quote = lines(snapshot.text)[line - 1];
+    const linesBefore = lines(snapshot.text);
+    const quote = linesBefore[line - 1];
     check(quote?.trim(), "Choose a nonempty line.");
-    const prior = snapshot.text.match(/[^\r\n]*(?:\r\n|\r|\n)/g) || [];
-    const start = byteCount(prior.slice(0, line - 1).join(""));
+    // Scan the prefix once, preserving CRLF widths and multibyte offsets.
+    let offset = 0;
+    for (let row = 1; row < line; row++) {
+      offset += linesBefore[row - 1].length;
+      offset += snapshot.text.startsWith("\r\n", offset) ? 2 : 1;
+    }
+    const start = byteCount(snapshot.text.slice(0, offset));
     return { source: source.id, digest: snapshot.digest, version, line,
       start, end: start + byteCount(quote), quote };
   }
@@ -51,6 +57,32 @@ const Reader = (() => {
       ? "Version changed" : "Broken in latest";
   }
 
+  const owners = new WeakMap();
+  const envelopeBytes = byteCount(JSON.stringify({sha256:"0".repeat(64),book:null})) - 4;
+  function fits(json) {
+    check(byteCount(json) + envelopeBytes <= maxPacket, "Notebook exceeds the 4 MiB example limit.");
+  }
+
+  function track(book) {
+    for (const source of book.sources) owners.set(source, book);
+    return book;
+  }
+
+  function append(source, key, item) {
+    const book = owners.get(source);
+    if (book) {
+      const next = {...source, [key]: [...source[key], item]};
+      fits(JSON.stringify({...book, sources: book.sources.map(s => s === source ? next : s)}));
+    }
+    source[key].push(item);
+  }
+
+  function setNote(book, note) {
+    check(typeof note === "string" && note.isWellFormed() && note.length <= 8000);
+    fits(JSON.stringify({...book, note}));
+    book.note = note;
+  }
+
   async function revise(source, text) {
     validateText(text);
     const digest = await hash(text);
@@ -58,7 +90,7 @@ const Reader = (() => {
     if (prior === source.versions.length - 1 && prior >= 0) return;
     check(prior < 0, "That version is already in the notebook. Choose a different revision.");
     check(source.versions.length < 10, "This exercise holds ten versions per document.");
-    source.versions.push({ text, digest });
+    append(source, "versions", { text, digest });
   }
 
   function decide(source, line, at = new Date().toISOString()) {
@@ -67,7 +99,7 @@ const Reader = (() => {
     check(source.history.length < 40, "This exercise holds forty decisions per document.");
     const anchor = keep ? resolve(source) : passage(source, reviewed, line);
     const action = keep ? "keep" : source.history.length ? "move" : "cite";
-    source.history.push({ action, reviewed, at, anchor });
+    append(source, "history", { action, reviewed, at, anchor });
   }
 
   async function create(files, note) {
@@ -79,14 +111,16 @@ const Reader = (() => {
       decide(source, line);
       return source;
     }));
-    return { format: "pier-notebook/1", note, sources };
+    const book = { format: "pier-notebook/1", note, sources };
+    setNote(book, note);
+    return track(book);
   }
 
   async function pack(book) {
-    const sha256 = await hash(JSON.stringify(book));
-    const text = JSON.stringify({ sha256, book });
-    check(byteCount(text) <= maxPacket, "Notebook exceeds the 4 MiB example limit.");
-    return text;
+    const json = JSON.stringify(book);
+    fits(json);
+    const sha256 = await hash(json);
+    return '{"sha256":"' + sha256 + '","book":' + json + '}';
   }
 
   // Native JSON parsers keep only the last duplicate key. Count the original
@@ -122,6 +156,10 @@ const Reader = (() => {
     const { sha256, book } = packet;
     check(book && Object.keys(book).length === 3);
     check(await hash(JSON.stringify(book)) === sha256, "Notebook checksum failed.");
+    return validateBook(book);
+  }
+
+  async function validateBook(book) {
     check(book.format === "pier-notebook/1" && typeof book.note === "string" &&
       book.note.length <= 8000 && Array.isArray(book.sources) && book.sources.length === 2);
     for (const [i, original] of book.sources.entries()) {
@@ -141,9 +179,9 @@ const Reader = (() => {
       }
       check(JSON.stringify(original) === JSON.stringify(source));
     }
-    return book;
+    return track(book);
   }
-  return { lines, maxPacket, parsePacket, create, revise, resolve, status, decide, pack, unpack };
+  return { lines, validateBook, setNote, maxPacket, parsePacket, create, revise, resolve, status, decide, pack, unpack };
 })();
 
 if (typeof module !== "undefined") module.exports = Reader;

@@ -57,3 +57,29 @@ test("extract safe fixed paths, omit restricted files and refuse overwrites", as
   assert.equal(run(await Reader.pack(invalid),"--extract",second).status,2);
   assert.ok(!fs.existsSync(second));
 });
+
+test("only explicit own permissions disclose text or any earlier digest", async () => {
+  const b = await sample();
+  const flags = Object.create({first:true, second:true, note:true});
+  const none = await select(b, flags);
+  assert.equal(none, await select(b, {}));
+  assert.ok(!none.includes(b.sources[1].versions[0].digest));
+  assert.ok(none.includes(b.sources[1].versions[1].digest));
+  assert.doesNotMatch(none,/private-|Notice/);
+});
+
+test("a small selection from a legacy oversized book can still travel",async()=>{
+  const text = "a" + "\v".repeat(32000);
+  const b = structuredClone(await Reader.create([
+    {name:"A",text,line:1},{name:"B",text,line:1}
+  ],"Only the note"));
+  for (let i=1;i<=5;i++) for (const source of b.sources) {
+    await Reader.revise(source,String(i)+text);
+    Reader.decide(source,1);
+  }
+  await assert.rejects(Reader.pack(b), /4 MiB/);
+  const data = await select(b,{note:true});
+  assert.ok(data.length < 1024);
+  assert.equal(JSON.parse(data).book.note,b.note);
+  assert.equal(run(data).status,0);
+});

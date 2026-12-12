@@ -61,3 +61,25 @@ test("cross-read Unicode whitespace, repeated quotes and the full repair sequenc
   const bytes = await pack(b);
   await compare(bytes.replace("Cafe","Café"),false);
 });
+
+test("all packet readers refuse an envelope BOM and reordered edition keys",async t=>{
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(),"readers-"));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const b=await create([{name:"A",text:"\x1f\nGate",line:1},{name:"B",text:"Log",line:1}],"");
+  const good=await pack(b);
+  const s=b.sources[0];
+  const {text,digest}=s.versions[0];
+  s.versions[0]={digest,text};
+  for (const [packet,valid] of [[good,true],["\ufeff"+good,false],[await pack(b),false]]) {
+    await compare(packet,valid);
+    const file=path.join(dir,"input.json");
+    fs.writeFileSync(file,packet);
+    for(const op of ["correction.trace","--mcp"]) {
+      const child=spawnSync(process.execPath,["client.cjs",file,op],
+        {cwd:__dirname,input:"",timeout:5000});
+      assert.equal(child.status,valid ? 0 : 2);
+    }
+  }
+});

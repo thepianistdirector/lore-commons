@@ -66,3 +66,13 @@ test("reject malformed input without echoing evidence", async () => {
     assert.match(failure.stderr, /refused/);
   }
 });
+
+test("an escaped literal reference stays text beside a real citation", async () => {
+  const b = await fixture();
+  b.note = "See appendix \\[2] and cite [1].";
+  const html = run(await pack(b), "--html").stdout;
+  const note = html.match(/<article>(.*?)<\/article>/s)[1];
+  assert.match(note, /appendix \[2\]/);
+  assert.doesNotMatch(note, /#source-2/);
+  assert.match(note, /#source-1/);
+});

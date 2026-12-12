@@ -18,6 +18,11 @@ def require(condition):
         raise ValueError("invalid record")
 
 
+def unsigned(raw):
+    require(raw.isdigit())
+    return int(raw)
+
+
 def unique(pairs):
     result = dict(pairs)
     require(len(result) == len(pairs))
@@ -42,11 +47,6 @@ def nonblank(text):
         "\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
         "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
     )
-
-
-def unsigned(raw):
-    require(raw.isdigit())
-    return int(raw)
 
 
 def lines(text):
@@ -74,6 +74,18 @@ def passage(source, version, line):
         "end": start + len(quote.encode()),
         "quote": quote,
     }
+
+
+def references(text):
+    # A backslash quotes a literal numeric reference in Markdown.
+    def link(match):
+        if match[1]:
+            return match[0][1:]
+        if match[2] in ("1", "2"):
+            return f'<a href="#source-{match[2]}">{match[0]}</a>'
+        return match[0]
+
+    return re.sub(r"(\\?)\[([0-9]+)\]", link, escape(text))
 
 
 def inspect(source, number):
@@ -164,22 +176,14 @@ article{white-space:pre-wrap}section{border-top:1px solid #aaa;margin-top:2rem}
 mark{background:#ffe698}a{color:#135578}code{font-size:.9rem}</style>
 <main id="note"><h1>Evidence notebook</h1>
 <small>Only included passages were checked. Authorship and truth require separate review.</small>"""
-
-    def references(text):
-        return re.sub(
-            r"\[([12])\]",
-            r'<a href="#source-\1">[\1]</a>',
-            escape(text),
-        )
-
     note = book["note"] if book["note"] is not None else "Note withheld"
     yield f"<article>{references(note)}</article>"
+    yield '<nav><a href="#source-1">First account</a> · <a href="#source-2">Second account</a></nav>'
     if responses:
         yield "<h2>Independent responses</h2><small>Self-reported authors. Check each interpretation.</small>"
     for reply in responses:
         yield f"<h3>{escape(reply['by'])} · {escape(reply['position'])}</h3>"
         yield f'<article lang="{escape(reply["language"])}">{references(reply["text"])}</article>'
-    yield '<nav><a href="#source-1">First account</a> · <a href="#source-2">Second account</a></nav>'
     for s, result in zip(book["sources"], report["citations"]):
         if result["status"] == "Withheld":
             yield f'<section id="source-{s["id"]}"><h2>Withheld · account {s["id"]}</h2>'

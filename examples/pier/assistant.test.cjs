@@ -60,3 +60,30 @@ test("constrain model input, reject missing accounts and made-up times, always d
   }
   assert.equal(destroyed,4);
 });
+
+test("excerpt references remain literal when opened without scripts", async () => {
+  const b=await Reader.create([
+    {name:"A",line:1,text:"See appendix [2] and [33]."},
+    {name:"B",line:1,text:"Still locked."}
+  ],"");
+  const api=await Evidence.open(await Reader.pack(b));
+  Reader.setNote(b,api.call("note.excerpt").text);
+  const html=require("node:child_process").execFileSync("python3",["archive.py","-","--html"],
+    {cwd:__dirname,input:await Reader.pack(b),encoding:"utf8"});
+  const note=html.match(/<article>(.*?)<\/article>/s)[1];
+  assert.match(note,/appendix \[2\] and \[33\]/);
+  assert.deepEqual([...note.matchAll(/href="#source-(\d)"/g)].map(m=>m[1]),["1","2"]);
+});
+
+test("the same language options and equivalent times reach draft review", async () => {
+  const {api}=await prepare();
+  let options;
+  const provider={availability: async opts=>{options=opts;return "available";},
+    create:async opts=>({prompt:async()=>{
+      assert.ok(options);
+      assert.deepEqual(opts.expectedOutputs,options.expectedOutputs);
+      return "Scheduled at 9:00 [1], locked at 9:12 [2].";
+    }, destroy:()=>{}})};
+  const result=await Assistant.suggest(api,provider,new AbortController().signal);
+  assert.match(result.text,/9:00/);
+});
