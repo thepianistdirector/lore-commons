@@ -38,6 +38,10 @@ An archivist receives the notebook and checks it offline with an independent rea
 
 **Review** LQ-08, Q1-51, LQ-11 and Q1-71. Run `cargo test -p lore-cli` after the verifier exists. The example JSON, the planned workspace bundle and the static dossier are distinct artifacts.
 
+## Try the reader parts today
+
+[Start the draft reader](../README.md#break-and-repair-the-citation). Compare the two clocks and reject the sample inference. Save a copy before moving a citation and another afterwards. Use the [offline instructions](https://github.com/thepianistdirector/lore-commons/blob/2851b48de61abebad35a05031c9b529fc4cbf9fa/examples/pier/README.md) to trace the correction across those files. Have a second reader respond to a selection. A withheld log should remain visible as an unchecked gap in their discussion. These examples use two short texts. The native importers, persistent desktop workbench, packaged verifier and versioned bundle remain targets.
+
 ## One authority model across clients
 
 A reader can call `library.search`, `passage.open`, `claim.challenge` and `correction.trace` through a local module, CLI or an MCP adapter. The first API is callable in-process. A later hosted API needs separate authorization. An embedded assistant can propose a change against a fingerprint. A human sees a diff before any save. A read capability never grants write access.

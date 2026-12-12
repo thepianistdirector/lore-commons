@@ -12,6 +12,25 @@ The [public project](https://tanduna.com/projects/lore-commons) showed 36 curren
 
 The [storage draft](https://github.com/thepianistdirector/lore-commons/pull/21) exercises SQLite, immutable blobs and interrupted writes. The [standalone reader draft](https://github.com/thepianistdirector/lore-commons/pull/23) demonstrates exact lines, revision decisions and JSON round trips. These are independent experiments. Neither is a release or a completed Tanduna quest. Check the current heads, CI, eligible authorship and independent reviews before integration.
 
+### A reader exercise across eight changes
+
+Tested [reader snapshot `2851b48d`](https://github.com/thepianistdirector/lore-commons/commit/2851b48de61abebad35a05031c9b529fc4cbf9fa). The drafts below build on #23 in order. Each targets the previous branch. The snapshot runs locally and has no release or board credit.
+
+| Reader action | Draft |
+| --- | --- |
+| Follow an exact passage in script-free HTML | [#24](https://github.com/thepianistdirector/lore-commons/pull/24) |
+| Run the same checks from code, CLI or MCP | [#25](https://github.com/thepianistdirector/lore-commons/pull/25) |
+| Compare revisions, reject a suggestion and protect a later edit | [#26](https://github.com/thepianistdirector/lore-commons/pull/26) |
+| Withhold a source and extract an editable reading copy | [#27](https://github.com/thepianistdirector/lore-commons/pull/27) |
+| Trace a correction by digest and byte interval | [#28](https://github.com/thepianistdirector/lore-commons/pull/28) |
+| Review exact excerpts or ask an installed browser model | [#29](https://github.com/thepianistdirector/lore-commons/pull/29) |
+| Keep an independent response alongside the selection | [#30](https://github.com/thepianistdirector/lore-commons/pull/30) |
+| Check both readers against ambiguous and multilingual records | [#31](https://github.com/thepianistdirector/lore-commons/pull/31) |
+
+Local checks at that revision passed 24 tests with `node --test examples/pier/*.test.cjs`. The [browser exercise](https://github.com/thepianistdirector/lore-commons/blob/2851b48de61abebad35a05031c9b529fc4cbf9fa/examples/pier/check_browser.py) ran at 375 and 1280 pixels with the local server. A Python MCP SDK client returned a proposal for review. The browser model reported unavailable. Simulated providers exercised the generation controls. The fixture, excerpt extraction, source checks, recovery and offline reading ran without a model.
+
+Run these checks explicitly. The repository CI workflow covers Python documentation and quest checks, Rust and the desktop build. It does not run the example's Node or browser suite. Verify head and integration revisions separately. See [integration blockers](BLOCKERS.md).
+
 ## Archive from 8 December 2026
 
 The following is a historical record. Its task selection, pending edits and claims about platform capabilities are superseded. Do not apply the archived edits.

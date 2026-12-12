@@ -45,3 +45,14 @@ class Milestones(unittest.TestCase):
         self.assertEqual(len(re.findall(r"^## Wave [1-6] ", waves, re.M)), 6)
         for key in set(re.findall(r"(?:Q1|LQ)-\d+", waves)):
             self.assertIn(f"[{key}]", tasks)
+
+    def test_quickstart_points_to_one_reviewable_reader_snapshot(self):
+        readme = (ROOT / "README.md").read_text()
+        progress = (ROOT / "PROGRESS.md").read_text()
+        match = re.search(r"/blob/([a-f0-9]{40})/examples/pier/README.md", readme)
+        self.assertIsNotNone(match)
+        self.assertIn(match.group(1), progress)
+        for step in ("Reject draft", "Broken in latest", "archive.py", "Share a selection"):
+            self.assertIn(step, readme)
+        for number in range(24, 32):
+            self.assertIn(f"/pull/{number})", progress)
