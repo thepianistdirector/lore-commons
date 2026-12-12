@@ -83,3 +83,24 @@ test("all packet readers refuse an envelope BOM and reordered edition keys",asyn
     }
   }
 });
+
+test("the archive refuses selections whose replies the editor cannot reopen", async () => {
+  const exchange = require("./exchange.js");
+  const b = await example();
+  const included = {first:true,second:false,note:true};
+  const packet = await exchange.select(b,included);
+  const {format,note,sources} = JSON.parse(packet).book;
+  const {id,withheld,digest} = sources[1];
+  for (const [selection,valid] of [[{format,note,sources},true],
+    [{sources,note,format},false],[{format,note,sources:[sources[0],{digest,id,withheld}]},false]]) {
+    const input = await pack(selection);
+    const base = JSON.parse(input).sha256;
+    const reply = {format:"pier-reply/1",base,included,by:"Reader",
+      language:"en",position:"question",text:"Please check the second account."};
+    const sha256 = JSON.parse(await pack(reply)).sha256;
+    const returned = await exchange.review(b,JSON.stringify({reply,sha256})).catch(()=>null);
+    const read = spawnSync("python3",["-B","archive.py","-"],{cwd:__dirname,input});
+    assert.equal(!!returned,valid);
+    assert.equal(read.status,valid ? 0 : 2);
+  }
+});

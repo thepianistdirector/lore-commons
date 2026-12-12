@@ -79,3 +79,18 @@ test("reply inclusion flags have one order and replies cannot repeat by reorderi
   assert.equal(run("read","copy","again").status,0);
   assert.equal(run("read","copy","reply","again").status,2);
 });
+
+test("a reordered selection cannot issue an unusable reply", async t => {
+  const {b,run,save,reply} = await fixture(t);
+  const selection = await Exchange.select(b,{first:true,note:true});
+  const {format,note,sources} = JSON.parse(selection).book;
+  const {digest,id,withheld} = sources[1];
+  for (const changed of [{note,sources,format},{format,note,sources:[sources[0],{digest,id,withheld}]}]) {
+    save("changed",await Reader.pack(changed));
+    const issued = run("reply","changed","words","--by","Reader","--language","en","--position","question");
+    assert.equal(issued.status,2);
+    assert.equal(issued.stdout,"");
+  }
+  assert.equal((await Exchange.review(b,reply)).position,"dispute");
+  assert.equal(await Exchange.select(b,{first:true,note:true}),selection);
+});
