@@ -152,3 +152,16 @@ fn failed_insert_rolls_back_the_logical_source() {
     let version = db.import(&source, b"unchanged").unwrap();
     assert_eq!(db.read(&version).unwrap(), b"unchanged");
 }
+
+#[test]
+fn workspace_open_uses_wal_across_reopens() {
+    let root = tempdir().unwrap();
+    for _ in 0..2 {
+        let _store = WorkspaceStore::open(root.path()).unwrap();
+        let sql = Connection::open(root.path().join("lore.db")).unwrap();
+        let mode: String = sql
+            .query_row("PRAGMA journal_mode", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(mode, "wal");
+    }
+}

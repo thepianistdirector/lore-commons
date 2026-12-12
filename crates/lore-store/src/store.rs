@@ -14,6 +14,7 @@ const MAX_BYTES: usize = 128 * 1024 * 1024;
 #[derive(Debug)]
 pub enum StoreError {
     WorkspaceInUse,
+    WalUnavailable,
     NewerSchema(i64),
     Damaged,
     MissingVersion,
@@ -180,6 +181,12 @@ impl WorkspaceStore {
         .map_err(|_| StoreError::Damaged)?;
         if conn.prepare("PRAGMA foreign_key_check")?.exists([])? {
             return Err(StoreError::Damaged);
+        }
+        // Switch only after checking compatibility. Never change the journal
+        // mode of an unsupported workspace.
+        let mode: String = conn.query_row("PRAGMA journal_mode=WAL", [], |r| r.get(0))?;
+        if mode != "wal" {
+            return Err(StoreError::WalUnavailable);
         }
         for dir in [layout.staging_dir(), layout.blobs_dir()] {
             fs::create_dir_all(&dir)?;
