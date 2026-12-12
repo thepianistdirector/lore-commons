@@ -12,6 +12,8 @@ The [public project](https://tanduna.com/projects/lore-commons) showed 36 curren
 
 On 12 December the [board](https://tanduna.com/projects/lore-commons/quests) showed one active claim and 18 available tasks among the 36 published open quests. The updated project story describes six exercises. Check the written prerequisites even if a quest appears available.
 
+At [`0cb00fcb`](https://github.com/thepianistdirector/lore-commons/commit/0cb00fcbdefd9101ae5920cd4bd10a574ac0a4f4), the local Linux workspace suite passed 22 tests. The store checks that every version identifier agrees with its source and digest before opening the original database. Changing just an identifier now stops the open even when SQLite reports a healthy database.
+
 The [storage revision `f3eca543`](https://github.com/thepianistdirector/lore-commons/commit/f3eca5435786409898d132127344a0de23f00dc4) passed all five Gauntlet checks and the [three ordinary CI jobs](https://github.com/thepianistdirector/lore-commons/actions/runs/48934063082). The local Linux workspace suite passed 20 tests, including nine stops during creation and 50 interrupted imports. Opening a database needs a private temporary copy for compatibility checks. A killed process may leave that copy on the temporary volume.
 
 Earlier on 12 December, [#21 at e54337f4](https://github.com/thepianistdirector/lore-commons/commit/e54337f4ff849f17fc69a595023798ecbc6964e5) held the LQ-02 claim and passed Gauntlet. A local Linux run of `cargo test --workspace --locked` passed 19 tests, including five creation interruption points and 50 interrupted imports. Physical power loss on macOS remains untested.
@@ -20,7 +22,7 @@ The [storage draft](https://github.com/thepianistdirector/lore-commons/pull/21) 
 
 ### A reader exercise across eight changes
 
-Tested [reader snapshot `c10b6849`](https://github.com/thepianistdirector/lore-commons/commit/c10b6849850a930191b0c8c966b99ac558ba60d5). The drafts below build on #23 in order. Each targets the previous branch. The snapshot runs locally and has no release or board credit.
+Tested [reader snapshot `12de9b9b`](https://github.com/thepianistdirector/lore-commons/commit/12de9b9ba9a96347afa96d2b45019890cb0788a9). The drafts below build on #23 in order. Each targets the previous branch. The snapshot runs locally and has no release or board credit.
 
 | Reader action | Draft |
 | --- | --- |
@@ -35,21 +37,23 @@ Tested [reader snapshot `c10b6849`](https://github.com/thepianistdirector/lore-c
 
 ### Local check output
 
-These excerpts come from separate Linux checkouts of each linked draft. Run `node --test examples/pier/*.test.cjs` with Node 22 or later. Run [the Chromium check](https://github.com/thepianistdirector/lore-commons/blob/c10b6849850a930191b0c8c966b99ac558ba60d5/examples/pier/check_browser.py) with Python Playwright and the matching local server. Each observed run used its own loopback port. The last column records a separate Python MCP SDK session over stdio that searched, reopened a passage, checked a claim and returned a proposal. The browser model was unavailable. Generation tests used simulated providers.
+These excerpts come from separate Linux checkouts of each linked draft. Run `node --test examples/pier/*.test.cjs` with Node 22 or later. Run [the Chromium check](https://github.com/thepianistdirector/lore-commons/blob/12de9b9ba9a96347afa96d2b45019890cb0788a9/examples/pier/check_browser.py) with Python Playwright and the matching local server. Each observed run used its own loopback port. The last column records a separate Python MCP SDK session over stdio that searched, reopened a passage, checked a claim and returned a proposal. The browser model was unavailable. Generation tests used simulated providers.
 
 | Draft | Commit | Node test output | Chromium output | MCP client output |
 | --- | --- | --- | --- | --- |
 | #23 | [`ca5100ddf`](https://github.com/thepianistdirector/lore-commons/commit/ca5100ddfbac678619ee69ce9985c53f0b5ad0c1) | ℹ pass 10 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | No adapter yet |
 | #24 | [`1e31e8034`](https://github.com/thepianistdirector/lore-commons/commit/1e31e80340053cb5b86034711a65b60ea12e485d) | ℹ pass 15 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | No adapter yet |
-| #25 | [`ca0372206`](https://github.com/thepianistdirector/lore-commons/commit/ca0372206423183f729b9a3afa3ccdf6d349223d) | ℹ pass 22 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
-| #26 | [`dcab02a29`](https://github.com/thepianistdirector/lore-commons/commit/dcab02a290390350263d6188d32bac1a4adf6170) | ℹ pass 22 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
-| #27 | [`41164bb8f`](https://github.com/thepianistdirector/lore-commons/commit/41164bb8f226e488b74405e37e29129c5497b7e8) | ℹ pass 26 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
-| #28 | [`2b4a103c6`](https://github.com/thepianistdirector/lore-commons/commit/2b4a103c6526db7038626f61f2f3d0f5abfd7268) | ℹ pass 29 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
-| #29 | [`513e29b6e`](https://github.com/thepianistdirector/lore-commons/commit/513e29b6e7fad0d90169c2f600e60a14b2bfd241) | ℹ pass 35 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
-| #30 | [`d1b3a879a`](https://github.com/thepianistdirector/lore-commons/commit/d1b3a879a2879b853d1070ebc1ccf97b359a49c2) | ℹ pass 38 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
-| #31 | [`c10b68498`](https://github.com/thepianistdirector/lore-commons/commit/c10b6849850a930191b0c8c966b99ac558ba60d5) | ℹ pass 42 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
+| #25 | [`aca2a80fd`](https://github.com/thepianistdirector/lore-commons/commit/aca2a80fd342691f3621a4491218338d16a440a6) | ℹ pass 24 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
+| #26 | [`95393f792`](https://github.com/thepianistdirector/lore-commons/commit/95393f792df219ede4181293b2482268c9ee920b) | ℹ pass 24 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
+| #27 | [`c81f57364`](https://github.com/thepianistdirector/lore-commons/commit/c81f57364ebb81d939a474a49ed61b5a46d28319) | ℹ pass 29 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
+| #28 | [`f9f75f95f`](https://github.com/thepianistdirector/lore-commons/commit/f9f75f95faf5d6bb1809a04979762f7118994b04) | ℹ pass 32 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
+| #29 | [`721edb507`](https://github.com/thepianistdirector/lore-commons/commit/721edb507d6cd8e155948f86b7e79cf9fd4735d7) | ℹ pass 39 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
+| #30 | [`c516d2152`](https://github.com/thepianistdirector/lore-commons/commit/c516d2152a5be102336d5440754640b42f5425c0) | ℹ pass 43 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
+| #31 | [`12de9b9ba`](https://github.com/thepianistdirector/lore-commons/commit/12de9b9ba9a96347afa96d2b45019890cb0788a9) | ℹ pass 48 · ℹ fail 0 · ℹ skipped 0 | 1280 OK [] · 375 OK [] | SDK round trip passed |
 
 The reader exercise in the quickstart uses the final commit in this table. In a clean checkout with Python Playwright and Chromium, run `python3 examples/pier/check_browser.py` while the documented local server is running. The recovery case makes an older note too large to restore after another edition is added. Check that its text is available to copy and both the current note and the new edition reopen unchanged.
+
+The [previous reader snapshot](https://github.com/thepianistdirector/lore-commons/commit/c10b6849850a930191b0c8c966b99ac558ba60d5) passed 42 Node tests, the two Chromium widths and an MCP SDK round trip. The [earlier table](https://github.com/thepianistdirector/lore-commons/blob/0b5bfc7b73cddd080195847c68a5bb3a1bd8d942/PROGRESS.md#local-check-output) preserves the corresponding revisions of the eight preceding drafts.
 
 Earlier checks belong to their original commits. [`2851b48d`](https://github.com/thepianistdirector/lore-commons/commit/2851b48de61abebad35a05031c9b529fc4cbf9fa) passed 24 Node tests and [`ae6e9203`](https://github.com/thepianistdirector/lore-commons/commit/ae6e920382d6288ae8ce3f72585c30ee97074271) passed 37. Both ran at 375 and 1280 pixels and returned a proposal through the Python MCP SDK. Neither run exercised a live model.
 

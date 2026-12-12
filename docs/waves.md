@@ -40,7 +40,7 @@ An archivist receives the notebook and checks it offline with an independent rea
 
 ## Try the reader parts today
 
-[Start the draft reader](../README.md#break-and-repair-the-citation). Compare the two clocks and reject the sample inference. Save a copy before moving a citation and another afterwards. Use the [offline instructions](https://github.com/thepianistdirector/lore-commons/blob/c10b6849850a930191b0c8c966b99ac558ba60d5/examples/pier/README.md) to trace the correction across those files. Have a second reader respond to a selection. A withheld log should remain visible as an unchecked gap in their discussion. These examples use two short texts. The native importers, persistent desktop workbench, packaged verifier and versioned bundle remain targets.
+[Start the draft reader](../README.md#break-and-repair-the-citation). Compare the two clocks and reject the sample inference. Save a copy before moving a citation and another afterwards. Use the [offline instructions](https://github.com/thepianistdirector/lore-commons/blob/12de9b9ba9a96347afa96d2b45019890cb0788a9/examples/pier/README.md) to trace the correction across those files. Have a second reader respond to a selection. A withheld log should remain visible as an unchecked gap in their discussion. These examples use two short texts. The native importers, persistent desktop workbench, packaged verifier and versioned bundle remain targets.
 
 ## One authority model across clients
 

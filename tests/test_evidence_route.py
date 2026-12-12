@@ -58,7 +58,12 @@ class Milestones(unittest.TestCase):
         self.assertIn('git checkout --detach "$reader"', shell)
         guard = 'test "$(git rev-parse HEAD)" = "$reader"'
         self.assertLess(shell.index(guard), shell.index("python3 -m http.server"))
-        self.assertIn("set -e", shell)
+        # A failed paste must leave the calling shell and its options intact.
+        steps = shell.strip().splitlines()
+        self.assertEqual(steps[0], "(")
+        self.assertEqual(steps[1].strip(), "set -e")
+        self.assertEqual(steps[-1], ")")
+        self.assertIn("python3 -m http.server", steps[-2])
         self.assertNotIn("--branch", shell)
         for step in ("Reject draft", "Broken in latest", "archive.py", "Share a selection"):
             self.assertIn(step, readme)
