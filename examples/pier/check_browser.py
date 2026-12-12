@@ -56,6 +56,30 @@ with sync_playwright() as p:
         assert "opened at 09:00" in loc("#after").inner_text()
         hit("#reject")
         assert loc("#note").input_value() == original
+        # Exercise both local suggestions with an unavailable browser model.
+        page.evaluate("""Object.defineProperty(globalThis, "LanguageModel", {
+            configurable:true, value:{availability:async()=>"downloadable"}
+        })""")
+        hit("#challenge")
+        hit("#assist summary")
+        hit("#generate")
+        page.get_by_text("No usable local draft.", exact=False).wait_for()
+        hit("#excerpt")
+        assert "09:12" in loc("#after").inner_text()
+        hit("#reject")
+        assert loc("#note").input_value() == original
+        page.evaluate("""Object.defineProperty(globalThis, "LanguageModel", {
+          value:{availability:async()=>"available", create:async()=>({
+            prompt:async()=>"Advertised [1], still locked [2].", destroy:()=>{}
+          })}
+        })""")
+        hit("#challenge")
+        hit("#assist summary")
+        hit("#generate")
+        page.get_by_text("On-device AI ·", exact=False).wait_for()
+        assert "still locked [2]" in loc("#after").inner_text()
+        hit("#reject")
+        assert loc("#note").input_value() == original
         # Return a proposal as a disconnected client, then edit by hand.
         proposal = page.evaluate("""async () => (await Evidence.open(await Reader.pack(book)))
             .call('note.propose', {text:'The opening is disputed [1] [2].'})""")

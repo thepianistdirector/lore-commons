@@ -11,6 +11,7 @@
   <script defer src="operations.js"></script>
   <script defer src="app.js"></script>
   <script defer src="exchange.js"></script>
+  <script defer src="assistant.js"></script>
   <script defer src="desk.js"></script>
 </head>
 <body>
@@ -80,7 +81,7 @@
       </div>
     </section>
   </div>
-  <footer>In memory only · Export before closing or opening another notebook. JSON includes every source version. Share only with permission.</footer>
+  <footer>In memory only · Export before closing or opening another notebook. A full export includes every source version. Share only with permission.</footer>
 </main>
 <dialog id="sharing" aria-labelledby="sharing-title">
   <h2 id="sharing-title">Share a reading copy</h2>
@@ -112,6 +113,16 @@
     <button class="primary" id="accept">Accept draft</button>
   </div>
   <div id="exercise"><p>Can you spot the inference that the sources do not support?</p><button id="bad">Try a flawed suggestion</button></div>
+  <div id="assist">
+    <h3>Write from both accounts</h3>
+    <button id="excerpt">Quote both passages</button>
+    <details>
+      <summary>Optional on-device AI</summary>
+      <p>Use an installed browser model once with your whole note and the two quoted lines above. No other lines or files. Check permission first. Output can misread the evidence.</p>
+      <button id="generate">Ask for a draft on this device</button>
+    </details>
+    <p role="status" id="thinking"></p>
+  </div>
   <p id="review-error" role="alert"></p>
 </dialog>
 <dialog id="files" aria-labelledby="files-title">
