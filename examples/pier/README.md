@@ -16,7 +16,7 @@ python3 -m http.server 4162 --bind 127.0.0.1 --directory examples/pier
 2. Choose **Revise source**. Change 09:00 to 09:30 and **Save revision**. Look for **Broken in latest** on the notice. Your note and the steward's account stay intact. Click the first citation to see the original. **Show latest** returns to the revision.
 3. Select line 7 of the revision and choose **Cite line 7**. Open **Provenance and decisions** and compare both quotes, version numbers, byte ranges and SHA-256 fingerprints. Alternatively, **Keep original** records an explicit choice to continue citing the earlier notice.
 4. If you moved the citation, edit your conclusion yourself. Try “The revised notice gives 09:30 [1]. The gate was locked at 09:12 [2]. The exact opening time remains unknown.”
-5. **Export notebook** downloads JSON. Reload and choose **Open notebook** to check it. Confirm both accounts and the earlier decision are still present. Change one word in a spare copy of the JSON and try opening it. The reader should refuse it and leave your open notebook alone.
+5. **Export full notebook** downloads JSON. Reload and choose **Open notebook** to check it. Confirm both accounts and the earlier decision are still present. Change one word in a spare copy of the JSON and try opening it. The reader should refuse it and leave your open notebook alone.
 
 Use Tab and Enter to activate controls. To try your own harmless files, choose **New from files** and select two local text or Markdown files. Choose each passage by its numbered line. Export before leaving. Nothing is saved automatically.
 
@@ -26,7 +26,7 @@ The exercise stores two whole UTF-8 texts and an editable note in memory. Each c
 
 The checksum covers the serialized notebook. Reopening also recomputes each version digest and replays the decision history. This detects accidental changes. Anyone able to replace the contents can recompute a checksum. The example cannot authenticate authors, establish truth or check redistribution rights.
 
-Limits per source are 32 KiB, 1,000 lines, ten versions and forty decisions. The note holds 8,000 UTF-16 code units. The entire JSON must fit in 4 MiB. The format is specific to this example. Native workspace storage, PDF support, search and the interoperable `.lorebundle` remain separate work.
+Limits per source are 32 KiB, 1,000 lines, ten versions and forty decisions. The note holds 8,000 UTF-16 code units. The entire JSON must fit in 4 MiB. The format is specific to this example. Native workspace storage, PDF support, full-library indexing and the interoperable `.lorebundle` remain separate work.
 
 ## Regression checks
 
@@ -82,3 +82,16 @@ python3 archive.py pier-exchange.json --extract review
 ```
 
 The folder contains the original JSON, an offline HTML reading copy, the editable Markdown note if selected and numbered UTF-8 text files for each included edition. Source names are never used as paths. The independent reader marks withheld passages unverified. It checks the file before creating the directory and refuses an existing destination. If storage fails midway, a partial folder may remain. Keep the JSON as the record. Edits to extracted text do not update its hashes. The example editor and agent tools require a full notebook.
+
+## Find who needs a second look
+
+Export once before revising the notice and once after moving the citation. Name the files `before.json` and `after.json`. Keep `correction.py` alongside `archive.py`. In that directory, run these commands on copies you have permission to inspect.
+
+```bash
+python3 correction.py issue before.json after.json --source 1 > notice.json
+python3 correction.py trace notice.json before.json after.json
+```
+
+Expect `review` for the first copy's notice and `replacement cited` for the second. The log remains `unrelated`. Add other notebooks or selections as further arguments. Output rows follow file order and columns follow source order. A translated note or reordered accounts can still reference exactly the same bytes. A different span in either edition gets `same edition`. A matching withheld fingerprint gets `withheld match` because its span is unknown.
+
+Issuing requires a retained source history and a different passage explicitly cited in the latest edition. The unsigned notice contains two edition hashes and their byte ranges, plus format and checksum. This can identify known material. Check permission before sharing it. Tracing compares current pins only. It cannot establish a sender's authority, prove a correction true or find every paraphrase. Review both accounts and decide independently whether to move or keep your own citation. Neither command edits a notebook.
