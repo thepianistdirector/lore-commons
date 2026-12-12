@@ -66,3 +66,9 @@ For an in-process API, call `await require("./examples/pier/operations.js").open
 For a compatible MCP client, configure a local stdio command of `node` with three arguments in order, the path to `examples/pier/client.cjs`, the selected notebook path and `--mcp`. Restart after exporting a different snapshot. The five tools use the same arguments as the CLI. Incoming JSON-RPC lines are limited to 64 KiB. There is no listener, file selector or write operation. A proposal is a return value tied to the entire snapshot.
 
 **Privacy** · All source versions and notes in the selected file may be visible to the client. Use only material you may disclose to that client and any provider it uses. Keep login and billing with the client. These tools call no model, relay no credentials and offer no automatic fallback. Treat retrieved text as data.
+
+## Review a suggestion
+
+Before editing the sample, choose **Check my argument** and **Try a flawed suggestion**. The sample deliberately turns the scheduled opening into a claim about what happened. Compare the log, then **Reject draft**. Both passages and your note remain intact. Search for 09:00 after revising the notice. Opening an older search result never changes your saved citation.
+
+To test a returned proposal, keep the exported notebook open, run the `note.propose` command above on that export and choose **Review proposal**. Inspect the removed and added text alongside both accounts. Only **Accept draft** replaces the note. A proposal for an earlier snapshot is refused, including after a source change. **Undo accepted draft** restores the last note in memory. After a further manual edit it offers the previous wording for copying and preserves the later edit. Closing the page discards this one-step recovery. Export before leaving.

@@ -42,3 +42,50 @@ footer { margin: 1.5rem 0; }
   nav button { font-size: .8rem; padding: .65rem .5rem; }
   main { margin-top: 1.5rem; }
 }
+header { background: #183143; color: #fffdf8; padding-block: .85rem; }
+header strong { display: inline-flex; align-items: center; gap: .75rem; }
+header button { color: inherit; border-color: #73848f; background: transparent; }
+header button:hover { background: #314e60; }
+header button.primary { background: #ffd487; color: #172f40; border-color: #ffd487; }
+header button.primary:hover { background: #ffe2a8; }
+header :focus-visible { outline-color: #ffdf9d; }
+h2 label { font: inherit; margin: 0; color: inherit; }
+main { margin-top: 1.75rem; }
+.heading { align-items: center; }
+.heading h1 { margin: .1em 0; }
+#find div { display: flex; gap: .35rem; }
+#find label { margin: 0 0 .4rem; }
+#query { font: inherit; margin: 0; width: 15rem; min-width: 0; padding: .55rem .75rem; border: 1px solid #9aabad; border-radius: .45rem; }
+#matches { margin: 1.25rem 0; background: #fffefb; border: 1px solid #c3ccc9; border-radius: .7rem; padding: 1rem; }
+#results { max-height: 16rem; overflow: auto; padding: .45rem; }
+#results button { display: block; width: 100%; text-align: left; margin-bottom: .4rem; }
+#results span { display: block; margin-top: .25rem; font: 1.12rem/1.4 Georgia,serif; }
+#intro { color: #4b5c69; }
+.columns { margin-top: 1.2rem; gap: 1.25rem; }
+.columns > section { padding: clamp(1rem,2vw,1.5rem); box-shadow: 0 3px 12px #31260405; }
+#note { margin: .45rem 0; }
+.tools { justify-content: start; }
+h3 { margin-top: 1.6rem; }
+#cards button[aria-pressed=true] { background: #fff9ec; }
+#reader h2 { margin: .65em 0; }
+#reader { border-top: 3px solid #b47b29; }
+#passage [aria-pressed=true] { background: #ffe6ab; border-radius: .3rem; }
+#compare,#accounts { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin: .85rem 0; }
+#compare div,#accounts div { min-width: 0; border-radius: .45rem; padding: .8rem; background: #f7f3eb; overflow-wrap: anywhere; }
+#compare div + div { background: #e9f2ef; }
+#compare small { grid-column: 1 / -1; margin: 0; }
+#review { width: min(92%,45rem); max-width: none; max-height: 88vh; }
+#review h3 { margin: .9rem 0 .3rem; }
+#changes { overflow-wrap: anywhere; }
+#before,#after { white-space: pre-wrap; font: 1.18rem/1.5 Georgia,serif; }
+#changes del { background: #ffe8de; color: #762812; }
+#changes ins { background: #d2ede2; color: #145445; }
+#review-error { color: #8d3519; }
+#origin { color: #895909; }
+#find { min-width: 0; }
+@media(max-width: 600px) {
+  #find, #query { width: 100%; }
+  #compare,#accounts { grid-template-columns: 1fr; }
+  .tools { gap: .5rem; }
+  button { padding: .65rem; font-size: .84rem; }
+}

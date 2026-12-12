@@ -8,11 +8,13 @@
   <title>Lore Commons · Passage notebook</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="reader.js"></script>
+  <script defer src="operations.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="desk.js"></script>
 </head>
 <body>
 <header>
-  <strong><span aria-hidden="true">❦</span> Lore Commons</strong>
+  <strong><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h7q6 0 6 5v16q-2-4-7-4H3zM29 6h-7q-6 0-6 5v16q2-4 7-4h6z"/><path stroke="#ffcd76" d="M7 12h5M7 16h5M20 12h5M20 16h5"/></svg> Lore Commons</strong>
   <nav aria-label="Notebook">
     <button id="new">New from files</button>
     <button id="open">Open notebook</button>
@@ -21,16 +23,29 @@
   </nav>
 </header>
 <main>
-  <p class="eyebrow">Local exercise &nbsp; / &nbsp; Two sources</p>
-  <h1>Where did that claim come from?</h1>
-  <p id="intro">Open a citation. Revise the notice to 09:30 and check the link before you export.</p>
+  <div class="bar heading">
+    <div><p class="eyebrow" id="collection">Alder Pier &nbsp; / &nbsp; Evidence notebook</p>
+    <h1 id="title">Did the gate open at nine?</h1></div>
+    <form id="find" role="search">
+      <label class="eyebrow" for="query">Search all editions</label>
+      <div><input id="query" type="search" maxlength="256" required placeholder="Word, phrase or time">
+      <button type="submit">Find</button></div>
+    </form>
+  </div>
+  <div id="matches" hidden><div class="bar"><h2>Search results</h2><button id="dismiss">Close results</button></div><div id="results"></div></div>
+  <p id="intro">Check the two citations. Revise the notice to 09:30, then decide which edition to cite.</p>
   <p role="status" id="message"></p>
   <div class="columns" id="workspace" hidden>
     <section aria-labelledby="note-label">
-      <h2 id="note-label">Research note</h2>
-      <label for="note">Your conclusion</label>
+      <div class="bar"><h2 id="note-label"><label for="note">Research note</label></h2>
+        <button id="undo" hidden>Undo accepted draft</button></div>
       <textarea id="note" rows="5" maxlength="8000"></textarea>
-      <h3>Evidence</h3>
+      <div class="bar tools">
+        <button id="challenge" class="primary">Check my argument</button>
+        <button id="import-proposal">Review proposal</button>
+        <input id="proposal" type="file" accept=".json" hidden>
+      </div>
+      <h3>Cited evidence</h3>
       <div id="cards"></div>
       <small>Both accounts travel with your note. A matching passage does not establish that a claim is true.</small>
     </section>
@@ -48,6 +63,7 @@
       </div>
       <div id="reading">
         <div id="alert"></div>
+        <div id="compare" hidden></div>
         <p id="tip">Select a numbered line to change the citation.</p>
         <div id="passage"></div>
         <div id="action" class="bar">
@@ -64,6 +80,21 @@
   </div>
   <footer>In memory only · Export before closing or opening another notebook. JSON includes every source version. Share only with permission.</footer>
 </main>
+<dialog id="review" aria-labelledby="review-title">
+  <div class="bar"><h2 id="review-title">Check your argument</h2><button id="exit-review">Close</button></div>
+  <p id="origin" class="eyebrow"></p>
+  <div id="warnings"></div>
+  <div id="accounts"></div>
+  <div id="changes" hidden>
+    <h3>Your note</h3><div id="before"></div>
+    <h3>Proposed text</h3><div id="after"></div>
+    <p>Check the wording against both passages. Accepting replaces the note only.</p>
+    <button id="reject">Reject draft</button>
+    <button class="primary" id="accept">Accept draft</button>
+  </div>
+  <div id="exercise"><p>Can you spot the inference that the sources do not support?</p><button id="bad">Try a flawed suggestion</button></div>
+  <p id="review-error" role="alert"></p>
+</dialog>
 <dialog id="files" aria-labelledby="files-title">
   <h2 id="files-title">Start with two local documents</h2>
   <p>Choose two UTF-8 text or Markdown files, each up to 32 KiB and 1,000 lines. The first nonempty line is cited until you choose another.</p>
