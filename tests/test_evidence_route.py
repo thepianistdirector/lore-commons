@@ -64,3 +64,15 @@ class Milestones(unittest.TestCase):
             self.assertIn(step, readme)
         for number in range(24, 32):
             self.assertIn(f"/pull/{number})", progress)
+
+    def test_policy_and_demo_links_are_revision_bound(self):
+        docs = (ROOT / "docs/quests.md").read_text()
+        self.assertIn("../.github/review-models.json", docs)
+        self.assertNotIn("The current model list requires", docs)
+        readme = (ROOT / "README.md").read_text()
+        pin = re.search(r"reader=([0-9a-f]{40})", readme).group(1)
+        for document in (readme, (ROOT / "docs/waves.md").read_text()):
+            linked = re.findall(r"/blob/([^/]+)/examples/pier/", document)
+            self.assertTrue(linked)
+            self.assertEqual(set(linked), {pin})
+        self.assertIn("2851b48d", (ROOT / "PROGRESS.md").read_text())

@@ -2,11 +2,11 @@
 
 [Reader demonstrations](waves.md) · [Roadmap](../ROADMAP.md) · [Contributing](../CONTRIBUTING.md) · [Live board](https://tanduna.com/projects/lore-commons/quests)
 
-On 11 December 2026 the board counted 12 waves across four publications. This reading order groups their 36 active tasks by what a reader can test. Dates and IDs on the board stay intact. The original 40 were cancelled, one of the next 17 survives (Q1-51), and all 11 launch and 24 later quests remain open. Keep the [old calendar](../tanduna/quarter-plan.json) and [catalogue](../tanduna/quests.json) for history only.
+On 11 December 2026 the board counted 12 waves across four publications. This reading order groups their 36 active tasks by what a reader can test. The titles, acceptance criteria and revisions below were checked again on 12 December. Dates and IDs on the board stay intact. The original 40 were cancelled, one of the next 17 survives (Q1-51), and all 11 launch and 24 later quests remain open. Keep the [old calendar](../tanduna/quarter-plan.json) and [catalogue](../tanduna/quests.json) for history only.
 
 **Before starting**, follow the title link. Recheck the revision, claim, pinned skill, permitted models, allowed paths and acceptance workflow. Use the current main after prerequisites merge. The first check is a suggested failing test or manual check. All published criteria, commands, path limits and review gates still apply. Record the test count and output. A zero-match filter is a blocker. Use the size shown by the live Gauntlet and explain any overage in a Size justification section. Lockfiles and generated files are excluded from that count.
 
-**Shared exclusions** apply to every brief. Leave `LICENSE`, `.github/workflows/review-bound.yml` and `.github/review-models.json` alone. The published network policy is restricted. Use only permitted paths and local checks. For a Tanduna submission, confirm the claim and link the exact quest URL on its own `Quest:` line. The current model list requires high effort and names Opus 5.5, GPT-6.2 Astra and Gemini 4 Neon.
+**Shared exclusions** apply to every brief. Leave `LICENSE`, `.github/workflows/review-bound.yml` and `.github/review-models.json` alone. The published network policy is restricted. Use only permitted paths and local checks. For a Tanduna submission, confirm the claim and link the exact quest URL on its own `Quest:` line. Check the [repository allowlist](../.github/review-models.json) on the default branch and the current quest terms separately. On 12 December 2026, LQ-02 revision 4 listed GPT-6.2 Astra, Opus 5.5 and Gemini 4 Neon at High or higher. [Policy draft #32](https://github.com/thepianistdirector/lore-commons/pull/32) proposes GPT-6.3 Astra for new OpenAI work. If the two requirements disagree, stop and ask a maintainer. Preserve the original builder and review records.
 
 **After** includes published prerequisites plus necessary cross-plan work. The written briefs contain cross-plan requirements missing from the board. The few additional ordering suggestions below anticipate integration checks, including LQ-11 for Q1-75 and LQ-07 for searchable imports. They do not change published requirements. Only LQ-02 has everything it needs at the baseline. The desktop host, editor and search controls have separate owners. LQ-08 owns the format implementation and Q1-51 documents it. LQ-12 records decisions and Q1-72 presents them. Reuse those contracts instead of duplicating them.
 
@@ -208,7 +208,7 @@ python3 scripts/check_docs.py
 
 **Scope** `docs/lorebundle-v0.md`, `README.md`, `ROADMAP.md`
 
-**Acceptance** · revision 3
+**Acceptance** · revision 4
 
 - Every manifest field defined in `crates/lore-core/src/bundle/` (from LQ-08) appears in `docs/lorebundle-v0.md` with its type and meaning, as shown by the field-by-field list in the PR body.
 - The `Refusals` section lists all eight cases with the reason codes `path_traversal`, `absolute_path`, `symlink`, `duplicate_entry`, `size_mismatch`, `compression_bomb`, `hash_mismatch`, `unknown_version`, matching the codes LQ-08 implements.
@@ -282,7 +282,7 @@ python3 scripts/check_docs.py
 
 **Scope** `apps/desktop/src/**`, `apps/desktop/src-tauri/src/**`, `apps/desktop/tests/**`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - A user can create, rename, edit and save a note in the app, and the saved bytes equal what was typed.
 - Selecting a passage in the reader and pressing the cite shortcut inserts a citation bound to that passage's anchor and `source_version_id`; a test proves every byte outside the inserted token is unchanged.
@@ -307,7 +307,7 @@ python3 scripts/check_docs.py
 
 **Scope** `apps/desktop/src/**`, `apps/desktop/src-tauri/src/**`, `apps/desktop/tests/**`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - Searching shows results labelled `source` or `note` with snippets; activating a result with the keyboard opens the reader or note at the right place.
 - The health panel lists every citation of a test workspace under its status with a reason, and note bytes are unchanged after opening and using the panel.
@@ -379,7 +379,7 @@ python3 scripts/check_docs.py
 
 **Scope** `.github/workflows/package.yml`, `.github/workflows/ci.yml`, `deny.toml`, `THIRD_PARTY_NOTICES.md`, `docs/building.md`, `apps/desktop/src-tauri/tauri.conf.json`, `apps/desktop/package.json`, `apps/desktop/pnpm-lock.yaml`, `scripts/**`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - `package.yml` has no trigger other than `workflow_dispatch`, requests only `contents: read`, and a fork run linked in the PR produces Linux, macOS and Windows packages plus `SHA256SUMS`.
 - `cargo deny check licenses` passes with `deny.toml` and runs in CI on every PR; the JavaScript licence check runs in the same CI job and fails on a disallowed licence.
@@ -479,7 +479,7 @@ python3 scripts/check_docs.py
 
 **Scope** `apps/desktop/src/**`, `apps/desktop/src-tauri/src/**`, `apps/desktop/tests/**`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - Opening the compare view for a source with two versions shows both side by side with changed passages marked, for a Markdown and a PDF source.
 - Every citation affected by the new version is listed with its classification; selecting it scrolls both sides to the passage.
@@ -503,7 +503,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-store/src/dossier/**`, `crates/lore-store/src/lib.rs`, `crates/lore-store/tests/**`, `crates/lore-store/Cargo.toml`, `crates/lore-cli/**`, `Cargo.lock`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - Exporting the sample packet's notes produces static HTML pages where every citation is a footnote linking to a page that shows the exact cited passage highlighted with context, readable with JavaScript disabled.
 - The dossier contains no reference to a remote URL, and note text containing HTML is escaped (tested with a hostile note).
@@ -579,7 +579,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-core/src/text/**`, `crates/lore-core/src/citation/**`, `crates/lore-core/src/lib.rs`, `crates/lore-core/Cargo.toml`, `crates/lore-store/src/import/**`, `crates/lore-store/src/citation/**`, `crates/lore-store/src/search/**`, `crates/lore-store/migrations/**`, `crates/lore-store/tests/**`, `crates/lore-store/src/lib.rs`, `Cargo.lock`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - Importing `.txt`, `.log` and `.csv` files stores their original bytes, a line index with byte offsets and the media type; identical bytes deduplicate and changed bytes create a new version.
 - UTF-8 with and without BOM, UTF-16 LE/BE and Latin-1 fixtures are detected and recorded; an undetectable encoding gets a limitation record.
@@ -603,7 +603,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-core/src/html/**`, `crates/lore-core/src/citation/**`, `crates/lore-core/src/lib.rs`, `crates/lore-core/Cargo.toml`, `crates/lore-store/src/import/**`, `crates/lore-store/src/citation/**`, `crates/lore-store/src/search/**`, `crates/lore-store/migrations/**`, `crates/lore-store/tests/**`, `crates/lore-store/src/lib.rs`, `Cargo.lock`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - Importing `.html` and `.mhtml` fixtures stores original bytes and extracts readable text with block structure and offsets; the original URL, title and save date are recorded when present.
 - The import makes no network request (a test fails on any socket use), and extracted content contains no script, iframe, form or event handler.
@@ -627,7 +627,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-core/src/epub/**`, `crates/lore-core/src/html/**`, `crates/lore-core/src/citation/**`, `crates/lore-core/src/lib.rs`, `crates/lore-core/Cargo.toml`, `crates/lore-store/src/import/**`, `crates/lore-store/src/citation/**`, `crates/lore-store/src/search/**`, `crates/lore-store/migrations/**`, `crates/lore-store/tests/**`, `crates/lore-store/src/lib.rs`, `Cargo.lock`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - Importing generated EPUB 2 and EPUB 3 fixtures stores original bytes, spine order, chapter titles, paragraph text with offsets and package metadata (title, creators, date, identifiers).
 - An EPUB citation resolves to the exact cited text with neighbouring paragraphs, and returns an unresolved reason when the spine item or paragraph no longer exists.
@@ -651,7 +651,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-core/src/refs/**`, `crates/lore-core/src/lib.rs`, `crates/lore-core/Cargo.toml`, `crates/lore-store/src/refs/**`, `crates/lore-store/migrations/**`, `crates/lore-store/tests/**`, `crates/lore-store/src/lib.rs`, `crates/lore-store/Cargo.toml`, `Cargo.lock`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - BibTeX fixtures (with `@string` macros, LaTeX escapes and malformed entries) and CSL-JSON fixtures parse into reference records; each malformed entry is reported with a reason and does not stop the import.
 - Re-importing an updated library updates changed fields, leaves unchanged references untouched, and never creates a duplicate reference for the same key.
@@ -700,7 +700,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-store/src/import/**`, `crates/lore-store/tests/**`, `crates/lore-store/src/lib.rs`, `apps/desktop/src/**`, `apps/desktop/src-tauri/src/**`, `apps/desktop/tests/**`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - Importing a generated folder of at least 200 mixed files produces one report row per file with the correct status among `imported`, `already_present`, `new_version`, `limited`, `unsupported` and `failed`.
 - Re-importing the same folder after changing three files creates exactly three new versions and reports every other file as `already_present`.
@@ -714,7 +714,7 @@ pnpm --dir apps/desktop install --frozen-lockfile && pnpm --dir apps/desktop run
 python3 scripts/check_docs.py
 ```
 
-### [Q1-73](https://tanduna.com/projects/lore-commons/quests/tsk_2fadb9e50bcfa02770dc411c68318c60) · Fuzz every file reader so no PDF, page, book or bundle can crash or hang the app
+### [Q1-73](https://tanduna.com/projects/lore-commons/quests/tsk_2fadb9e50bcfa02770dc411c68318c60) · Fuzz document and bundle readers and turn failures into regression tests
 
 **Budget** 1200 lines. Exercise additional readers as they merge.
 
@@ -726,7 +726,7 @@ python3 scripts/check_docs.py
 
 **Scope** `fuzz/**`, `.github/workflows/fuzz.yml`, `crates/lore-core/src/**`, `crates/lore-store/src/**`, `crates/lore-store/tests/**`, `Cargo.toml`, `Cargo.lock`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - Fuzz targets exist for the Markdown parser, PDF extraction and bundle reader (and for each other reader merged before this quest), each with a generated seed corpus.
 - `fuzz.yml` runs every target on a weekly schedule and on manual dispatch, requests only `contents: read`, and uploads crashes as artifacts.
@@ -750,7 +750,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-core/src/**`, `crates/lore-store/src/**`, `crates/lore-store/migrations/**`, `crates/lore-store/tests/**`, `apps/desktop/src/**`, `apps/desktop/tests/**`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - For every document in the multilingual corpus, citing a passage and resolving it returns exactly the cited bytes, including mixed-direction passages and passages with combining marks.
 - Searching a two-character Chinese or Japanese word finds the passage that contains it without spaces, and searching an Arabic word finds its passage; results keep their source or note labels.
@@ -765,7 +765,7 @@ python3 scripts/check_docs.py
 
 ## 9. Inspect gaps at scale
 
-### [Q1-61](https://tanduna.com/projects/lore-commons/quests/tsk_1622be10791c76cc9e744e553ec939b2) · Keep import and search fast at 10,000 sources and 50,000 notes, measured in CI
+### [Q1-61](https://tanduna.com/projects/lore-commons/quests/tsk_1622be10791c76cc9e744e553ec939b2) · Benchmark 10,000 sources and 50,000 notes locally and check 2,000 sources in CI
 
 **Budget** 600 lines.
 
@@ -777,7 +777,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-store/benches/**`, `crates/lore-store/src/search/**`, `crates/lore-store/Cargo.toml`, `Cargo.lock`, `docs/performance.md`, `.github/workflows/ci.yml`
 
-**Acceptance** · revision 3
+**Acceptance** · revision 4
 
 - `cargo bench -p lore-store --no-run` succeeds, and the benchmarks cover import throughput, search latency (median and p95) and index rebuild at 2,000 and 10,000 sources with 50,000 notes.
 - The workspace generator is deterministic: the same seed produces byte-identical workspaces.
@@ -802,7 +802,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-core/src/citation/**`, `crates/lore-store/src/citation/**`, `crates/lore-store/src/health/**`, `crates/lore-store/migrations/**`, `crates/lore-store/tests/**`, `crates/lore-cli/**`, `apps/desktop/src/**`, `apps/desktop/src-tauri/src/**`, `apps/desktop/tests/**`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - `pdf_region` anchors are bound to one version, round-trip byte-identically for at least 256 generated anchors, and reject malformed rectangles.
 - Resolving a region on an existing page returns the page and rectangle; a rectangle outside the page or a missing page returns its own unresolved reason code.
@@ -828,7 +828,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-store/src/highlight/**`, `crates/lore-store/src/search/**`, `crates/lore-store/src/bundle/**`, `crates/lore-store/migrations/**`, `crates/lore-store/tests/**`, `crates/lore-store/src/lib.rs`, `apps/desktop/src/**`, `apps/desktop/src-tauri/src/**`, `apps/desktop/tests/**`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - Highlights are stored with an anchor bound to one version, an optional comment and a label, survive close and reopen, and are preserved by bundle export and reopen.
 - Highlight comments are searchable and results are labelled `highlight`.
@@ -854,7 +854,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-store/src/tags/**`, `crates/lore-store/src/search/**`, `crates/lore-store/src/bundle/**`, `crates/lore-store/migrations/**`, `crates/lore-store/tests/**`, `crates/lore-store/src/lib.rs`, `apps/desktop/src/**`, `apps/desktop/src-tauri/src/**`, `apps/desktop/tests/**`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - Sources and notes can be tagged, and tags can be renamed and merged; tags are preserved by bundle export and reopen.
 - Filters combining tags with and, or and not, source type, limitation status, health status and date return exactly the expected items on a test workspace.
@@ -879,7 +879,7 @@ python3 scripts/check_docs.py
 
 **Scope** `crates/lore-store/src/coverage/**`, `crates/lore-store/migrations/**`, `crates/lore-store/tests/**`, `crates/lore-store/src/lib.rs`, `apps/desktop/src/**`, `apps/desktop/src-tauri/src/**`, `apps/desktop/tests/**`
 
-**Acceptance** · revision 2
+**Acceptance** · revision 3
 
 - For a test workspace, coverage lists exactly the cited ranges per source version with their citing notes, and exactly the uncited sections or pages.
 - The workspace panel lists exactly the sources no note cites and the notes whose citations all point to one source.
