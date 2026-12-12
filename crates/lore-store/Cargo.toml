@@ -8,3 +8,8 @@ repository.workspace = true
 [dependencies]
 lore-core = { path = "../lore-core" }
 serde.workspace = true
+# MIT, with public-domain SQLite. Bundle for a consistent on-disk engine.
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+# Private compatibility check includes uncheckpointed WAL frames.
+tempfile = "3"

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+mod store;
+pub use store::{StoreError, WorkspaceStore};
+
 use std::path::{Path, PathBuf};
 
 use lore_core::ContentDigest;
