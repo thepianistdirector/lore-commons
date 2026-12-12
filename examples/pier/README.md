@@ -33,3 +33,16 @@ Limits per source are 32 KiB, 1,000 lines, ten versions and forty decisions. The
 ## Regression checks
 
 With Node.js 22 or later, run `node --test examples/pier/*.test.cjs`. For a browser check, use a test environment with Python Playwright and Chromium installed. With the local reader running, run `python3 examples/pier/check_browser.py` from the repository root.
+
+## Check an export without the app
+
+Give a reviewer the exported notebook and `archive.py` from this folder. No application files, packages, account or network connection are needed. With Python 3.10 or later, run these commands in a fresh folder with the two files.
+
+```bash
+python3 archive.py passage-notebook.json
+python3 archive.py passage-notebook.json --html > reading-copy.html
+```
+
+In a note, write `\[2]` for literal text and `[2]` for a notebook link. Open the HTML with scripts disabled. Follow [1] and [2], review the highlighted lines, then inspect the retained editions and the decision history. The HTML includes both full texts. Share it only with permission. Keep the original JSON for verification. Exit 0 means the archive checks passed. A citation can still be broken in the latest edition. Exit 2 means the file could not be checked.
+
+The independent implementation reads the writer's `pier-notebook/1` output. SHA-256 covers the UTF-8 encoding of the compact book object in serialized key order. Each edition digest covers its exact UTF-8 bytes. The reader reconstructs each line anchor, replays decisions in order and compares the current citation with the latest edition. It refuses duplicate keys and unsupported layouts. The script-free copy escapes document and note text. An author who replaces a notebook can replace its checksums too.
