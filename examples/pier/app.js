@@ -204,13 +204,15 @@ $("packet").onchange = () => run(async () => {
     $("message").textContent = "Notebook checked. All recorded passages match their saved versions.";
   }
 });
-$("export").onclick = () => run(async () => {
-  const text = await Reader.pack(book);
+function downloadJSON(name, text) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([text], {type: "application/json"}));
-  link.download = "passage-notebook.json";
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+$("export").onclick = () => run(async () => {
+  downloadJSON("passage-notebook.json", await Reader.pack(book));
   $("message").textContent = "Export prepared. Open the JSON here to check the recorded passages.";
 });
 document.addEventListener("DOMContentLoaded", () => run(async () => start(await Reader.create(sample,

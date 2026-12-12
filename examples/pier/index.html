@@ -10,6 +10,7 @@
   <script defer src="reader.js"></script>
   <script defer src="operations.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="exchange.js"></script>
   <script defer src="desk.js"></script>
 </head>
 <body>
@@ -19,7 +20,8 @@
     <button id="new">New from files</button>
     <button id="open">Open notebook</button>
     <input hidden type="file" id="packet" accept=".json">
-    <button class="primary" id="export">Export notebook ↓</button>
+    <button id="share">Share a selection</button>
+    <button class="primary" id="export">Export full notebook ↓</button>
   </nav>
 </header>
 <main>
@@ -80,6 +82,23 @@
   </div>
   <footer>In memory only · Export before closing or opening another notebook. JSON includes every source version. Share only with permission.</footer>
 </main>
+<dialog id="sharing" aria-labelledby="sharing-title">
+  <h2 id="sharing-title">Share a reading copy</h2>
+  <p>Select only material you may redistribute. Even a fingerprint can identify a document.</p>
+  <form id="select-files">
+    <label><input type="checkbox" id="include-first"> [1] <span id="label-first"></span></label>
+    <label><input type="checkbox" id="include-second"> [2] <span id="label-second"></span></label>
+    <label><input type="checkbox" id="include-note"> Include my note</label>
+    <h3>What leaves this notebook</h3>
+    <div id="selection-summary"></div>
+    <div id="selection-note" hidden></div>
+    <p>Check your note and selected editions for copied passages. Withholding a source does not redact text you included elsewhere.</p>
+    <label><input type="checkbox" id="permission" required> I reviewed this selection and have permission to share it.</label>
+    <p role="alert" id="share-error"></p>
+    <button type="button" id="cancel-selection">Cancel</button>
+    <button class="primary" id="download-selection" disabled>Save reading copy</button>
+  </form>
+</dialog>
 <dialog id="review" aria-labelledby="review-title">
   <div class="bar"><h2 id="review-title">Check your argument</h2><button id="exit-review">Close</button></div>
   <p id="origin" class="eyebrow"></p>
