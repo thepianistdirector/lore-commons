@@ -83,3 +83,19 @@ test("a small selection from a legacy oversized book can still travel",async()=>
   assert.equal(JSON.parse(data).book.note,b.note);
   assert.equal(run(data).status,0);
 });
+
+test("only the writer's selection and withheld record order can bind a reply", async () => {
+  const b = await sample();
+  const valid = await select(b,{first:true});
+  const {format,note,sources} = JSON.parse(valid).book;
+  const {id,withheld,digest} = sources[1];
+  assert.equal(run(valid).status,0);
+  for (const changed of [
+    {sources,format,note},
+    {format,note,sources:[sources[0],{digest,id,withheld}]}
+  ]) {
+    const result = run(await Reader.pack(changed));
+    assert.equal(result.status,2);
+    assert.equal(result.stdout,"");
+  }
+});

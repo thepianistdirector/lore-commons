@@ -3,7 +3,9 @@
 const Evidence = (() => {
   "use strict";
   const reader = typeof module === "undefined" ? Reader : require("./reader.js");
-  const normalize = s => s.normalize("NFC").toLowerCase();
+  // Lowercasing Greek can turn the same sigma into ς or σ depending on
+  // the next character. Fold both forms for search only, never for anchors.
+  const normalize = s => s.normalize("NFC").toLowerCase().replaceAll("ς", "σ");
   const bytes = s => new TextEncoder().encode(s).length;
   const string = maxLength => ({type: "string", minLength: 1, maxLength});
   const integer = (minimum, maximum) => ({type: "integer", minimum, maximum});
@@ -60,9 +62,20 @@ const Evidence = (() => {
       latest: latest.digest, decisions: s.history};
   }
 
-  function times(text) {
-    const values = text.match(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g) || [];
-    return [...new Set(values.map(value => value.padStart(5, "0")))];
+  function times(text, {strict = false} = {}) {
+    const values = new Set();
+    // Interpret attached and spaced AM/PM markers before checking a bare time.
+    const clock = /\b(\d{1,2}):(\d{2})(?:[ \t]*([ap])\.?m\b\.?|\b)/gi;
+    for (const [, hours, minutes, suffix] of text.matchAll(clock)) {
+      let hour = Number(hours);
+      if (Number(minutes) > 59 || (suffix ? hour < 1 || hour > 12 : hour > 23)) {
+        if (strict) throw new Error("Unrecognized time");
+        continue;
+      }
+      if (suffix) hour = hour % 12 + (suffix.toLowerCase() === "p" ? 12 : 0);
+      values.add(String(hour).padStart(2, "0") + ":" + minutes);
+    }
+    return [...values];
   }
 
   function challenge(book, claim) {
