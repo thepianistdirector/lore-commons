@@ -138,6 +138,28 @@ fn inspect(root: &Path, path: &Path) -> Result<String> {
     Ok(id)
 }
 
+// Reserve an empty directory atomically before exposing a possibly partial
+// lock file. A lone, unmarked lock is never proof that we created the folder.
+const CREATING: &str = ".lore-creating-v1";
+
+fn creation_pending(root: &Path) -> Result<bool> {
+    let pending = root.join(CREATING);
+    if !pending.try_exists()? {
+        return Ok(false);
+    }
+    directory(&pending)?;
+    if fs::read_dir(pending)?.next().is_some() {
+        return Err(StoreError::NotEmpty);
+    }
+    for entry in fs::read_dir(root)? {
+        let name = entry?.file_name();
+        if name != CREATING && name != ".lore.lock" {
+            return Err(StoreError::NotEmpty);
+        }
+    }
+    Ok(true)
+}
+
 const INIT_OWNER: &[u8] = b"Lore Commons workspace initialization v1\n";
 
 fn initialize(layout: &WorkspaceLayout) -> Result<()> {
@@ -175,7 +197,9 @@ fn initialize(layout: &WorkspaceLayout) -> Result<()> {
 }
 
 /// Single-writer local folder. Drop the handle to release the lock.
-/// Opening needs temporary space for the database and its journals.
+/// Compatibility checks copy the database and journals to a private system
+/// temporary directory. A killed process may leave plaintext copies there.
+/// Use a trusted temporary volume with enough space and suitable cleanup.
 /// Process interruption tests do not certify durability after physical power loss.
 /// Only v1 exists. Unknown older formats require an explicit future migration.
 pub struct WorkspaceStore {
@@ -199,10 +223,16 @@ impl WorkspaceStore {
             if regular(&path)? {
                 // Even adding a lock would change an incompatible folder.
                 inspect(root, &path)?;
-            } else if fs::read_dir(root)?.next().is_some() {
-                return Err(StoreError::NotEmpty);
+            } else if !creation_pending(root)? {
+                if fs::read_dir(root)?.next().is_some() {
+                    return Err(StoreError::NotEmpty);
+                }
+                fs::create_dir(root.join(CREATING))?;
+                sync_dir(root)?;
             }
         }
+        #[cfg(test)]
+        checkpoint("before-lock");
         let mut lock = File::options()
             .create_new(!existing_lock)
             .read(true)
@@ -213,17 +243,31 @@ impl WorkspaceStore {
             fs::TryLockError::Error(e) => StoreError::Io(e),
         })?;
         if !regular(&path)? {
-            if existing_lock {
-                let mut marker = Vec::new();
-                (&lock)
-                    .take(INIT_OWNER.len() as u64 + 1)
-                    .read_to_end(&mut marker)?;
-                if marker != INIT_OWNER {
+            #[cfg(test)]
+            checkpoint("after-lock");
+            let pending = creation_pending(root)?;
+            let mut marker = Vec::new();
+            (&lock)
+                .take(INIT_OWNER.len() as u64 + 1)
+                .read_to_end(&mut marker)?;
+            if pending {
+                let Some(rest) = INIT_OWNER.strip_prefix(marker.as_slice()) else {
                     return Err(StoreError::NotEmpty);
-                }
-            } else {
-                lock.write_all(INIT_OWNER)?;
+                };
+                // The cursor follows the verified prefix. Finish only those
+                // bytes still missing, then retire the reservation durably.
+                let (first, last) = rest.split_at(rest.len() / 2);
+                lock.write_all(first)?;
+                #[cfg(test)]
+                checkpoint("during-marker");
+                lock.write_all(last)?;
                 lock.sync_all()?;
+                sync_dir(root)?;
+                #[cfg(test)]
+                checkpoint("after-marker");
+                fs::remove_dir(root.join(CREATING))?;
+            } else if marker != INIT_OWNER {
+                return Err(StoreError::NotEmpty);
             }
             sync_dir(layout.root())?;
             initialize(&layout)?;
@@ -383,6 +427,10 @@ mod tests {
             return;
         }
         for phase in [
+            "before-lock",
+            "after-lock",
+            "during-marker",
+            "after-marker",
             "migration",
             "before-rename",
             "after-rename",
@@ -405,6 +453,7 @@ mod tests {
             assert!(reached && !exit.success(), "{phase}");
             let store = WorkspaceStore::open(root.path()).unwrap();
             assert!(!root.path().join(".lore-init").exists());
+            assert!(!root.path().join(".lore-creating-v1").exists());
             for pragma in ["fullfsync", "checkpoint_fullfsync"] {
                 assert!(store
                     .conn

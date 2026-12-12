@@ -206,3 +206,23 @@ fn workspace_open_distinguishes_nonempty_from_damaged() {
     ));
     assert_eq!(directory_bytes(root.path()).len(), 1);
 }
+
+#[test]
+fn workspace_open_rejects_unowned_or_ambiguous_partial_locks() {
+    for marker in [b"".as_slice(), b"Lore Com", b"unrelated"] {
+        let root = tempdir().unwrap();
+        fs::write(root.path().join(".lore.lock"), marker).unwrap();
+        let before = directory_bytes(root.path());
+        assert!(matches!(
+            WorkspaceStore::open(root.path()),
+            Err(StoreError::NotEmpty)
+        ));
+        assert_eq!(directory_bytes(root.path()), before);
+
+        fs::create_dir(root.path().join(".lore-creating-v1")).unwrap();
+        fs::write(root.path().join(".lore-init"), b"unrelated").unwrap();
+        let before = directory_bytes(root.path());
+        assert!(WorkspaceStore::open(root.path()).is_err());
+        assert_eq!(directory_bytes(root.path()), before);
+    }
+}
