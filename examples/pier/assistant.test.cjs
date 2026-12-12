@@ -104,3 +104,17 @@ test("a literal reference cannot stand in for a model citation", async () => {
     else await assert.rejects(result, /Missing citation/);
   }
 });
+
+test("model times must match the evidence including attached meridiems", async () => {
+  const {api} = await prepare();
+  for (const [time,ok] of [["10:30am",false],["9:00pm",false],["25:90",false],
+                           ["9:00am",true],["09:12 A.M.",true],["09:12",true]]) {
+    const text = "Opened at "+time+" [1], according to [2].";
+    const provider = {availability:async()=>"available",create:async()=>({
+      prompt:async()=>text, destroy() {}
+    })};
+    const draft = Assistant.suggest(api,provider,new AbortController().signal);
+    if (ok) assert.equal((await draft).text,text);
+    else await assert.rejects(draft,/Unrecognized time/);
+  }
+});

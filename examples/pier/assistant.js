@@ -3,6 +3,8 @@
 
 // A fresh, optional on-device session. No tool access or remote fallback.
 const Assistant = (() => {
+  const evidence = typeof module === "undefined" ? Evidence : require("./operations.js");
+
   async function suggest(api, provider, signal) {
     signal.throwIfAborted();
     const options = {expectedOutputs: [{type: "text", languages: ["en"]}]};
@@ -24,8 +26,8 @@ const Assistant = (() => {
       if (typeof text !== "string" || !/(?<!\\)\[1\]/.test(text) || !/(?<!\\)\[2\]/.test(text))
         throw new Error("Missing citation");
       const allowed = new Set(accounts.flatMap(a => a.times));
-      for (const time of text.match(/\b\d{1,2}:\d\d\b/g) || []) {
-        if (!allowed.has(time.padStart(5, "0"))) throw new Error("Unrecognized time");
+      for (const time of evidence.times(text, {strict:true})) {
+        if (!allowed.has(time)) throw new Error("Unrecognized time");
       }
       return api.call("note.propose", {text});
     } finally {

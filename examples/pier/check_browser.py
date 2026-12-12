@@ -132,6 +132,15 @@ with sync_playwright() as p:
             "mimeType": "application/json",
             "buffer": json.dumps(proposal).encode(),
         }
+        # Falsy JSON is still a returned file, never a request to check the note.
+        for value in (None, False, 0, ""):
+            loc("#proposal").set_input_files({
+                **packet, "buffer": json.dumps(value).encode()
+            })
+            loc("#message").filter(has_text="Invalid proposal.").wait_for()
+            assert not loc("#review").is_visible()
+            assert loc("#message").inner_text() == "Invalid proposal."
+            assert loc("#note").input_value() == original
         loc("#note").fill("Manual note [1].")
         loc("#proposal").set_input_files(packet)
         page.get_by_text("This proposal is stale.", exact=False).wait_for()
@@ -225,11 +234,15 @@ with sync_playwright() as p:
                 {
                     "name": id + ".txt",
                     "mimeType": "text/plain",
-                    "buffer": "Å\r\nÄ\r\nÄ\r\n<img src=https://invalid>".encode(),
+                    "buffer": "Å\r\nÄ\r\nÄ\r\nΟΣΑ\r\n<img src=https://invalid>".encode(),
                 }
             )
         hit("#load")
         loc("#files").wait_for(state="hidden")
+        loc("#query").fill("ΟΣ")
+        loc("#query").press("Enter")
+        hit("#results button:first-child")
+        assert "ΟΣΑ" in loc("#passage [aria-pressed=true]").inner_text()
         hit('#passage [data-line="3"]')
         hit("#cite")
         assert "L3" in loc("#cards").inner_text()
@@ -268,7 +281,8 @@ with sync_playwright() as p:
         hit("#edit")
         loc("#draft").fill("B" * 5000)
         hit("#save")
-        page.wait_for_function("book.sources[0].versions.at(-1).text === 'B'.repeat(5000)")
+        loc("#revision").wait_for(state="hidden")
+        assert page.evaluate("book.sources[0].versions.at(-1).text === 'B'.repeat(5000)")
         hit("#undo")
         earlier = loc("#message textarea")
         assert earlier.is_visible() and earlier.evaluate("e => e.readOnly")
