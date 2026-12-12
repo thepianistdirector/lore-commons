@@ -79,6 +79,12 @@ with sync_playwright() as p:
         )
         page.get_by_text("Notebook checksum failed.").wait_for()
         assert "09:30" in loc("#note").input_value()
+        loc("#packet").set_input_files({
+            "name": "bom.json", "mimeType": "application/json",
+            "buffer": ("\ufeff" + content).encode()
+        })
+        page.get_by_text("Invalid notebook JSON.").wait_for()
+        assert "09:30" in loc("#note").input_value()
         hit("#new")
         for id in ["first", "second"]:
             loc("#" + id).set_input_files(

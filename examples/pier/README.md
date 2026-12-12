@@ -22,6 +22,8 @@ Use Tab and Enter to activate controls. To try your own harmless files, choose *
 
 ## What the check means
 
+The packet limit applies after JSON encoding. Edits that would exceed 4 MiB leave the last exportable state intact. A repeated earlier edition stays in history. Choose **Keep original** to retain an earlier citation or reopen an earlier export.
+
 The exercise stores two whole UTF-8 texts and an editable note in memory. Each citation identifies one logical source, version digest, line, exact quote and zero-based UTF-8 byte interval with an exclusive end. Markdown stays inert. Editing in a browser text area can normalize line endings in a new revision. No source file is overwritten. Only explicit imports and saved revisions enter the notebook. There is no background file watcher.
 
 The checksum covers the serialized notebook. Reopening also recomputes each version digest and replays the decision history. This detects accidental changes. Anyone able to replace the contents can recompute a checksum. The example cannot authenticate authors, establish truth or check redistribution rights.
