@@ -85,10 +85,12 @@ Jun–Aug 2027. A reviewer sees which assertions rest on one source, where the a
 Sep–Nov 2027. A reader opens old work in a signed v1.0 desktop app, checks its provenance and can decline every suggestion.
 
 - Test signed macOS, Windows and Linux upgrades against every earlier supported format. Publish .lorebundle v1, a compatibility policy and signed dossier examples.
-- Reopen a copy of an older pier `.lorebundle` on each signed upgrade (LQ-08). Import the 09:30 revision beside the 09:00 notice. Compare desktop health (LQ-09, Q1-59) with `lore verify --json` (LQ-11) by citation ID, status and reason before and after explicitly moving only the notice citation (LQ-12, Q1-72). Require zero differences. Reopen the exported copy and verify the original anchor, unchanged source hashes, decision record and the dissenting 09:12 log. Keep the original dossier untouched.
+- Reopen an older pier bundle after a source edit. Require zero desktop and CLI differences by citation ID, status and reason before and after manual repair. Preserve prior anchors, original source hashes and the dissenting log.
 - Audit WCAG 2.1 AA, keyboard and screen readers. Observe zero network traffic in the default workflow.
 - Only if enabled, show read-only local suggestions tied to verified passages. Reject a fabricated anchor and prove unused suggestions leave prose and citations unchanged.
 - Verify 10,000 documents offline across signed upgrades. Have an independent contributor implement a reader from the specification and recover a disputed passage without the original app.
+
+**Upgrade fixture** · Import 09:30 beside 09:00 in a copy of the archived bundle (LQ-08). Compare desktop health (LQ-09, Q1-59) with `lore verify --json` (LQ-11). Move only the notice citation (LQ-12, Q1-72) and compare again. Reopen the export. Verify the dated decision and the unchanged 09:12 observation.
 
 ## Beyond the first year
 
