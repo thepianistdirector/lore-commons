@@ -20,6 +20,9 @@ REQUIRED_FILES = [
     "skills/lore-commons-contribution/SKILL.md",
     ".github/review-models.json",
     ".github/workflows/review-bound.yml",
+    ".github/review-bound.cjs",
+    "scripts/review-preflight.cjs",
+    "tests/review-policy.test.cjs",
 ]
 
 REQUIRED_ROADMAP_SNIPPETS = [
@@ -54,6 +57,7 @@ REQUIRED_ROADMAP_SNIPPETS = [
 ]
 
 REQUIRED_AGENTS_SNIPPETS = [
+    "node scripts/review-preflight.cjs",
     "2026-12-08-lore-commons-lore-commons-north-star-1bdf7f",
     "2026-12-08-lore-commons-lore-commons-first-audience-37ab93",
     "2026-12-08-lore-commons-lore-commons-v01-proof-d52741",
@@ -145,18 +149,33 @@ def check_repo(root: Path) -> list[str]:
     workflow_path = root / ".github/workflows/review-bound.yml"
     if workflow_path.is_file():
         wf_text = workflow_path.read_text(encoding="utf-8")
-        if "pull_request_target:" not in wf_text:
-            errors.append(".github/workflows/review-bound.yml must trigger on pull_request_target")
-        if re.search(r"^\s*pull_request:\s*$", wf_text, re.MULTILINE):
-            errors.append(".github/workflows/review-bound.yml must not use untrusted pull_request trigger")
-        if re.search(r"^\s*pull_request_review:\s*$", wf_text, re.MULTILINE):
-            errors.append(".github/workflows/review-bound.yml must not use untrusted pull_request_review trigger")
-        if "rec.base_sha !== mergeBaseSha" not in wf_text:
-            errors.append(".github/workflows/review-bound.yml must verify rec.base_sha against mergeBaseSha")
-        if "human-pr-ok" not in wf_text or "listReviews" in wf_text:
-            errors.append(".github/workflows/review-bound.yml must bind human PR approval to revocable issue_comment marker")
-        if "concurrency:" not in wf_text or "cancel-in-progress: false" not in wf_text:
-            errors.append(".github/workflows/review-bound.yml must serialize evaluations per PR with concurrency")
+        lines = {line.strip() for line in wf_text.splitlines()}
+        for rule in (
+            "workflow_run:", "workflows: [ci]", "types: [completed]",
+            "issue_comment:", "types: [created, edited, deleted]",
+            "ref: ${{ github.sha }}", "persist-credentials: false",
+            "sparse-checkout-cone-mode: false", "/.github/review-bound.cjs", "/.github/review-models.json",
+            "concurrency:", "cancel-in-progress: false",
+            "const {consume} = require('./.github/review-bound.cjs');",
+            "const {models} = require('./.github/review-models.json');",
+            "await consume({github, context, core, models});",
+        ):
+            if rule not in lines:
+                errors.append(f".github/workflows/review-bound.yml missing required line: {rule}")
+        if re.search(r"^\s*pull_request(?:_target|_review)?\s*:", wf_text, re.MULTILINE):
+            errors.append(".github/workflows/review-bound.yml requires default-branch events only")
+
+    consumer_path = root / ".github/review-bound.cjs"
+    if consumer_path.is_file():
+        consumer = consumer_path.read_text(encoding="utf-8")
+        for rule in (
+            "rec.base_sha === mergeBaseSha", "rec.head_sha === head",
+            "c.user?.id === owner.id", "Object.hasOwn(models,model)", "human-pr-ok",
+        ):
+            if rule not in consumer:
+                errors.append(f".github/review-bound.cjs missing required check: {rule}")
+        if "listReviews" in consumer:
+            errors.append(".github/review-bound.cjs must use revocable owner comments")
 
     # CI must exercise every workspace that exists, so nothing is silently skipped.
     ci_path = root / ".github/workflows/ci.yml"
