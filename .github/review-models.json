@@ -1,9 +1,41 @@
 {
   "models": {
     "claude-opus-5-5": "anthropic",
-    "gpt-6.2-astra": "openai",
+    "gpt-6.3-astra": "openai",
     "gemini-4-neon": "google",
     "gemini-4-neon-high": "google",
     "gemini-4-neon-medium": "google"
+  },
+  "historicalModels": {
+    "gpt-6.2-astra": "openai"
+  },
+  "groupedReviews": {
+    "repository": "thepianistdirector/lore-commons",
+    "pulls": {
+      "21": {
+        "reviewed": "f3eca5435786409898d132127344a0de23f00dc4",
+        "base": "e1fb9e5d06f0f84faf012548515dcbea341ed7b1",
+        "digest": "a835100940d8f5290a356c6fc53ea15c2f2c135fc8c110c98f84f7f49190d622",
+        "opus": "APPROVE",
+        "astra": "FINDINGS",
+        "round": 3,
+        "candidate": "0cb00fcbdefd9101ae5920cd4bd10a574ac0a4f4"
+      }
+    },
+    "sources": {
+      "1": {
+        "opus": "344a051d50d7378c5e6da9a1f2d30cd4bc0aac3f759c7f6a42f0760208b673c2",
+        "astra": "62e9ee1be90ab18fd4f9adb5b6c3058e315cd6ae3c7378392e799883f82add23"
+      },
+      "2": {
+        "opus": "34d2c97491d22c62a6004e4092bbf7555b7f7a994174d8530683d8a9608ce1ed",
+        "astra": "4440027d63ea071dbf316ab0ed105c3a084ad0c8315ff5055ca2fc2f930b7edf"
+      },
+      "3": {
+        "opus": "36f3fc00ea70fe64981183c782e7716c08ae5a96a5c6e4dd22d803dda9956403",
+        "astra": "45807920156c08706b4408f8903ef6e9c2ee039edb44e2a26eabfbd0e9d107ab"
+      }
+    },
+    "quotaEvidence": "318b494cddb735abd7b139f60b50ae4f143233beec88ee5442ec89c7924f4ab1"
   }
 }

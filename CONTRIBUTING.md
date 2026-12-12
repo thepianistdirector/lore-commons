@@ -20,10 +20,26 @@ Welcome! Lore Commons is an open-source, local-first research workbench built un
 
 Coding agents are welcome for design, implementation, tests, documentation, and review. Follow [AGENTS.md](AGENTS.md) and [AGENT-WORK.md](AGENT-WORK.md):
 
-- Agent-built pull requests must include a `Built-by: <model-id>` line in the PR body (matching `.github/review-models.json`) and pass cross-family `review-bound` verification. Human contributor PRs without a `Built-by:` line require the maintainer to confirm the head commit with a `<!-- human-pr-ok <head_sha> -->` comment (editing or deleting it immediately revokes the status).
+- Current OpenAI work requires exactly `gpt-6.3-astra` at high effort or higher. Verify effort separately because the family map records IDs only. Keep historical evidence under its original model and revision. Never relabel an earlier run.
+- Include exactly one `Built-by: <model-id>` line and one `Built-by-effort: <effort>` line for agent work. Preserve the actual identity even when that blocks integration. A matching line alone grants no authority.
 - Distinguish what was generated from what was verified in CI or runtime.
 - Report exact commands run and outcomes observed; never claim checks that did not execute.
 - Never commit secrets, credentials, local machine paths, private prompts, or unlicensed third-party material.
+
+### Before an audit
+
+Follow the [read-only preflight and evidence contract](.github/review-bound.md) from a trusted checkout of the default branch. Stop before spending a round if the check is missing or fails.
+
+### Owner evidence
+
+For ordinary v2 receipts, use one unedited owner issue comment beginning with `<!-- review-bound v2 -->` on its own line followed by a JSON object without a code fence. An edit invalidates the receipt. Keep historical records and objections intact. The separate v1 format and archived correction requirements are documented in the [review contract](.github/review-bound.md). Never mix formats.
+
+- Bind every v2 record to the numeric `pr`, full `head_sha`, live `target_sha`, actual merge base `base_sha`, `pr_body_sha256` (lowercase SHA-256 of the trimmed UTF-8 description), `route` and a non-sensitive `evidence_id` of 16–64 lowercase hex digits.
+- For `APPROVE`, include `author_model`, `author_effort`, integer `round` (1–3) and two current `reviews`. Each records `reviewer_model`, `reviewer_effort`, `verdict` and `findings`. Both must approve with empty findings, each from a different family independent of the builder. Use exact deployed IDs and separately evidenced `high` or `xhigh` effort.
+- For `BUILDER_FIXED`, retain those current checks at round 3. Add three ordered `rounds` with each round number, reviewed head and merge base, builder model and effort, and both actual reviews. Record the technical verdict (`APPROVE`, `CHANGES` or `NEEDS_EVIDENCE`) and supplementary result (`CLEAR` or `FINDINGS`) separately. Give each negative result its finding IDs. A correction requires a finding in the third round. Supplementary results never count as votes. The `correction` must cover every finding, describe the `change` and record one `command` with `before` and `after` runs. Each needs its `sha`, `result` and sanitized `output` showing `FAIL` at the third reviewed head and `PASS` at the corrected head. The owner verifies the actual evidence. The workflow checks structure, revisions and ancestry without executing submitted commands.
+- For genuine non-owner human work only, use `HUMAN` with just the common fields and a separate owner comment containing `<!-- human-pr-ok <head_sha> -->`. Edit or delete either to invalidate the confirmation. Never reclassify agent work.
+
+See the [offline test fixtures](tests/review-policy.test.cjs) for record shapes. Never post test data. Recheck the exact PR, head, merge base and current consumer run before integration, especially after retargeting. A commit status alone cannot distinguish two PRs sharing a head. Ordinary CI and independent reviews remain required.
 
 ## Quality bar
 
