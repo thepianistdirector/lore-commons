@@ -1,6 +1,6 @@
 # Pick a demonstration
 
-[Roadmap](../ROADMAP.md) · [Contributing](../CONTRIBUTING.md) · [Live board](https://tanduna.com/projects/lore-commons/quests)
+[Reader demonstrations](waves.md) · [Roadmap](../ROADMAP.md) · [Contributing](../CONTRIBUTING.md) · [Live board](https://tanduna.com/projects/lore-commons/quests)
 
 On 11 December 2026 the board counted 12 waves across four publications. This reading order groups their 36 active tasks by what a reader can test. Dates and IDs on the board stay intact. The original 40 were cancelled, one of the next 17 survives (Q1-51), and all 11 launch and 24 later quests remain open. Keep the [old calendar](../tanduna/quarter-plan.json) and [catalogue](../tanduna/quests.json) for history only.
 
@@ -422,6 +422,8 @@ python3 scripts/check_docs.py
 **Budget** 600 lines.
 
 **After** LQ-08, LQ-09
+
+**Q4 integration proof** Compare the same saved states with Q1-59 before and after a Q1-72 decision. LQ-11 stays read-only. This comparison adds no prerequisite to the CLI quest.
 
 **First check** Change one byte in a disposable copy. Check the exit status, deterministic JSON and unchanged input hashes.
 

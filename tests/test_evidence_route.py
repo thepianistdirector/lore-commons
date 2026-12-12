@@ -31,3 +31,17 @@ class EvidenceRoute(unittest.TestCase):
             seen.add(key)
         expected = {f"LQ-{i:02}" for i in range(2, 13)}
         self.assertEqual(seen, expected | {"Q1-51"} | {f"Q1-{i}" for i in range(58, 82)})
+
+class Milestones(unittest.TestCase):
+    def test_quarterly_checks_match_the_public_plan_candidate(self):
+        import json
+        plan = json.loads((ROOT / "tanduna/roadmap.json").read_text())
+        roadmap = (ROOT / "ROADMAP.md").read_text()
+        for quarter in plan["quarters"]:
+            for goal in quarter["goals"]:
+                self.assertIn(goal, roadmap, quarter["label"])
+        waves = (ROOT / "docs/waves.md").read_text()
+        tasks = (ROOT / "docs/quests.md").read_text()
+        self.assertEqual(len(re.findall(r"^## Wave [1-6] ", waves, re.M)), 6)
+        for key in set(re.findall(r"(?:Q1|LQ)-\d+", waves)):
+            self.assertIn(f"[{key}]", tasks)

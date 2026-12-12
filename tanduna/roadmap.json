@@ -1,12 +1,13 @@
 {
-  "vision": "Where did that claim come from? A reader should be able to open the precise passage in the version a writer used, check the surrounding words and inspect conflicting evidence offline. A revised file deserves a warning and a human decision. A matching digest can confirm the bytes. Only the reader can judge the claim.",
+  "vision": "Where did that claim come from? A reader should be able to open the precise passage in the version a writer used, check the surrounding words and inspect conflicting evidence offline. A revised file deserves a warning and a human decision. A matching digest can confirm the bytes. Only the reader can judge the claim. By 2036, anyone should be able to investigate a multilingual collection locally and follow a correction through independent archives, reports and AI tools after this app disappears. Each reader keeps the right to disagree.",
   "horizons": [
     {
       "label": "5 years",
       "summary": "A published footnote travels with evidence that outlives its authoring tool.",
       "goals": [
         "Compare independent readers in multiple languages on a public conformance suite.",
-        "Have an archive reopen a freely licensed collection using the open standard without Lore Commons."
+        "Have an archive reopen a freely licensed collection using the open standard without Lore Commons.",
+        "By 2031 a second archive can recover a report after its site disappears and deliver a correction to a derivative publication without copying restricted text."
       ]
     },
     {
@@ -14,7 +15,8 @@
       "summary": "A newsroom can exchange a dossier between tools and check it on a phone.",
       "goals": [
         "Round-trip attribution and exact locations through a reference manager and a mobile reader.",
-        "Benchmark a million-document collection and report OCR confidence separately from verified text."
+        "Benchmark a million-document collection and report OCR confidence separately from verified text.",
+        "By 2029 two newsrooms and a library exchange a dossier using independent software. Each reopens the same passage and can return a correction."
       ]
     },
     {
@@ -35,7 +37,8 @@
       "goals": [
         "Kill a writer during import, reopen the folder and compare immutable originals. Show an explicit limitation for a scan.",
         "Cite a Markdown span and a PDF passage. Reopen both with context. Remove one source and show a reason without changing note bytes.",
-        "Search by source and note, rebuild indexes, export the original CC0 sample and reopen a .lorebundle on another machine. Compare IDs and links."
+        "Search by source and note, rebuild indexes, export the original CC0 sample and reopen a .lorebundle on another machine. Compare IDs and links.",
+        "Reject a wrong suggestion about the opening time. Preserve the writer’s argument, the dissenting log and both edition anchors through manual repair."
       ]
     },
     {
@@ -47,7 +50,8 @@
         "Run lore verify offline on workspaces and bundles. Compare JSON twice and require a failing exit after tampering.",
         "Compare two versions. Keep one citation pinned, move another by hand and audit both earlier anchors. Export a static dossier with checked footnotes.",
         "Import text, saved HTML, EPUB and BibTeX or CSL metadata without network access. Preserve declared limitations.",
-        "Target under 100 ms for local search at 10,000 sources and 50,000 notes. Record hardware, median and p95 separately from the 2,000-source CI guard of 500 ms median."
+        "Target under 100 ms for local search at 10,000 sources and 50,000 notes. Record hardware, median and p95 separately from the 2,000-source CI guard of 500 ms median.",
+        "Use two independent clients to find the same translated passage. Distinguish a moved quote from edited evidence and a changed interpretation."
       ]
     },
     {
@@ -57,7 +61,8 @@
       "summary": "A reviewer sees which assertions rest on one source, where the author recorded disagreement and which passages remain uncited. Target v0.6.",
       "goals": [
         "Rebuild coverage and compare exact cited ranges and user-marked contradictions. Filter by tag, version and status offline.",
-        "Run the verifier in an editorial pipeline. Publish lore-core and test an independent local importer and exporter against the same anchor fixtures."
+        "Run the verifier in an editorial pipeline. Publish lore-core and test an independent local importer and exporter against the same anchor fixtures.",
+        "Switch agents halfway through a correction across two translated dossiers. Finish offline with a selective export. Block a stale proposal and keep the restricted original local."
       ]
     },
     {
@@ -67,8 +72,10 @@
       "summary": "A reader opens old work in a signed v1.0 desktop app, checks its provenance and can decline every suggestion.",
       "goals": [
         "Test signed macOS, Windows and Linux upgrades against every earlier supported format. Publish .lorebundle v1, a compatibility policy and signed dossier examples.",
+        "Reopen an older pier bundle after a source edit. Require zero desktop and CLI differences by citation ID, status and reason before and after manual repair. Preserve prior anchors, original source hashes and the dissenting log.",
         "Audit WCAG 2.1 AA, keyboard and screen readers. Observe zero network traffic in the default workflow.",
-        "Only if enabled, show read-only local suggestions tied to verified passages. Reject a fabricated anchor and prove unused suggestions leave prose and citations unchanged."
+        "Only if enabled, show read-only local suggestions tied to verified passages. Reject a fabricated anchor and prove unused suggestions leave prose and citations unchanged.",
+        "Verify 10,000 documents offline across signed upgrades. Have an independent contributor implement a reader from the specification and recover a disputed passage without the original app."
       ]
     }
   ]

@@ -37,7 +37,9 @@ Explicitly excluded for Year 1 so the local evidence engine reaches uncompromisi
 
 ## Milestones
 
-The [active briefs](docs/quests.md) replace the six-wave, 57-task calendar as a reading order. The published plan split changed and some prerequisites cross publications. These demonstrations keep the original IDs and avoid duplicate work. The first six target Dec 8 through Mar 1. Later demos depend on evidence from those six, even where a legacy wave date is earlier.
+Start with [six two-week reader demonstrations](docs/waves.md). Each brings a specific failure into view early. The table below groups engineering work by dependency, including later quarters.
+
+The [active briefs](docs/quests.md) replace the six-wave, 57-task calendar as a reading order. The published plan split changed and some prerequisites cross publications. These demonstrations keep the original IDs and avoid duplicate work. The initial release target remains Dec 8 through Mar 1. Later demos depend on evidence from those six, even where a legacy wave date is earlier.
 
 ### Q1 (Months 1–3) · Reopen a disputed claim offline
 
@@ -46,6 +48,7 @@ Dec 2026–Feb 2027. A reporter takes a posted time and a conflicting observatio
 - Kill a writer during import, reopen the folder and compare immutable originals. Show an explicit limitation for a scan.
 - Cite a Markdown span and a PDF passage. Reopen both with context. Remove one source and show a reason without changing note bytes.
 - Search by source and note, rebuild indexes, export the original CC0 sample and reopen a .lorebundle on another machine. Compare IDs and links.
+- Reject a wrong suggestion about the opening time. Preserve the writer’s argument, the dissenting log and both edition anchors through manual repair.
 
 | Demo | Review in order |
 | --- | --- |
@@ -67,6 +70,7 @@ Mar–May 2027. An editor checks a revised investigation without the author pres
 - Compare two versions. Keep one citation pinned, move another by hand and audit both earlier anchors. Export a static dossier with checked footnotes.
 - Import text, saved HTML, EPUB and BibTeX or CSL metadata without network access. Preserve declared limitations.
 - Target under 100 ms for local search at 10,000 sources and 50,000 notes. Record hardware, median and p95 separately from the 2,000-source CI guard of 500 ms median.
+- Use two independent clients to find the same translated passage. Distinguish a moved quote from edited evidence and a changed interpretation.
 
 ### Q3 (Months 7–9) · Find the gaps in a draft
 
@@ -74,16 +78,23 @@ Jun–Aug 2027. A reviewer sees which assertions rest on one source, where the a
 
 - Rebuild coverage and compare exact cited ranges and user-marked contradictions. Filter by tag, version and status offline.
 - Run the verifier in an editorial pipeline. Publish lore-core and test an independent local importer and exporter against the same anchor fixtures.
+- Switch agents halfway through a correction across two translated dossiers. Finish offline with a selective export. Block a stale proposal and keep the restricted original local.
 
 ### Q4 (Months 10–12) · Check the file after an upgrade
 
 Sep–Nov 2027. A reader opens old work in a signed v1.0 desktop app, checks its provenance and can decline every suggestion.
 
 - Test signed macOS, Windows and Linux upgrades against every earlier supported format. Publish .lorebundle v1, a compatibility policy and signed dossier examples.
+- Reopen a copy of an older pier `.lorebundle` on each signed upgrade (LQ-08). Import the 09:30 revision beside the 09:00 notice. Compare desktop health (LQ-09, Q1-59) with `lore verify --json` (LQ-11) by citation ID, status and reason before and after explicitly moving only the notice citation (LQ-12, Q1-72). Require zero differences. Reopen the exported copy and verify the original anchor, unchanged source hashes, decision record and the dissenting 09:12 log. Keep the original dossier untouched.
 - Audit WCAG 2.1 AA, keyboard and screen readers. Observe zero network traffic in the default workflow.
 - Only if enabled, show read-only local suggestions tied to verified passages. Reject a fabricated anchor and prove unused suggestions leave prose and citations unchanged.
+- Verify 10,000 documents offline across signed upgrades. Have an independent contributor implement a reader from the specification and recover a disputed passage without the original app.
 
 ## Beyond the first year
+
+**2036** · An engineering table quoted by a city report is corrected years later. A reader follows that change through two languages, a newspaper and a local AI index after the original app disappears. Show which arguments still stand, which need review and which cannot be checked without permission. Each archive can disagree and preserve its reasoning.
+
+By 2029 two newsrooms and a library exchange a dossier using independent software. Each reopens the same passage and can return a correction. By 2031 a second archive can recover a report after its site disappears and deliver a correction to a derivative publication without copying restricted text.
 
 **3 years** · A newsroom can exchange a dossier between tools and check it on a phone. Round-trip attribution and exact locations through a reference manager and a mobile reader. Benchmark a million-document collection and report OCR confidence separately from verified text.
 

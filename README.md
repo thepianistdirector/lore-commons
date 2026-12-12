@@ -1,8 +1,8 @@
 # Lore Commons
 
-**Where did that claim come from?** If you write reports, investigate stories or check someone else's research, you need the exact passage you read, even after the file changes. Lore Commons is building a local notebook for that job.
+**Where did that claim come from?** If you write reports, investigate stories or check someone else's research, you need the exact passage you read, even after the file changes. Lore Commons is building a local notebook for that job. Its long-term test is whether another archive can still check your work and trace a correction after this app disappears.
 
-[Try two sources](#quickstart) · [First contribution](#how-to-contribute) · [Roadmap](ROADMAP.md) · [Live quests on Tanduna](https://tanduna.com/projects/lore-commons/quests)
+[Try two sources](#quickstart) · [First contribution](#how-to-contribute) · [Six demonstrations](docs/waves.md) · [Roadmap](ROADMAP.md) · [Live quests on Tanduna](https://tanduna.com/projects/lore-commons/quests)
 
 ## Quickstart
 
@@ -17,6 +17,8 @@
 **Try the interactive draft.** [Open the reader guide at the tested revision](https://github.com/thepianistdirector/lore-commons/blob/86294d0ddd2c29faf0a5fedf2fafbdaaf8f23793/examples/pier/README.md). From a checkout of [PR #23](https://github.com/thepianistdirector/lore-commons/pull/23), run `python3 -m http.server 4162 --bind 127.0.0.1 --directory examples/pier` and open the local address. Change 09:00 to 09:30, see **Broken in latest**, then keep the original or cite the new line. Edit your note and reopen the exported JSON. This standalone exercise keeps your work in memory until export.
 
 Prefer a shell? [Change the notice and check your note](docs/pier/README.md). A link can still open after the sentence behind it has changed.
+
+**Planned upgrade check.** Reopen an older pier dossier after the notice changes. Compare desktop and CLI findings before and after a manual repair. Keep the original notice and the steward’s conflicting account.
 
 ## Status
 
