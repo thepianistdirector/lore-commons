@@ -116,7 +116,7 @@ $("import-proposal").onclick = () => $("proposal").click();
 $("proposal").onchange = () => run(async () => {
   const file = $("proposal").files[0];
   $("proposal").value = "";
-  const candidate = JSON.parse(await readFile(file, 65536));
+  const candidate = Reader.parsePacket(await readFile(file, 65536));
   present(await snapshot(), candidate, "Returned proposal · Unverified author");
 });
 $("exit-review").onclick = () => $("review").close();

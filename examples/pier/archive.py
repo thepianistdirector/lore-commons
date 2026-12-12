@@ -36,6 +36,19 @@ def units(text):
     return len(text.encode("utf-16-le")) // 2
 
 
+def nonblank(text):
+    # Match ECMAScript trim, including the UTF-8 BOM but excluding U+0085.
+    return text.strip(
+        "\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
+        "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+    )
+
+
+def unsigned(raw):
+    require(raw.isdigit())
+    return int(raw)
+
+
 def lines(text):
     return re.split(r"\r\n|\r|\n", text)
 
@@ -48,7 +61,7 @@ def passage(source, version, line):
     rows = lines(text)
     require(type(line) is int and 1 <= line <= len(rows))
     quote = rows[line - 1]
-    require(quote.strip())
+    require(nonblank(quote))
     # Split on the original byte stream, retaining the width of CRLF.
     ends = [0] + [m.end() for m in re.finditer(rb"\r\n|\r|\n", text.encode())]
     start = ends[line - 1]
@@ -64,7 +77,7 @@ def passage(source, version, line):
 
 
 def inspect(source, number):
-    require(set(source) == {"id", "name", "versions", "history"})
+    require(list(source) == ["id", "name", "versions", "history"])
     require(type(source["id"]) is int and source["id"] == number)
     require(0 < units(source["name"]) <= 255)
     versions, history = source["versions"], source["history"]
@@ -72,9 +85,9 @@ def inspect(source, number):
     require(isinstance(history, list) and 1 <= len(history) <= 40)
     seen = set()
     for version in versions:
-        require(set(version) == {"text", "digest"})
+        require(list(version) == ["text", "digest"])
         text = version["text"]
-        require(text.strip() and "\0" not in text and len(text.encode()) <= 32768)
+        require(nonblank(text) and "\0" not in text and len(text.encode()) <= 32768)
         require(len(lines(text)) <= 1000 and digest(text) == version["digest"])
         require(version["digest"] not in seen)
         seen.add(version["digest"])
@@ -82,7 +95,7 @@ def inspect(source, number):
     anchor = None
     reviewed = 0
     for item in history:
-        require(set(item) == {"action", "reviewed", "at", "anchor"})
+        require(list(item) == ["action", "reviewed", "at", "anchor"])
         current = item["reviewed"]
         require(type(current) is int and reviewed <= current < len(versions))
         require(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z", item["at"]))
@@ -116,7 +129,9 @@ def inspect(source, number):
 
 def verify(data):
     require(len(data) <= LIMIT)
-    packet = json.loads(data.decode("utf-8"), object_pairs_hook=unique)
+    packet = json.loads(
+        data.decode("utf-8"), object_pairs_hook=unique, parse_int=unsigned
+    )
     require(set(packet) == {"sha256", "book"})
     book = packet["book"]
     require(digest(compact(book)) == packet["sha256"])

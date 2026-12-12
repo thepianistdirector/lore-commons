@@ -89,10 +89,38 @@ const Reader = (() => {
     return text;
   }
 
+  // Native JSON parsers keep only the last duplicate key. Count the original
+  // object members outside strings, then compare with the parsed object tree.
+  // The exchange formats have unsigned integer fields only.
+  function parsePacket(text) {
+    let members = 0;
+    const packet = JSON.parse(text, (_, value) => {
+      if (value && typeof value === "object" && !Array.isArray(value))
+        members += Object.keys(value).length;
+      if (typeof value === "string") check(value.isWellFormed());
+      return value;
+    });
+    let quoted = false;
+    for (let i = 0; i < text.length; ++i) {
+      const c = text[i];
+      if (quoted && c === "\\") { i++; continue; }
+      if (c === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (c === ":") members--;
+      if (c === "-" || c === "." || ((c === "e" || c === "E") && /[0-9]/.test(text[i-1])))
+        throw new Error("Use unsigned integers for notebook positions.");
+    }
+    check(members === 0, "Duplicate JSON key.");
+    return packet;
+  }
+
   // Reconstruct every decision from exact snapshots. Never trust imported spans.
   async function unpack(text) {
     check(byteCount(text) <= maxPacket);
-    const { sha256, book } = JSON.parse(text);
+    const packet = parsePacket(text);
+    check(Object.keys(packet).length === 2);
+    const { sha256, book } = packet;
+    check(book && Object.keys(book).length === 3);
     check(await hash(JSON.stringify(book)) === sha256, "Notebook checksum failed.");
     check(book.format === "pier-notebook/1" && typeof book.note === "string" &&
       book.note.length <= 8000 && Array.isArray(book.sources) && book.sources.length === 2);
@@ -105,7 +133,8 @@ const Reader = (() => {
       for (const [v, snapshot] of versions.entries()) {
         await revise(source, snapshot.text);
         for (const item of history.filter(h => h.reviewed === v)) {
-          check(typeof item.at === "string" && new Date(item.at).toISOString() === item.at);
+          check(typeof item.at === "string" && /^[0-9]{4}-/.test(item.at) &&
+            !item.at.startsWith("0000-") && new Date(item.at).toISOString() === item.at);
           decide(source, item.action === "keep" ? null : item.anchor.line, item.at);
         }
         check(source.history.length > 0);
@@ -114,7 +143,7 @@ const Reader = (() => {
     }
     return book;
   }
-  return { lines, maxPacket, create, revise, resolve, status, decide, pack, unpack };
+  return { lines, maxPacket, parsePacket, create, revise, resolve, status, decide, pack, unpack };
 })();
 
 if (typeof module !== "undefined") module.exports = Reader;

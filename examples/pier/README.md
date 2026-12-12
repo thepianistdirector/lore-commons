@@ -117,3 +117,9 @@ python3 dialogue.py read pier-exchange.json reply.json > discussion.html
 Open the HTML offline. Follow [2] to see the log or the explicit gap. Add up to 20 distinct replies to the read command before the redirection. They appear alongside the original note when included. Use a public label, a two- or three-letter language code and one of `question`, `support`, `dispute` or `translation`. Labels are self-reported. Check that you may share your words, which can themselves quote restricted material.
 
 The response contains your text, label, language, position, selection flags and checksums. The author can choose **Read response** in the original notebook. The reader reconstructs the same selection before displaying your response. An included passage or note changed since export will block the comparison. Excluded text outside that selection does not bind the response. Keep the original selection and replies together. The editor never merges responses into your note or adds them to the full notebook.
+
+## Verify reader agreement
+
+Run `node --test examples/pier/conformance.test.cjs` with Node.js 22+ and Python 3.10+. The same inputs go to the editor and the independent verifier. The check compares the exact anchors and statuses through a revision, a keep and a move. It also exercises duplicate keys, escaped names, invalid dates, unpaired surrogates and unexpected fields.
+
+Keep the writer's field order when moving JSON through another tool. Source records and history replay in the writer's order. Whitespace between tokens may change. Positions use unsigned decimal integers. Timestamps use UTC with milliseconds and years 0001 through 9999. For sharing, preserve the original bytes. Reformatting a file may change a file-level hash even if the internal checks pass.
